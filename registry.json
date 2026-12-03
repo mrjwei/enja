@@ -1,8 +1,4378 @@
 {
   "schema_version": "1.0.0",
-  "benchmark_count": 0,
+  "benchmark_count": 92,
   "external_resource_count": 6,
-  "benchmarks": [],
+  "benchmarks": [
+    {
+      "id": "adobe-spectrum",
+      "name": "Spectrum",
+      "name_ja": "Adobe Spectrum デザインシステム",
+      "organization": "Adobe",
+      "organization_ja": "アドビ",
+      "url": "https://spectrum.adobe.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "creative-software",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Adobe's cross-product design system combining multi-scale design tokens, desktop-to-touch ergonomics, and React Aria accessibility primitives.",
+      "summary_ja": "アドビ製品群を支えるデザインシステム。精密なデザイントークン階層、デスクトップからタッチ操作までを網羅するスケール設計、React Ariaによる高いアクセシビリティを備えています。",
+      "keywords_ja": [
+        "Adobe Spectrum",
+        "デザイントークン",
+        "クリエイティブツール",
+        "アクセシビリティ",
+        "React Aria"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "ant-design",
+      "name": "Ant Design",
+      "name_ja": "Ant Design（アントデザイン）",
+      "organization": "Ant Group",
+      "organization_ja": "アントグループ",
+      "url": "https://ant.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "fintech-banking"
+      ],
+      "sub_sector": "enterprise-ui-framework",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "cjk-zh",
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Ant Group's widely adopted enterprise React system providing comprehensive form, table, and back-office workflow primitives calibrated for CJK and Latin UIs.",
+      "summary_ja": "アントグループが提供するエンタープライズ向けReactデザインシステム。業務画面に必要な高機能テーブルやフォーム群を備え、CJK圏を含む大規模管理画面の実装基準として広く活用されています。",
+      "keywords_ja": [
+        "Ant Design",
+        "エンタープライズUI",
+        "Reactコンポーネント",
+        "業務管理画面",
+        "CJK対応"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "apple-hig",
+      "name": "Human Interface Guidelines (HIG)",
+      "name_ja": "Apple Human Interface Guidelines（HIG）",
+      "organization": "Apple",
+      "organization_ja": "Apple",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "cross-industry"
+      ],
+      "sub_sector": "os-platform",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "omnichannel-physical"
+      ],
+      "layers_covered": [
+        "ux-patterns",
+        "content-guidelines",
+        "figma-kit",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Apple's canonical native platform guidelines defining interaction hierarchy, platform ergonomics, accessibility, and spatial design across iOS, macOS, watchOS, and visionOS.",
+      "summary_ja": "iOSやmacOS、visionOSなどApple全プラットフォームの標準インタラクション指針。操作の一貫性や視認性、アクセシビリティ、多言語対応の原則を体系化した定番リファレンスです。",
+      "keywords_ja": [
+        "Apple HIG",
+        "iOS設計",
+        "ネイティブUI",
+        "ガイドライン",
+        "マルチデバイス"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "apple",
+        "point_name": "Apple",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "culture",
+        "cluster": 8,
+        "primary_color": "#0066cc",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.47,
+          "body_ls": -0.022,
+          "head_ls": -0.005,
+          "scale_ratio": 3.29,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        },
+        "jp_variant": {
+          "scope": "public-web-css",
+          "point_slug": "apple",
+          "point_name": "Apple Japan",
+          "lang": "jp",
+          "source": "kzhrknt",
+          "sector": "other",
+          "cluster": 8,
+          "primary_color": "#1d1d1f",
+          "bg_color": "#0071e3",
+          "dark": true,
+          "tokens": {
+            "body_lh": 1.47,
+            "body_ls": -0.021,
+            "head_ls": 0.004,
+            "scale_ratio": 6.35,
+            "btn_radius": 40,
+            "serif": false,
+            "palt": false,
+            "vertical": false
+          }
+        }
+      }
+    },
+    {
+      "id": "atlassian-design-system",
+      "name": "Atlassian Design System",
+      "name_ja": "Atlassian デザインシステム",
+      "organization": "Atlassian",
+      "organization_ja": "アトラシアン",
+      "url": "https://atlassian.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "work-management-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Atlassian's comprehensive multi-product SaaS system spanning brand foundations, semantic tokens, accessible React primitives, and visual content guidelines.",
+      "summary_ja": "JiraやConfluenceなど複数プロダクトを統合するアトラシアンのデザインシステム。セマンティックトークン、React実装、図解豊富なコンテンツ指針まで網羅しています。",
+      "keywords_ja": [
+        "アトラシアン",
+        "B2B SaaS",
+        "ワークフローUI",
+        "デザイントークン",
+        "AIワークスペース"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "atlassian",
+        "point_name": "Atlassian Design System",
+        "lang": "en",
+        "source": "design-ai",
+        "sector": "tech",
+        "cluster": 8,
+        "primary_color": "#0052cc",
+        "bg_color": null,
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.6,
+          "body_ls": 0,
+          "head_ls": -0.015,
+          "scale_ratio": 3.5,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "audi-ci",
+      "name": "Audi CI",
+      "name_ja": "Audi CI（コーポレートアイデンティティ）",
+      "organization": "Audi",
+      "organization_ja": "アウディ",
+      "url": "https://www.audi.com/ci/en/renewed-brand.html",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "mobility-automotive",
+        "industrial-hardware"
+      ],
+      "sub_sector": "automotive-brand-hmi",
+      "ui_archetypes": [
+        "omnichannel-physical",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Audi's unified corporate identity bridging brand storytelling, corporate sound, in-vehicle HMI principles, and a React/Storybook UI component system.",
+      "summary_ja": "グラフィック、サウンド、車載HMI、WebのReact／Storybookコンポーネント群までを一貫して規定するアウディの統合ブランド＆デザインシステムです。",
+      "keywords_ja": [
+        "アウディ",
+        "車載HMI",
+        "ブランド体験",
+        "オムニチャネル",
+        "モビリティUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "aws-cloudscape",
+      "name": "Cloudscape",
+      "name_ja": "AWS Cloudscape デザインシステム",
+      "organization": "Amazon Web Services (AWS)",
+      "organization_ja": "アマゾン ウェブ サービス（AWS）",
+      "url": "https://cloudscape.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "cloud-console",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "AWS's open-source cloud console design system featuring property filters, split-view tables, multi-step resource creation wizards, and WCAG AA React components.",
+      "summary_ja": "AWSマネジメントコンソールを支えるOSSデザインシステム。属性フィルター、分割パネル付きテーブル、多段階リソース作成ウィザードなど大規模クラウド運用UIの規範です。",
+      "keywords_ja": [
+        "AWS Cloudscape",
+        "クラウドコンソール",
+        "管理画面UI",
+        "高密度テーブル",
+        "ウィザード設計"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "aws-cloudscape",
+        "point_name": "AWS Cloudscape",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 8,
+        "primary_color": "#295eff",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.43,
+          "body_ls": null,
+          "head_ls": -0.02,
+          "scale_ratio": 3,
+          "btn_radius": 4,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "bbc-gel",
+      "name": "GEL (Global Experience Language)",
+      "name_ja": "BBC GEL（Global Experience Language）",
+      "organization": "BBC",
+      "organization_ja": "英国放送協会（BBC）",
+      "url": "https://www.bbc.co.uk/gel",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing"
+      ],
+      "sub_sector": "broadcast-news-media",
+      "ui_archetypes": [
+        "editorial-content",
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "ux-patterns",
+        "content-guidelines",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "The BBC's multi-device editorial and media framework detailing responsive news grids, accessible media players, typography scales, and global language support.",
+      "summary_ja": "BBCのマルチデバイス向け編集・メディア設計フレームワーク。ニュースカード、動画・音声プレイヤー、多様な言語（RTL含む）とWCAG AAを両立する情報設計が学べます。",
+      "keywords_ja": [
+        "BBC GEL",
+        "ニュースメディアUI",
+        "アクセシビリティ",
+        "多言語・RTL",
+        "エディトリアル設計"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "brand-estonia",
+      "name": "Brand Estonia",
+      "name_ja": "Brand Estonia（エストニア国家ブランドシステム）",
+      "organization": "Government of Estonia",
+      "organization_ja": "エストニア政府",
+      "url": "https://brand.estonia.ee/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector"
+      ],
+      "sub_sector": "national-brand",
+      "ui_archetypes": [
+        "marketing-brand-system",
+        "omnichannel-physical"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "content-guidelines",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Estonia's narrative-led national design system uniting visual tokens, messaging pillars, digital media, print, and physical event spaces under one identity.",
+      "summary_ja": "メッセージ設計からスタートし、Web・印刷物・映像・物理空間までを一貫したビジュアルトークンとトーンで統合するエストニア政府の国家ブランドデザインシステムです。",
+      "keywords_ja": [
+        "Brand Estonia",
+        "国家ブランディング",
+        "ブランドシステム",
+        "ビジュアルアイデンティティ",
+        "オムニチャネル"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "canada-design-system",
+      "name": "Canada.ca Design System",
+      "name_ja": "Canada.ca デザインシステム",
+      "organization": "Government of Canada",
+      "organization_ja": "カナダ政府",
+      "url": "https://design.canada.ca/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector"
+      ],
+      "sub_sector": "national-government",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "The Government of Canada's task-completion design system built around strict English/French bilingual parity, plain-language templates, and top-task navigation.",
+      "summary_ja": "カナダ政府の公式デザインシステム。英語・フランス語の厳格なバイリンガル両立、プレインランゲージによる平易な文章テンプレート、上位タスク中心の情報設計が特長です。",
+      "keywords_ja": [
+        "カナダ政府",
+        "行政デザインシステム",
+        "多言語UI",
+        "タスク完了型IA",
+        "プレインランゲージ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "cms-design-system",
+      "name": "CMS Design System",
+      "name_ja": "CMS デザインシステム（米国メディケア・メディケイド）",
+      "organization": "Centers for Medicare & Medicaid Services (US)",
+      "organization_ja": "米国メディケア・メディケイド・サービスセンター",
+      "url": "https://design.cms.gov/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "healthcare-welfare",
+        "public-sector"
+      ],
+      "sub_sector": "health-benefits-welfare",
+      "ui_archetypes": [
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "section-508",
+      "summary_en": "US federal healthcare design system powering Medicare and HealthCare.gov, specializing in high-trust multi-step eligibility forms and strict Section 508 compliance.",
+      "summary_ja": "MedicareやHealthCare.govを支える米国医療保険・福祉向けデザインシステム。複雑な受給資格確認フォームの設計と厳格なSection 508アクセシビリティ準拠が強みです。",
+      "keywords_ja": [
+        "医療福祉UI",
+        "保険申請フォーム",
+        "Section 508",
+        "アクセシビリティ",
+        "公的ヘルスケア"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "coinbase-cds",
+      "name": "Coinbase Design System (CDS)",
+      "name_ja": "Coinbase デザインシステム（CDS）",
+      "organization": "Coinbase",
+      "organization_ja": "コインベース",
+      "url": "https://github.com/coinbase/cds",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "fintech-banking"
+      ],
+      "sub_sector": "crypto-retail-fintech",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Coinbase's open-source React and React Native component system uniting consumer mobile finance surfaces and high-contrast trading interfaces under shared tokens.",
+      "summary_ja": "コインベースが公開するReact／React Native対応のオープンソースUIライブラリ。コンシューマー向けモバイル金融と高コントラストな取引画面を共通トークンで統合しています。",
+      "keywords_ja": [
+        "Coinbase CDS",
+        "フィンテックUI",
+        "React Native",
+        "資産運用画面",
+        "クロスプラットフォーム"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "cookpad-apron",
+      "name": "Apron",
+      "name_ja": "クックパッド デザインシステム「Apron」",
+      "organization": "Cookpad",
+      "organization_ja": "クックパッド",
+      "url": "https://www.figma.com/community/file/847372282968994272",
+      "status": "figma-only",
+      "last_verified": "2026-12-03",
+      "provenance": "figma-community",
+      "industry": [
+        "media-publishing",
+        "commerce-retail"
+      ],
+      "sub_sector": "consumer-recipe-app",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "figma-kit"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Cookpad's third-generation Figma Community design system uniting iOS, Android, and Web visual tokens for high-readability Japanese consumer recipe and lifestyle apps.",
+      "summary_ja": "クックパッドの第3世代デザインシステム「Apron」のFigma公開キット。iOS・Android・Webを横断し、日本の生活者向けレシピ＆メディアUIのトークン設計が学べます。",
+      "keywords_ja": [
+        "クックパッド",
+        "Apron",
+        "Figmaキット",
+        "コンシューマーUI",
+        "日本語タイポグラフィ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "cookpad",
+        "point_name": "クックパッド (cookpad.com)",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "food",
+        "cluster": 1,
+        "primary_color": "#f28c06",
+        "bg_color": "#f8f6f2",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": -0.025,
+          "head_ls": -0.024,
+          "scale_ratio": 1.12,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "coop-experience-library",
+      "name": "Co-op Experience Library",
+      "name_ja": "Co-op エクスペリエンス・ライブラリ",
+      "organization": "The Co-operative Group",
+      "organization_ja": "ザ・コーポレーティブ・グループ（Co-op）",
+      "url": "https://www.coop.co.uk/experience-library/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "commerce-retail"
+      ],
+      "sub_sector": "omnichannel-grocery-retail",
+      "ui_archetypes": [
+        "omnichannel-physical",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "UK co-operative retail and community-services system linking store-backed omnichannel journeys, membership workflows, and plainspoken WCAG AA content patterns.",
+      "summary_ja": "英国Co-opによる小売・会員サービス向けデザインシステム。実店舗と連携するオムニチャネル体験、会員手続きフォーム、生活者に寄り添う平易なライティング指針が特徴です。",
+      "keywords_ja": [
+        "Co-op",
+        "小売・リテールUI",
+        "オムニチャネル",
+        "会員サービス",
+        "サービスデザイン"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "cultureamp-kaizen",
+      "name": "Kaizen",
+      "name_ja": "Culture Amp「Kaizen」デザインシステム",
+      "organization": "Culture Amp",
+      "organization_ja": "カルチャーアンプ",
+      "url": "https://cultureamp.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "hr-people-analytics",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Culture Amp's HR and people-analytics design system blending empathetic B2B tone-of-voice guidance with approachable data visualization and survey workflow components.",
+      "summary_ja": "従業員エンゲージメントSaaS「Culture Amp」のデザインシステム。B2B業務画面に温かみのあるトーン＆ボイス指針と、わかりやすいデータ可視化・調査フォーム群を融合しています。",
+      "keywords_ja": [
+        "Culture Amp",
+        "Kaizen",
+        "HRテック",
+        "データ可視化",
+        "B2B SaaS"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "cyberagent-spindle",
+      "name": "Spindle",
+      "name_ja": "Spindle（サイバーエージェント）",
+      "organization": "CyberAgent",
+      "organization_ja": "サイバーエージェント",
+      "url": "https://spindle.ameba.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing"
+      ],
+      "sub_sector": "consumer-web-media",
+      "ui_archetypes": [
+        "editorial-content",
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "CyberAgent's Good Design Award-winning system for Ameba web media, featuring a shared brand-to-component glossary, WCAG AA tokens, and open-source UI packages.",
+      "summary_ja": "サイバーエージェントがAmeba向けに構築したデザインシステム（グッドデザイン賞受賞）。ブランドから実装までを繋ぐ用語集や明確な設計原則、OSSコンポーネントを公開しています。",
+      "keywords_ja": [
+        "サイバーエージェント",
+        "Spindle",
+        "Ameba",
+        "WebメディアUI",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "cyberagent",
+        "point_name": "CyberAgent（サイバーエージェント）",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "media",
+        "cluster": 4,
+        "primary_color": "#82be28",
+        "bg_color": "#82be28",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.8,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 1.69,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "dell-design-system",
+      "name": "Dell Design System",
+      "name_ja": "Dell デザインシステム",
+      "organization": "Dell Technologies",
+      "organization_ja": "Dell Technologies（デル・テクノロジーズ）",
+      "url": "https://www.delldesignsystem.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "industrial-hardware",
+        "enterprise-it"
+      ],
+      "sub_sector": "hardware-enterprise-web",
+      "ui_archetypes": [
+        "marketing-brand-system",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Dell Technologies' cross-surface design system connecting enterprise hardware e-commerce configurators, support portals, and technical infrastructure management consoles.",
+      "summary_ja": "エンタープライズ向けハードウェアECの構成画面からサポートポータル、インフラ管理コンソールまでを横断するDell Technologiesの公式デザインシステム。",
+      "keywords_ja": [
+        "ハードウェアEC",
+        "エンタープライズIT",
+        "製品構成UI",
+        "サポートポータル",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "denso-d-experience",
+      "name": "D-EXPERIENCE DESIGN SYSTEM",
+      "name_ja": "D-EXPERIENCE デザインシステム（デンソー）",
+      "organization": "DENSO",
+      "organization_ja": "株式会社デンソー",
+      "url": "https://ux.system.denso.info/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "mobility-automotive"
+      ],
+      "sub_sector": "automotive-ux",
+      "ui_archetypes": [
+        "omnichannel-physical",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "brand-philosophy",
+        "ux-patterns"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "DENSO's bilingual mobility UX framework defining 6 core principles and 18 design norms to unify automotive hardware, in-vehicle software, and physical touchpoints.",
+      "summary_ja": "ハードウェア・車載ソフトウェア・環境接点を一つの体験価値へ統合するため、6つの原則と18の規範を日英バイリンガルで定義したデンソーのモビリティUX指針。",
+      "keywords_ja": [
+        "デンソー",
+        "モビリティUX",
+        "原則・規範",
+        "車載体験",
+        "オムニチャネル"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "digital-agency-jp",
+      "name": "Digital Agency Design System",
+      "name_ja": "デジタル庁デザインシステム",
+      "organization": "Digital Agency",
+      "organization_ja": "デジタル庁",
+      "url": "https://design.digital.go.jp/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector",
+        "healthcare-welfare"
+      ],
+      "sub_sector": "national-government",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "figma-kit"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Accessibility-first Japanese civic design system offering free Figma kits, illustrated Do/Don't rules, error rationales, and structured government form templates.",
+      "summary_ja": "アクセシビリティを最優先に設計されたデジタル庁の公的デザインシステム。Figmaキットや図解付きのガイドライン、行政手続き向けフォーム設計指針を体系化しています。",
+      "keywords_ja": [
+        "デジタル庁",
+        "行政UI",
+        "フォーム設計",
+        "アクセシビリティ",
+        "日本語タイポグラフィ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "digital-go",
+        "point_name": "Digital Agency Japan (digital.go.jp / DADS)",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "creative",
+        "cluster": 2,
+        "primary_color": "#4979f5",
+        "bg_color": null,
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.7,
+          "body_ls": 0.02,
+          "head_ls": 0.015,
+          "scale_ratio": 2.65,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "duolingo-brand-guidelines",
+      "name": "Duolingo Brand Guidelines",
+      "name_ja": "Duolingo ブランドガイドライン",
+      "organization": "Duolingo",
+      "organization_ja": "Duolingo（デュオリンゴ）",
+      "url": "https://design.duolingo.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "education"
+      ],
+      "sub_sector": "consumer-edtech",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "brand-philosophy",
+        "content-guidelines"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Duolingo's expressive brand identity system codifying character illustration geometry, playful display typography, vivid color tokens, and encouraging consumer microcopy.",
+      "summary_ja": "幾何学的なキャラクター設計、躍動感のある見出しタイポグラフィ、鮮やかなカラー、学習者を励ますトーン＆マナーを体系化したDuolingoのブランドガイドライン。",
+      "keywords_ja": [
+        "EdTech",
+        "ブランドガイド",
+        "ゲーミフィケーション",
+        "イラストレーション",
+        "コンシューマーUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "ebay-evo",
+      "name": "Evo",
+      "name_ja": "Evo（eBay デザインシステム）",
+      "organization": "eBay",
+      "organization_ja": "eBay（イーベイ）",
+      "url": "https://playbook.ebay.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "commerce-retail"
+      ],
+      "sub_sector": "consumer-marketplace",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "eBay's high-volume consumer marketplace design system covering faceted search, dense listing cards, auction/bidding states, and buyer-trust checkout patterns.",
+      "summary_ja": "大規模マーケットプレイスを支えるeBayの公式デザインシステム。多面検索フィルター、商品一覧カード、入札・購入ステータス、決済時の信頼性UIを体系化。",
+      "keywords_ja": [
+        "マーケットプレイス",
+        "ECデザイン",
+        "検索フィルター",
+        "商品カード",
+        "決済UI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "elastic-eui",
+      "name": "Elastic UI (EUI)",
+      "name_ja": "Elastic UI（EUI）",
+      "organization": "Elastic",
+      "organization_ja": "Elastic",
+      "url": "https://eui.elastic.co/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "search-observability",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Elastic's Kibana-grade open-source React library tailored for search query bars, log inspection tables, detail flyouts, and dense observability telemetry consoles.",
+      "summary_ja": "Kibanaを支えるElasticのOSS Reactコンポーネントライブラリ。検索クエリバー、ログ閲覧テーブル、詳細フライアウトなど高密度な可観測性コンソールに最適化。",
+      "keywords_ja": [
+        "可観測性UI",
+        "検索クエリ",
+        "ログビューア",
+        "管理コンソール",
+        "OSSコンポーネント"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "elastic",
+        "point_name": "Elastic UI",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 7,
+        "primary_color": "#1d2a3e",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.14,
+          "body_ls": null,
+          "head_ls": null,
+          "scale_ratio": 1.43,
+          "btn_radius": 2,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "engie-fluid",
+      "name": "Fluid",
+      "name_ja": "Fluid（ENGIE デザインシステム）",
+      "organization": "ENGIE",
+      "organization_ja": "ENGIE（エンジー）",
+      "url": "https://www.engie.design/fluid-design-system/",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "industrial-hardware"
+      ],
+      "sub_sector": "energy-utilities",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "ENGIE's European energy and utilities design system covering industrial monitoring dashboards, customer portals, and WCAG AA web components; currently flagged as archived.",
+      "summary_ja": "欧州エネルギー大手ENGIEの電力・インフラ向けデザインシステム。産業用ダッシュボードと顧客ポータルを対象としていたが、現在は公開終了または移転のためアーカイブ扱い。",
+      "keywords_ja": [
+        "エネルギー・インフラ",
+        "産業ダッシュボード",
+        "アーカイブ済み",
+        "デザインシステム",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "esri-calcite",
+      "name": "Calcite Design System",
+      "name_ja": "Calcite デザインシステム（Esri）",
+      "organization": "Esri",
+      "organization_ja": "Esri（エスリ）",
+      "url": "https://developers.arcgis.com/calcite-design-system/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "industrial-hardware"
+      ],
+      "sub_sector": "geospatial-gis",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Esri's framework-agnostic Web Components system built for ArcGIS geospatial apps, codifying full-bleed map shells, layer trees, action bars, and spatial analytics panels.",
+      "summary_ja": "ArcGISなどの空間情報・地図アプリ向けに設計されたEsriのWeb Componentsデザインシステム。地図キャンバス中心のシェル構造やレイヤーツリー、操作パネルを体系化。",
+      "keywords_ja": [
+        "GIS・地図UI",
+        "空間データ",
+        "Web Components",
+        "管理コンソール",
+        "レイヤーパネル"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "expo-2025-design-system",
+      "name": "EXPO 2025 Design System",
+      "name_ja": "大阪・関西万博 デザインシステム",
+      "organization": "Japan Association for the 2025 World Exposition",
+      "organization_ja": "2025年日本国際博覧会協会",
+      "url": "https://www.expo2025.or.jp/overview/design_system/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "public-sector",
+        "travel-hospitality"
+      ],
+      "sub_sector": "world-expo-event",
+      "ui_archetypes": [
+        "omnichannel-physical",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "The Osaka-Kansai World Expo 2025 visual system governing logo/mascot combinations, wayfinding signage, packaging, social media, and physical installations across Japan and global audiences.",
+      "summary_ja": "大阪・関西万博のロゴ・公式キャラクター活用から会場サイン、パッケージ、SNS、物理展示空間までを統一された視覚言語で規定する2025年日本国際博覧会協会のシステム。",
+      "keywords_ja": [
+        "大阪・関西万博",
+        "イベントデザイン",
+        "サイン計画",
+        "ブランドシステム",
+        "オムニチャネル"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "figma-ui2",
+      "name": "UI2: Figma's Design System",
+      "name_ja": "UI2：Figma デザインシステム",
+      "organization": "Figma",
+      "organization_ja": "Figma（フィグマ）",
+      "url": "https://www.figma.com/community/file/1271813911103366792",
+      "status": "figma-only",
+      "last_verified": "2026-12-03",
+      "provenance": "figma-community",
+      "industry": [
+        "devtools-ai"
+      ],
+      "sub_sector": "design-tool",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "figma-kit",
+        "visual-tokens"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Figma's classic UI2 Figma Community library documenting pro-tool floating inspector panels, compact property rows, and dense canvas-workspace controls.",
+      "summary_ja": "FigmaのクラシックなプロダクトUI「UI2」のFigmaコミュニティ公開ライブラリ。高密度な右インスペクターパネルやツールバー、キャンバス操作UIの設計参考。",
+      "keywords_ja": [
+        "Figma UI2",
+        "デザインツール",
+        "インスペクター",
+        "高密度UI",
+        "AIワークスペース"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "figma",
+        "point_name": "Figma",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "other",
+        "cluster": 8,
+        "primary_color": "#000000",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.45,
+          "body_ls": -0.014,
+          "head_ls": -0.013,
+          "scale_ratio": 4.78,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "firefox-acorn",
+      "name": "Acorn",
+      "name_ja": "Acorn（Firefox デザインシステム）",
+      "organization": "Mozilla",
+      "organization_ja": "Mozilla（モジラ）",
+      "url": "https://acorn.firefox.com/latest/acorn-aRSAh0Sp",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "media-publishing"
+      ],
+      "sub_sector": "web-browser-ui",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Mozilla's product design system for Firefox desktop and mobile browsers, documenting privacy-first dialogs, in-product messaging, cross-OS tokens, and WCAG AA UX patterns.",
+      "summary_ja": "Firefoxのデスクトップおよびモバイル向け製品UIを定義するMozillaのデザインシステム。プライバシー通知ダイアログやクロスプラットフォームのトークン設計が特長。",
+      "keywords_ja": [
+        "Firefox",
+        "ブラウザUI",
+        "プライバシー設計",
+        "アクセシビリティ",
+        "プロダクトUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "freee-brand-site",
+      "name": "freee Brand Site",
+      "name_ja": "freee ブランドサイト",
+      "organization": "freee",
+      "organization_ja": "freee株式会社",
+      "url": "https://brand.freee.co.jp/",
+      "status": "restricted",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "fintech-banking",
+        "enterprise-it"
+      ],
+      "sub_sector": "accounting-brand",
+      "ui_archetypes": [
+        "marketing-brand-system",
+        "omnichannel-physical"
+      ],
+      "layers_covered": [
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "freee's corporate brand portal articulating visual identity, voice, and Japanese SME positioning; marked restricted/gated for external public access compared to open-source Vibes.",
+      "summary_ja": "スモールビジネス向けクラウド会計freeeのブランド指針ポータル。思想やトーン＆マナーを規定する一方、一般公開は一部制限されており実装面はVibesと対になります。",
+      "keywords_ja": [
+        "freee",
+        "ブランド指針",
+        "B2Bフィンテック",
+        "スモールビジネス",
+        "日本語トーン"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "freee",
+        "point_name": "freee",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "finance",
+        "cluster": 1,
+        "primary_color": "#2864f0",
+        "bg_color": "#f7f5f5",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 2.86,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "freee-vibes",
+      "name": "Vibes (freee Design System)",
+      "name_ja": "Vibes（freee デザインシステム）",
+      "organization": "freee",
+      "organization_ja": "freee株式会社",
+      "url": "https://vibes.freee.co.jp/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "fintech-banking",
+        "enterprise-it"
+      ],
+      "sub_sector": "accounting-hr-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "freee's open-source React design system for Japanese cloud accounting and payroll, combining high-accessibility WCAG AA/AAA aspirations with dense CJK financial form ergonomics.",
+      "summary_ja": "クラウド会計・労務SaaSのfreeeが公開するOSS Reactデザインシステム。WCAG AA/AAA水準のアクセシビリティと日本語特有の会計・帳票フォーム設計が高水準。",
+      "keywords_ja": [
+        "freee Vibes",
+        "クラウド会計",
+        "業務SaaS",
+        "アクセシビリティ",
+        "日本語フォーム"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "freee",
+        "point_name": "freee",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "finance",
+        "cluster": 1,
+        "primary_color": "#2864f0",
+        "bg_color": "#f7f5f5",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 2.86,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "ft-origami",
+      "name": "Origami",
+      "name_ja": "Origami（Financial Times デザインシステム）",
+      "organization": "Financial Times",
+      "organization_ja": "フィナンシャル・タイムズ（FT）",
+      "url": "https://origami.ft.com/",
+      "status": "restricted",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing",
+        "fintech-banking"
+      ],
+      "sub_sector": "financial-news-media",
+      "ui_archetypes": [
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "The Financial Times' iconic salmon-pink editorial design system combining newspaper typographic hierarchy, financial market data widgets, and modular web components.",
+      "summary_ja": "フィナンシャル・タイムズの象徴的なサーモンピンクを基調としたエディトリアル・デザインシステム。新聞の書体階層と金融データウィジェット、モジュラーUIが特長。",
+      "keywords_ja": [
+        "Financial Times",
+        "エディトリアルUI",
+        "金融メディア",
+        "タイポグラフィ階層",
+        "データ可視化"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "github-primer",
+      "name": "Primer",
+      "name_ja": "Primer（GitHub デザインシステム）",
+      "organization": "GitHub",
+      "organization_ja": "GitHub",
+      "url": "https://primer.style/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "enterprise-it"
+      ],
+      "sub_sector": "developer-platform",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "GitHub's open-source developer platform design system providing functional theme primitives, Octicons, keyboard-first command workflows, and Copilot-ready UI patterns.",
+      "summary_ja": "GitHubを支える開発者プラットフォーム向けOSSデザインシステム。機能的なテーマトークン、Octicons、キーボード中心のワークフローやAI支援UIの設計規範を提供。",
+      "keywords_ja": [
+        "GitHub Primer",
+        "開発者ツール",
+        "コードレビューUI",
+        "ダークモード",
+        "AIワークスペース"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "github",
+        "point_name": "GitHub",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#0969da",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": null,
+          "head_ls": null,
+          "scale_ratio": 5.71,
+          "btn_radius": 6,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "gitlab-pajamas",
+      "name": "Pajamas",
+      "name_ja": "Pajamas（GitLab デザインシステム）",
+      "organization": "GitLab",
+      "organization_ja": "GitLab（ギットラボ）",
+      "url": "https://design.gitlab.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "enterprise-it"
+      ],
+      "sub_sector": "devsecops-platform",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "GitLab's transparent DevSecOps design system documenting end-to-end software lifecycle patterns, pipeline visualizations, accessibility audits, and Vue/Figma parity.",
+      "summary_ja": "DevSecOps全工程を網羅するGitLabの公開デザインシステム。CI/CDパイプライン可視化、設定フォーム、アクセシビリティ監査と透明性の高い設計判断が特長です。",
+      "keywords_ja": [
+        "GitLab Pajamas",
+        "DevSecOps",
+        "CI/CDパイプライン",
+        "設定フォーム",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "gitlab",
+        "point_name": "GitLab",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 1,
+        "primary_color": "#171321",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": null,
+          "head_ls": null,
+          "scale_ratio": 1.12,
+          "btn_radius": 2,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "gmo-pepabo-inhouse",
+      "name": "Inhouse",
+      "name_ja": "Inhouse（GMOペパボ デザインシステム）",
+      "organization": "GMO Pepabo",
+      "organization_ja": "GMOペパボ",
+      "url": "https://design.pepabo.com/inhouse/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "commerce-retail"
+      ],
+      "sub_sector": "multi-brand-web",
+      "ui_archetypes": [
+        "editorial-content",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "GMO Pepabo's multi-service Japanese design system introducing overridable Flavor tokens and typography-first vertical rhythm rules across diverse creator and commerce platforms.",
+      "summary_ja": "GMOペパボの複数Webサービスを横断する日本語デザインシステム。ブランド個性を保つ上書き可能な「Flavor」トークンと文字組み中心の垂直リズム設計が特長。",
+      "keywords_ja": [
+        "GMOペパボ",
+        "Inhouse",
+        "マルチブランド",
+        "日本語タイポグラフィ",
+        "デザイントークン"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "goldman-sachs-design",
+      "name": "Design at Goldman Sachs",
+      "name_ja": "Goldman Sachs デザインシステム",
+      "organization": "Goldman Sachs",
+      "organization_ja": "ゴールドマン・サックス",
+      "url": "https://design.gs.com/home",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "fintech-banking"
+      ],
+      "sub_sector": "institutional-banking",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Goldman Sachs' institutional finance design system providing precision numerical typography, high-density analytics grids, and WCAG AA open-source component specs.",
+      "summary_ja": "ゴールドマン・サックスが公開する機関投資・金融プロフェッショナル向けデザインシステム。高精度な数値表現、高密度分析テーブル、抑制された書体設計が特徴です。",
+      "keywords_ja": [
+        "ゴールドマン・サックス",
+        "機関投資家UI",
+        "金融データ",
+        "高密度テーブル",
+        "デザインシステム"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "goodpatch-sparkle",
+      "name": "Sparkle Design",
+      "name_ja": "Sparkle Design（グッドパッチ）",
+      "organization": "Goodpatch",
+      "organization_ja": "株式会社グッドパッチ",
+      "url": "https://sparkle-design.goodpatch.com/sparkle-design",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "cross-industry"
+      ],
+      "sub_sector": "agency-starter-kit",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "figma-kit"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Goodpatch's free, brand-agnostic Japanese Figma starter design system built for rapid product kickoff, clean WCAG AA foundations, and effortless brand customization.",
+      "summary_ja": "デザイン会社グッドパッチが提供する、特定のブランド色に依存しない無料のFigmaスターターシステム。日本語プロダクトの立ち上げとWCAG AA基盤構築に最適。",
+      "keywords_ja": [
+        "グッドパッチ",
+        "スターターキット",
+        "Figma変数",
+        "日本語UI",
+        "デザインシステム構築"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "goodpatch",
+        "point_name": "Goodpatch（グッドパッチ）",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "media",
+        "cluster": 8,
+        "primary_color": "#096fc8",
+        "bg_color": "#096fc8",
+        "dark": true,
+        "tokens": {
+          "body_lh": 2,
+          "body_ls": 0,
+          "head_ls": -0.025,
+          "scale_ratio": 9.38,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "google-material-3",
+      "name": "Material Design (M3)",
+      "name_ja": "Material Design 3（マテリアルデザイン3）",
+      "organization": "Google",
+      "organization_ja": "Google",
+      "url": "https://m3.material.io/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "cross-industry"
+      ],
+      "sub_sector": "os-platform",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Google's flagship cross-platform design system introducing tonal surface elevation, dynamic HCT color schemes, exhaustive interaction states, and WCAG AA guidance.",
+      "summary_ja": "トーンによる階層表現、HCT色空間に基づくダイナミックカラー、網羅的なインタラクション状態定義、WCAG AA基準を備えたGoogleの標準デザインシステム。",
+      "keywords_ja": [
+        "マテリアルデザイン",
+        "Google M3",
+        "ダイナミックカラー",
+        "アクセシビリティ",
+        "クロスプラットフォーム"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "google",
+        "point_name": "Google",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#1a73e8",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": null,
+          "head_ls": -0.01,
+          "scale_ratio": 3,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "govuk-design-system",
+      "name": "GOV.UK Design System",
+      "name_ja": "GOV.UK デザインシステム",
+      "organization": "UK Government (GDS)",
+      "organization_ja": "英国政府デジタルサービス（GDS）",
+      "url": "https://design-system.service.gov.uk/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector",
+        "healthcare-welfare"
+      ],
+      "sub_sector": "national-government",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "The UK Government Digital Service's influential civic design system defining one-thing-per-page forms, accessible error recovery, and inclusive plain-English patterns.",
+      "summary_ja": "「1ページ1タスク」のフォーム設計、明快なエラー回復、平易なUXライティングで世界の行政・金融UIに多大な影響を与えた英国GDSの公式デザインシステム。",
+      "keywords_ja": [
+        "GOV.UK",
+        "行政UI",
+        "1ページ1タスク",
+        "フォーム設計",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "grafana-ui",
+      "name": "Grafana UI",
+      "name_ja": "Grafana UI",
+      "organization": "Grafana Labs",
+      "organization_ja": "Grafana Labs",
+      "url": "https://developers.grafana.com/ui/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "enterprise-it"
+      ],
+      "sub_sector": "monitoring-telemetry",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Grafana Labs' open-source dark-first observability UI system providing time-series panel primitives, PromQL/LogQL query editors, and real-time alert controls.",
+      "summary_ja": "Grafana Labsによるダークモード基調の可観測性・監視UI向けOSSライブラリ。時系列チャートパネル、クエリエディタ、リアルタイムアラート操作を提供。",
+      "keywords_ja": [
+        "Grafana",
+        "監視ダッシュボード",
+        "時系列データ",
+        "ダークモード",
+        "開発者ツール"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "hashicorp-helios",
+      "name": "Helios Design System",
+      "name_ja": "Helios デザインシステム（HashiCorp）",
+      "organization": "HashiCorp",
+      "organization_ja": "HashiCorp（ハシコープ）",
+      "url": "https://helios.hashicorp.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "enterprise-it"
+      ],
+      "sub_sector": "devops-cloud-infra",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "HashiCorp's refined cloud-infrastructure design system powering HCP, Terraform, and Vault, featuring crisp semantic badges, copyable CLI snippets, and WCAG AA tokens.",
+      "summary_ja": "TerraformやVault、HCPを支えるHashiCorpのクラウドインフラ向けデザインシステム。明快なステータスバッジ、コピー可能なCLIスニペット、抑制された技術UIが特長。",
+      "keywords_ja": [
+        "HashiCorp Helios",
+        "クラウドインフラ",
+        "DevOps UI",
+        "CLI連携",
+        "管理コンソール"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "helsinki-design-system",
+      "name": "Helsinki Design System (HDS)",
+      "name_ja": "ヘルシンキ・デザインシステム（HDS）",
+      "organization": "City of Helsinki",
+      "organization_ja": "ヘルシンキ市",
+      "url": "https://hds.hel.fi/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector",
+        "healthcare-welfare"
+      ],
+      "sub_sector": "municipal-government",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "The City of Helsinki's approachable municipal design system featuring trilingual Finnish/Swedish/English parity, WCAG AA React components, and distinctive civic koro graphics.",
+      "summary_ja": "ヘルシンキ市の公式自治体デザインシステム。フィンランド語・スウェーデン語・英語の3言語対応、WCAG AA準拠のReactコンポーネント、親しみやすい公共デザインが特徴。",
+      "keywords_ja": [
+        "自治体UI",
+        "ヘルシンキ市",
+        "多言語対応",
+        "アクセシビリティ",
+        "公共サービス"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "ibm-carbon",
+      "name": "Carbon Design System",
+      "name_ja": "Carbon デザインシステム（IBM）",
+      "organization": "IBM",
+      "organization_ja": "IBM",
+      "url": "https://www.carbondesignsystem.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "enterprise-cloud-ai",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "IBM's open-source enterprise benchmark featuring component-level WCAG AA accessibility verification, deep data tables and charts, 2x Grid architecture, and transparent governance.",
+      "summary_ja": "IBMが公開するエンタープライズ向けデザインシステム。コンポーネント単位のWCAG AAテスト記録、高機能なデータテーブルとチャート群、透明性の高いガバナンスが特長。",
+      "keywords_ja": [
+        "IBM Carbon",
+        "エンタープライズUI",
+        "データテーブル",
+        "アクセシビリティ",
+        "デザインシステム"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "ibm",
+        "point_name": "IBM",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#0f62fe",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0.01,
+          "head_ls": 0,
+          "scale_ratio": 4.75,
+          "btn_radius": 0,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "ikyu-design-guideline",
+      "name": "IKYU Design Guideline",
+      "name_ja": "一休 デザインガイドライン",
+      "organization": "Ikyu",
+      "organization_ja": "株式会社一休",
+      "url": "https://www.ikyu.co.jp/design_guideline",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "travel-hospitality"
+      ],
+      "sub_sector": "luxury-booking",
+      "ui_archetypes": [
+        "editorial-content",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "content-guidelines",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Ikyu's compact Japanese luxury hospitality design guideline covering property photography art direction, concise editorial copywriting rules, and restrained visual tokens.",
+      "summary_ja": "高級宿泊・レストラン予約サービス「一休.com」のコンパクトな横断デザインガイドライン。物件写真のアートディレクション、簡潔な文章指針、抑制された上質さが特長。",
+      "keywords_ja": [
+        "一休.com",
+        "高級宿泊予約",
+        "写真ディレクション",
+        "日本語ライティング",
+        "ブランド体験"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "ikyu",
+        "point_name": "一休.com (ikyu.com)",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "travel",
+        "cluster": 1,
+        "primary_color": "#1a4473",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.6,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 2,
+          "btn_radius": 6,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "instructure-instui",
+      "name": "InstUI",
+      "name_ja": "InstUI（Instructure デザインシステム）",
+      "organization": "Instructure",
+      "organization_ja": "Instructure（インストラクチャー）",
+      "url": "https://instructure.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "education"
+      ],
+      "sub_sector": "lms-edtech",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Instructure's production open-source React library powering Canvas LMS, rigorously tested with screen readers for inclusive academic and student assignment workflows.",
+      "summary_ja": "学習管理システムCanvasを支えるInstructureのOSS Reactデザインシステム。学生・教員向けの多様な課題提出や評価フローにおける厳格なアクセシビリティ検証が特長。",
+      "keywords_ja": [
+        "EdTech",
+        "学習管理システム",
+        "LMS",
+        "アクセシビリティ",
+        "Reactコンポーネント"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "jet-pie",
+      "name": "PIE Design System",
+      "name_ja": "PIE デザインシステム（Just Eat Takeaway）",
+      "organization": "Just Eat Takeaway",
+      "organization_ja": "Just Eat Takeaway",
+      "url": "https://pie.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "commerce-retail",
+        "mobility-automotive"
+      ],
+      "sub_sector": "on-demand-food-delivery",
+      "ui_archetypes": [
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Just Eat Takeaway's multi-brand on-demand delivery system offering framework-agnostic web components, multi-script RTL support, and mobile checkout ergonomics.",
+      "summary_ja": "Just Eat Takeaway傘下の複数デリバリーブランドを横断するデザインシステム。フレームワーク非依存のWebコンポーネント、多言語・RTL対応、モバイル注文UXが特長。",
+      "keywords_ja": [
+        "フードデリバリー",
+        "モバイルファースト",
+        "Web Components",
+        "多言語・RTL",
+        "マルチブランド"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "jpmorgan-salt",
+      "name": "Salt Design System",
+      "name_ja": "Salt デザインシステム",
+      "organization": "J.P. Morgan",
+      "organization_ja": "J.P.モルガン",
+      "url": "https://www.saltdesignsystem.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "fintech-banking"
+      ],
+      "sub_sector": "institutional-banking",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "J.P. Morgan's open-source institutional finance design system featuring four scalable density modes on a 4px grid, WCAG 2.1 AA compliance, and tabular data patterns.",
+      "summary_ja": "J.P.モルガンが公開する機関投資家・法人金融向けデザインシステム。4pxグリッドに基づく4段階の密度モードとWCAG 2.1 AA準拠、高精度な数値テーブル設計が特長です。",
+      "keywords_ja": [
+        "法人金融UI",
+        "機関投資家向け",
+        "高密度データ",
+        "デザインシステム",
+        "テーブル設計"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "kiwi-orbit",
+      "name": "Orbit",
+      "name_ja": "Orbit（Kiwi.com デザインシステム）",
+      "organization": "Kiwi.com",
+      "organization_ja": "Kiwi.com",
+      "url": "https://orbit.kiwi/",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "travel-hospitality"
+      ],
+      "sub_sector": "travel-booking",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Kiwi.com's open-source travel booking design system featuring itinerary cards, baggage/fare selectors, multi-currency clarity, and strong i18n/RTL React components.",
+      "summary_ja": "Kiwi.comが公開する旅行予約向けデザインシステム。複雑な乗継旅程カード、手荷物・運賃選択、多通貨表示、多言語・RTL対応とReactコンポーネントが充実。",
+      "keywords_ja": [
+        "旅行予約UI",
+        "Kiwi Orbit",
+        "旅程カード",
+        "多言語・RTL",
+        "複雑フォーム"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "kiwi",
+        "point_name": "Kiwi.com",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#008f7b",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.33,
+          "body_ls": null,
+          "head_ls": null,
+          "scale_ratio": 2.67,
+          "btn_radius": 6,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "line-design-system",
+      "name": "LINE Design System",
+      "name_ja": "LINE デザインシステム",
+      "organization": "LY Corporation",
+      "organization_ja": "LINEヤフー株式会社",
+      "url": "https://designsystem.line.me/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing"
+      ],
+      "sub_sector": "messaging-superapp",
+      "ui_archetypes": [
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "LY Corporation's mobile messaging and super-app design system articulating platform coherence, tactile consumer micro-interactions, and bilingual Japanese-English UI conventions.",
+      "summary_ja": "日本最大級のメッセージング・スーパーアプリLINEの公式デザインシステム。親しみやすいマイクロインタラクション、スタンプ表現、日英のプラットフォーム一貫性を体系化。",
+      "keywords_ja": [
+        "LINE",
+        "スーパーアプリ",
+        "モバイルUI",
+        "メッセージング",
+        "マイクロインタラクション"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "line",
+        "point_name": "LINE",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#06c755",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.2,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 3.5,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "localtapiola-duet",
+      "name": "Duet Design System",
+      "name_ja": "Duet デザインシステム（LocalTapiola）",
+      "organization": "LocalTapiola (LähiTapiola)",
+      "organization_ja": "LocalTapiola（ラヒタピオラ）",
+      "url": "https://www.duetds.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "insurance",
+        "fintech-banking"
+      ],
+      "sub_sector": "insurance-financial-services",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "LocalTapiola's Finnish insurance and wealth design system featuring multi-step quote and claim workflows, accessible web components, and strict WCAG AA compliance.",
+      "summary_ja": "フィンランドの保険・金融グループLocalTapiolaのデザインシステム。見積もりや保険金請求の多段階フォーム、WCAG AA準拠のWebコンポーネントが充実しています。",
+      "keywords_ja": [
+        "保険UI",
+        "見積もり・請求フォーム",
+        "Web Components",
+        "アクセシビリティ",
+        "金融サービス"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "mailchimp-pattern-library",
+      "name": "Mailchimp Pattern Library",
+      "name_ja": "Mailchimp パターンライブラリ",
+      "organization": "Mailchimp",
+      "organization_ja": "Mailchimp（メールチンプ）",
+      "url": "https://ux.mailchimp.com/patterns/color",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "commerce-retail"
+      ],
+      "sub_sector": "marketing-automation",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Mailchimp's classic SMB marketing-automation pattern library recognized for disciplined color semantics, encouraging helper copy, and approachable workflow forms.",
+      "summary_ja": "スモールビジネス向けマーケティングSaaSの先駆けであるMailchimpのパターンライブラリ。明快な配色規範、親しみやすいフォーム補助文、実用的な入力設計が特長。",
+      "keywords_ja": [
+        "Mailchimp",
+        "マーケティングSaaS",
+        "UXライティング",
+        "フォーム補助",
+        "カラーシステム"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "microsoft-fluent-2",
+      "name": "Fluent Design System (Fluent 2)",
+      "name_ja": "Fluent Design System（Fluent 2）",
+      "organization": "Microsoft",
+      "organization_ja": "Microsoft（マイクロソフト）",
+      "url": "https://fluent2.microsoft.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "cross-industry",
+        "enterprise-it"
+      ],
+      "sub_sector": "os-productivity-suite",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Microsoft's cross-platform Fluent 2 system uniting Windows, Office, Teams, and Copilot AI workspaces with semantic design tokens, React components, and Figma parity.",
+      "summary_ja": "Windows、Office、Teams、Copilot AIワークスペースを統合するMicrosoftのFluent 2。セマンティックトークン、Reactコンポーネント、RTL対応まで体系化。",
+      "keywords_ja": [
+        "Fluent 2",
+        "Microsoft",
+        "AIワークスペース",
+        "生産性ツール",
+        "デザインシステム"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "microsoft",
+        "point_name": "Microsoft Design System",
+        "lang": "en",
+        "source": "design-ai",
+        "sector": "tech",
+        "cluster": 8,
+        "primary_color": "#0067b8",
+        "bg_color": null,
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.6,
+          "body_ls": 0,
+          "head_ls": -0.015,
+          "scale_ratio": 3.75,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "mikan-design-system",
+      "name": "mikan Design System",
+      "name_ja": "mikan デザインシステム",
+      "organization": "mikan",
+      "organization_ja": "株式会社mikan",
+      "url": "https://www.figma.com/file/MJiAJCvX3hExiBwRHKWhQT/mikan-Design-System---Public",
+      "status": "figma-only",
+      "last_verified": "2026-12-03",
+      "provenance": "figma-community",
+      "industry": [
+        "education"
+      ],
+      "sub_sector": "mobile-language-learning",
+      "ui_archetypes": [
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "figma-kit"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "mikan's public Figma kit showcasing high-tempo Japanese mobile vocabulary-learning UI structure, bright consumer card hierarchy, and startup component organization.",
+      "summary_ja": "英語学習アプリ「mikan」の公開Figmaファイル。テンポの良い語彙学習カードやカラフルなコンシューマー向けモバイルUI、スタートアップ規模の設計整理が学べます。",
+      "keywords_ja": [
+        "mikan",
+        "英語学習アプリ",
+        "EdTech",
+        "Figmaキット",
+        "モバイルUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "monday-vibe",
+      "name": "Vibe",
+      "name_ja": "Vibe（monday.com デザインシステム）",
+      "organization": "monday.com",
+      "organization_ja": "monday.com",
+      "url": "https://vibe.monday.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "collaborative-work-os",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "monday.com's open-source Work OS React library featuring color-coded status pills, approachable dense project boards, AI workflow widgets, and Figma parity.",
+      "summary_ja": "monday.comのWork OSを支えるOSS Reactデザインシステム。色分けされたステータスバッジ、親しみやすい高密度ボードUI、AIワークフロー部品とFigma連携を提供。",
+      "keywords_ja": [
+        "monday.com",
+        "Work OS",
+        "タスク管理UI",
+        "ステータスバッジ",
+        "Reactコンポーネント"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "moneyforward-mfui",
+      "name": "MFUI (Money Forward UI)",
+      "name_ja": "MFUI（マネーフォワード デザインシステム）",
+      "organization": "Money Forward",
+      "organization_ja": "株式会社マネーフォワード",
+      "url": "https://design.moneyforward.com/",
+      "status": "restricted",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "fintech-banking",
+        "enterprise-it"
+      ],
+      "sub_sector": "accounting-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "ux-patterns",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Money Forward's multi-product Japanese fintech system unifying 40+ accounting, payroll, and expense SaaS apps; public access is restricted with internals moved to Notion.",
+      "summary_ja": "マネーフォワードの40以上の会計・給与・経費精算SaaS群を統合するデザインシステム。数値入力検証や組織導入ノウハウが有名だが、詳細ドキュメントは現在社内限定。",
+      "keywords_ja": [
+        "マネーフォワード",
+        "MFUI",
+        "クラウド会計",
+        "マルチプロダクト",
+        "日本語フィンテック"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "moneyforward",
+        "point_name": "マネーフォワード",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "finance",
+        "cluster": 1,
+        "primary_color": "#4db848",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.43,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 1.43,
+          "btn_radius": 4,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "mongodb-leafygreen",
+      "name": "LeafyGreen",
+      "name_ja": "LeafyGreen（MongoDB デザインシステム）",
+      "organization": "MongoDB",
+      "organization_ja": "MongoDB",
+      "url": "https://www.mongodb.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "enterprise-it"
+      ],
+      "sub_sector": "cloud-database",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "MongoDB's open-source React design system for Atlas cloud database consoles, featuring accessible code blocks, light/dark developer themes, and clean technical forms.",
+      "summary_ja": "MongoDB Atlasのクラウドコンソールを支えるOSS Reactデザインシステム。読みやすいコードブロック、ライト/ダーク両対応、技術者向け設定フォームが特長です。",
+      "keywords_ja": [
+        "MongoDB",
+        "クラウドDB",
+        "開発者コンソール",
+        "コード表示UI",
+        "OSSコンポーネント"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "morningstar-design-system",
+      "name": "Morningstar Design System",
+      "name_ja": "Morningstar デザインシステム",
+      "organization": "Morningstar",
+      "organization_ja": "Morningstar（モーニングスター）",
+      "url": "https://designsystem.morningstar.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "fintech-banking",
+        "media-publishing"
+      ],
+      "sub_sector": "investment-research",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Morningstar's investment research design system uniting authoritative financial editorial readability, fund-rating visualizations, and WCAG AA analytical UI components.",
+      "summary_ja": "投資調査大手Morningstarの公式デザインシステム。金融リサーチ記事の可読性、ファンド格付けの視覚表現、WCAG AA準拠の分析UIコンポーネントを高次元で融合。",
+      "keywords_ja": [
+        "Morningstar",
+        "投資リサーチ",
+        "金融メディア",
+        "データ可視化",
+        "デザインシステム"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "mozilla-protocol",
+      "name": "Mozilla Protocol",
+      "name_ja": "Mozilla Protocol",
+      "organization": "Mozilla",
+      "organization_ja": "Mozilla（モジラ）",
+      "url": "https://protocol.mozilla.org/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing",
+        "devtools-ai"
+      ],
+      "sub_sector": "nonprofit-web-brand",
+      "ui_archetypes": [
+        "marketing-brand-system",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Mozilla's open-source web brand system governing mozilla.org and Firefox marketing sites with bold editorial typography, modular campaign blocks, and WCAG AA tokens.",
+      "summary_ja": "mozilla.orgやFirefoxのマーケティングサイトを支えるOSS Webブランドシステム。力強いエディトリアル書体、キャンペーン用モジュール群、WCAG AA準拠を提供。",
+      "keywords_ja": [
+        "Mozilla Protocol",
+        "ブランドサイト",
+        "Webマーケティング",
+        "OSSデザイン",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "muji-world-tag-system",
+      "name": "MUJI World Tag System",
+      "name_ja": "無印良品 ワールド・タグシステム",
+      "organization": "MUJI (Hara Design Institute)",
+      "organization_ja": "無印良品（原デザイン研究所）",
+      "url": "https://www.ndc.co.jp/hara/news/2020/11/post_50.html",
+      "status": "restricted",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "commerce-retail",
+        "industrial-hardware"
+      ],
+      "sub_sector": "retail-packaging",
+      "ui_archetypes": [
+        "omnichannel-physical"
+      ],
+      "layers_covered": [
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "MUJI's iconic global product-tag and packaging governance system by Hara Design Institute, demonstrating durable multilingual retail information architecture across physical goods.",
+      "summary_ja": "原デザイン研究所が手掛けた無印良品のグローバル商品タグ・パッケージ体系。多言語での素材表記や情報階層を統一し、物理接点からブランドの一貫性を支える参照事例。",
+      "keywords_ja": [
+        "無印良品",
+        "原デザイン研究所",
+        "商品タグ設計",
+        "オムニチャネル",
+        "情報階層"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "muji",
+        "point_name": "無印良品ネットストア (muji.com)",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "retail",
+        "cluster": 1,
+        "primary_color": "#7f0019",
+        "bg_color": "#fff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.6,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 2,
+          "btn_radius": 4,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "ndc-experience-japan-pictograms",
+      "name": "EXPERIENCE JAPAN PICTOGRAMS",
+      "name_ja": "EXPERIENCE JAPAN PICTOGRAMS（日本デザインセンター）",
+      "organization": "Nippon Design Center",
+      "organization_ja": "株式会社日本デザインセンター",
+      "url": "https://experience-japan.info/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "travel-hospitality",
+        "public-sector"
+      ],
+      "sub_sector": "tourism-signage",
+      "ui_archetypes": [
+        "omnichannel-physical",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Nippon Design Center's free commercial-use tourism pictogram system uniting Japanese cultural storytelling with geometric grid precision for signage, maps, and travel apps.",
+      "summary_ja": "日本デザインセンターが制作・無償公開する日本の観光ピクトグラム体系。幾何学的なグリッド設計と文化的文脈の解説を備え、案内サインから観光Web・地図アプリまで活用可能。",
+      "keywords_ja": [
+        "ピクトグラム",
+        "日本デザインセンター",
+        "観光・インバウンド",
+        "サイン計画",
+        "アイコン体系"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "nhs-service-manual",
+      "name": "NHS Digital Service Manual",
+      "name_ja": "NHS デジタル・サービスマニュアル",
+      "organization": "NHS (UK)",
+      "organization_ja": "英国国民保健サービス（NHS）",
+      "url": "https://service-manual.nhs.uk/design-system",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "healthcare-welfare",
+        "public-sector"
+      ],
+      "sub_sector": "clinical-patient-services",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aaa",
+      "summary_en": "The UK National Health Service's patient-centered design system setting a WCAG AAA gold standard for clinical plain language, emergency care cards, and stress-tested forms.",
+      "summary_ja": "英国NHSの患者向けデザインシステム。極度の不安下にある利用者にも届く平易な医療ライティング、緊急受診カード、WCAG AAA水準のアクセシビリティが世界最高峰。",
+      "keywords_ja": [
+        "NHS",
+        "医療・ヘルスケア",
+        "WCAG AAA",
+        "患者向けUI",
+        "UXライティング"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "nordhealth-nord",
+      "name": "Nord.",
+      "name_ja": "Nord.（Nordhealth デザインシステム）",
+      "organization": "Nordhealth",
+      "organization_ja": "Nordhealth",
+      "url": "https://nordhealth.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "healthcare-welfare"
+      ],
+      "sub_sector": "clinical-practice-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Nordhealth's Nordic healthcare SaaS design system built with Web Components, high-contrast modes, and calm practitioner scheduling and clinical-note workflows.",
+      "summary_ja": "医療・獣医クリニック向けSaaSを手掛けるNordhealthのデザインシステム。Web Components実装、高コントラストテーマ、落ち着いた診療記録・予約コンソールUIが特長。",
+      "keywords_ja": [
+        "Nordhealth",
+        "医療SaaS",
+        "電子カルテUI",
+        "Web Components",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "nsw-design-system",
+      "name": "NSW Design System",
+      "name_ja": "ニューサウスウェールズ州デザインシステム（NSW）",
+      "organization": "NSW Government (Australia)",
+      "organization_ja": "ニューサウスウェールズ州政府（オーストラリア）",
+      "url": "https://designsystem.nsw.gov.au/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector",
+        "healthcare-welfare"
+      ],
+      "sub_sector": "state-government",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "The New South Wales Government's multi-agency Australian civic design system co-designed across 15 departments including health and transport, supporting WCAG AA public portals.",
+      "summary_ja": "保健・交通など15の州機関の協働で構築された豪州NSW州政府の公式デザインシステム。多様な公共ポータルと申請フォームを支えるWCAG AA準拠の実用的な設計基盤。",
+      "keywords_ja": [
+        "NSW州政府",
+        "行政UI",
+        "オーストラリア公共",
+        "申請フォーム",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "okta-odyssey",
+      "name": "Odyssey",
+      "name_ja": "Odyssey（Okta デザインシステム）",
+      "organization": "Okta",
+      "organization_ja": "Okta（オクタ）",
+      "url": "https://odyssey.okta.design/latest/about-odyssey/welcome-to-odyssey-EVBhesLh",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "identity-security",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Okta's identity and access-management design system delivering WCAG AA React components and UX patterns for authentication, RBAC permissions, audit logs, and security policies.",
+      "summary_ja": "ID管理・セキュリティ基盤Oktaの公式デザインシステム。認証画面、権限管理（RBAC）、監査ログ、セキュリティポリシー設定向けの高信頼UIとWCAG AA準拠を提供。",
+      "keywords_ja": [
+        "Okta Odyssey",
+        "認証・認可UI",
+        "RBAC権限管理",
+        "セキュリティSaaS",
+        "監査ログ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "palantir-blueprint",
+      "name": "Blueprint",
+      "name_ja": "Blueprint（Palantir デザインシステム）",
+      "organization": "Palantir",
+      "organization_ja": "Palantir（パランティア）",
+      "url": "https://blueprintjs.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "data-analytics-platform",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Palantir's open-source React UI toolkit built explicitly for high-density desktop analytics workspaces, dark-mode data consoles, and multi-faceted operational filtering.",
+      "summary_ja": "高密度なデスクトップ向けデータ分析・運用コンソールに特化したPalantirのOSS Reactツールキット。ダークモード対応、多機能フィルター、濃密な情報表示が特長。",
+      "keywords_ja": [
+        "Palantir Blueprint",
+        "高密度UI",
+        "データ分析基盤",
+        "デスクトップSaaS",
+        "Reactツールキット"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "palantir",
+        "point_name": "Palantir Blueprint",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 1,
+        "primary_color": "#2d72d2",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": null,
+          "head_ls": null,
+          "scale_ratio": 2.25,
+          "btn_radius": 4,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "paqt-graphite",
+      "name": "Graphite",
+      "name_ja": "Graphite（PAQT デザインシステム）",
+      "organization": "PAQT",
+      "organization_ja": "PAQT",
+      "url": "https://graphitedesignsystem.com/getting-started/overview/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "cross-industry"
+      ],
+      "sub_sector": "agency-general-purpose",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "PAQT's agency-crafted, brand-neutral design system delivering modular WCAG AA UI tokens, accessible forms, and adaptable foundations for bespoke B2B software.",
+      "summary_ja": "受託開発エージェンシーPAQTによる汎用デザインシステム。特定ブランドに偏らない中立的なトークン設計、WCAG AA準拠、カスタム業務Web向けの柔軟な基盤が特長。",
+      "keywords_ja": [
+        "汎用デザインシステム",
+        "エージェンシー基盤",
+        "業務Web",
+        "アクセシビリティ",
+        "モジュラーUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "paris-2024-design",
+      "name": "Paris 2024 Design",
+      "name_ja": "パリ2024オリンピック・デザインシステム",
+      "organization": "Paris 2024 Olympic Committee",
+      "organization_ja": "パリ2024オリンピック・パラリンピック競技大会組織委員会",
+      "url": "https://www.paris2024.org/en/design/",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "brand-only",
+      "industry": [
+        "public-sector",
+        "travel-hospitality"
+      ],
+      "sub_sector": "global-sporting-event",
+      "ui_archetypes": [
+        "omnichannel-physical",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Archived Olympic and Paralympic event identity system uniting bespoke display typography, 60+ geometric sport pictograms, and physical-digital venue cohesion.",
+      "summary_ja": "パリ2024五輪・パラリンピックのブランド体系。独自のディスプレイ書体、60種以上の幾何学ピクトグラム、会場装飾からデジタルまでの一貫性が特長（大会終了後アーカイブ）。",
+      "keywords_ja": [
+        "パリ2024",
+        "オリンピックデザイン",
+        "ピクトグラム",
+        "イベントブランド",
+        "アーカイブ済み"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "paypay-style-guide",
+      "name": "PayPay App Style Guide",
+      "name_ja": "PayPay アプリスタイルガイド",
+      "organization": "PayPay",
+      "organization_ja": "PayPay株式会社",
+      "url": "https://app-style-guide.paypay.ne.jp/app-styleguide",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "fintech-banking"
+      ],
+      "sub_sector": "mobile-payments",
+      "ui_archetypes": [
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "PayPay's clean three-tier Japanese mobile-payment style guide linking Design Philosophy, Global Rules, and Component specs with dosage-style usage examples.",
+      "summary_ja": "決済スーパーアプリPayPayのスタイルガイド。デザイン思想→共通ルール→コンポーネントの明快な3層構造と、モバイル決済特有の具体的な用法解説が特長です。",
+      "keywords_ja": [
+        "PayPay",
+        "モバイル決済",
+        "キャッシュレスUI",
+        "日本語アプリ",
+        "スタイルガイド"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "paypay",
+        "point_name": "PayPay (paypay.ne.jp)",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#3895ff",
+        "bg_color": "#3895ff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.4,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 3.44,
+          "btn_radius": 6,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "pinterest-gestalt",
+      "name": "Gestalt",
+      "name_ja": "Gestalt（Pinterest デザインシステム）",
+      "organization": "Pinterest",
+      "organization_ja": "Pinterest（ピンタレスト）",
+      "url": "https://gestalt.pinterest.systems/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing",
+        "commerce-retail"
+      ],
+      "sub_sector": "visual-discovery-social",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Pinterest's open-source React design system distinguished by performant masonry media grids, dedicated accessibility engineering specs, inclusive copy, and RTL parity.",
+      "summary_ja": "PinterestのOSS Reactデザインシステム。高パフォーマンスなメイソンリーグリッド、徹底したアクセシビリティ工学指針、インクルーシブなUXライティング、RTL対応が特長。",
+      "keywords_ja": [
+        "Pinterest Gestalt",
+        "メイソンリーグリッド",
+        "ビジュアル発見",
+        "アクセシビリティ",
+        "インクルーシブデザイン"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "pinterest",
+        "point_name": "Pinterest",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "media",
+        "cluster": 0,
+        "primary_color": "#e60023",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.4,
+          "body_ls": 0,
+          "head_ls": -0.017,
+          "scale_ratio": 4.38,
+          "btn_radius": 16,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "porsche-design-system",
+      "name": "Porsche Design System",
+      "name_ja": "Porsche デザインシステム",
+      "organization": "Porsche",
+      "organization_ja": "ポルシェ（Porsche）",
+      "url": "https://designsystem.porsche.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "mobility-automotive",
+        "commerce-retail"
+      ],
+      "sub_sector": "luxury-automotive",
+      "ui_archetypes": [
+        "marketing-brand-system",
+        "omnichannel-physical"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Porsche's framework-agnostic Web Components design system uniting luxury automotive grid discipline, strict slot governance, contrast guarantees, and React/Angular/Vue wrappers.",
+      "summary_ja": "フレームワーク非依存のWeb Componentsを基盤とするポルシェのデザインシステム。ラグジュアリー自動車にふさわしい厳格なグリッド規律と高い品質保証が特徴です。",
+      "keywords_ja": [
+        "Porsche",
+        "自動車・モビリティ",
+        "ラグジュアリーEC",
+        "Web Components",
+        "厳格なグリッド"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "priceline-design-system",
+      "name": "Priceline Design System",
+      "name_ja": "Priceline デザインシステム",
+      "organization": "Priceline",
+      "organization_ja": "Priceline（プライスライン）",
+      "url": "https://pricelinelabs.github.io/design-system/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "travel-hospitality"
+      ],
+      "sub_sector": "travel-comparison-booking",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Priceline's open-source React travel-booking library built for conversion-focused hotel and flight search, featuring dense price-comparison cards and date-range pickers.",
+      "summary_ja": "旅行予約大手PricelineのOSS Reactライブラリ。コンバージョンを重視したホテル・航空券の比較カード、価格強調バッジ、日付範囲ピッカーなどの設計が参考になります。",
+      "keywords_ja": [
+        "Priceline",
+        "旅行比較サイト",
+        "価格比較カード",
+        "日付ピッカー",
+        "Reactコンポーネント"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "qiita-vi-components",
+      "name": "Qiita VI Components",
+      "name_ja": "Qiita VI コンポーネント",
+      "organization": "Qiita",
+      "organization_ja": "Qiita株式会社",
+      "url": "https://www.figma.com/file/W690Q8JPidUJdlvDfEabct/Qiita-VI---Compornents",
+      "status": "figma-only",
+      "last_verified": "2026-12-03",
+      "provenance": "figma-community",
+      "industry": [
+        "media-publishing",
+        "devtools-ai"
+      ],
+      "sub_sector": "developer-community",
+      "ui_archetypes": [
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "figma-kit",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Qiita's public Figma Visual Identity kit illustrating brand assets, signature green tokens, and article-card foundations for Japan's developer knowledge-sharing platform.",
+      "summary_ja": "日本最大級のエンジニア向け技術情報共有サービスQiitaの公開Figma VIキット。ブランドカラーや技術記事コミュニティ向けの基本ビジュアル要素を確認できます。",
+      "keywords_ja": [
+        "Qiita",
+        "技術メディア",
+        "エンジニアコミュニティ",
+        "Figmaキット",
+        "ビジュアルアイデンティティ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "qiita",
+        "point_name": "Qiita",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "tech",
+        "cluster": 1,
+        "primary_color": "#55c500",
+        "bg_color": "#f5f6f6",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.8,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 1.25,
+          "btn_radius": 4,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "raksul-kamii",
+      "name": "kamii (Raksul Design System)",
+      "name_ja": "kamii（ラクスル デザインシステム）",
+      "organization": "Raksul",
+      "organization_ja": "ラクスル株式会社",
+      "url": "https://zeroheight.com/731d8c745/p/018df4-kamii--raksul-design-system",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "zeroheight-portal",
+      "industry": [
+        "commerce-retail"
+      ],
+      "sub_sector": "print-logistics-ec",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Raksul's Zeroheight-hosted Japanese design system supporting B2B print e-commerce and logistics ordering workflows with restrained Cluster 1 functional web proportions.",
+      "summary_ja": "印刷・集客・物流ECを手掛けるラクスルのZeroheight公開デザインシステム「kamii」。B2B・SMB向けの複雑な仕様選択と見積・発注フォームの整理が特徴です。",
+      "keywords_ja": [
+        "ラクスル",
+        "kamii",
+        "B2B EC",
+        "印刷・物流UI",
+        "Zeroheight"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "raksul",
+        "point_name": "RAKSUL（ラクスル）",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "tech",
+        "cluster": 1,
+        "primary_color": "#0264bf",
+        "bg_color": "#0264bf",
+        "dark": true,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 1.43,
+          "btn_radius": 4,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "redhat-patternfly",
+      "name": "PatternFly",
+      "name_ja": "PatternFly（Red Hat デザインシステム）",
+      "organization": "Red Hat",
+      "organization_ja": "Red Hat（レッドハット）",
+      "url": "https://www.patternfly.org/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "cloud-infrastructure",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Red Hat's open-source enterprise console design system offering deep patterns for wizards, Kubernetes topology graphs, bulk table actions, and WCAG AA React components.",
+      "summary_ja": "Red Hatのエンタープライズコンソール向けOSSデザインシステム。ウィザード、トポロジ可視化、一括操作テーブル、WCAG AA検証済みReactコンポーネントを提供。",
+      "keywords_ja": [
+        "Red Hat",
+        "PatternFly",
+        "クラウド管理画面",
+        "トポロジ図",
+        "OSSコンポーネント"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "redhat",
+        "point_name": "Red Hat Design System",
+        "lang": "en",
+        "source": "design-ai",
+        "sector": "tech",
+        "cluster": 0,
+        "primary_color": "#ee0000",
+        "bg_color": null,
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.6,
+          "body_ls": 0,
+          "head_ls": -0.013,
+          "scale_ratio": 3,
+          "btn_radius": 3,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "salesforce-lightning",
+      "name": "Lightning Design System (SLDS)",
+      "name_ja": "Lightning デザインシステム（Salesforce）",
+      "organization": "Salesforce",
+      "organization_ja": "Salesforce（セールスフォース）",
+      "url": "https://www.lightningdesignsystem.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "crm-enterprise-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Salesforce's veteran CRM and enterprise SaaS design system codifying multi-object record pages, inline field editing, dense split lists, and WCAG AA accessibility.",
+      "summary_ja": "SalesforceのCRM基盤を支える成熟したエンタープライズ向けデザインシステム。複雑なレコード詳細画面、インライン編集、リスト分割表示、WCAG AA設計が充実。",
+      "keywords_ja": [
+        "Salesforce",
+        "SLDS",
+        "CRM管理画面",
+        "レコード詳細UI",
+        "エンタープライズSaaS"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "sap-fiori",
+      "name": "SAP Design System (Fiori)",
+      "name_ja": "SAP Fiori デザインシステム",
+      "organization": "SAP",
+      "organization_ja": "SAP",
+      "url": "https://experience.sap.com/fiori-design-web/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "erp-enterprise-suite",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "SAP's ERP-scale design system famed for explicit enterprise floorplans—Analytical List Page, Object Page, and Flexible Column Layouts—underpinning WCAG AA business suites.",
+      "summary_ja": "ERP大手のSAPによるデザインシステム。分析リスト、オブジェクト詳細、柔軟なマルチカラムなど大規模業務アプリ向けの「フロアプラン」設計思想が最大の強みです。",
+      "keywords_ja": [
+        "SAP Fiori",
+        "ERPシステム",
+        "フロアプラン",
+        "高密度業務UI",
+        "デザインシステム"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "sap",
+        "point_name": "SAP Analysis",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "other",
+        "cluster": 0,
+        "primary_color": "#0057d2",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 3.17,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "seek-braid",
+      "name": "Braid Design System",
+      "name_ja": "Braid デザインシステム（SEEK）",
+      "organization": "SEEK",
+      "organization_ja": "SEEK",
+      "url": "https://seek-oss.github.io/braid-design-system/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "commerce-retail",
+        "enterprise-it"
+      ],
+      "sub_sector": "employment-marketplace",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "SEEK's influential open-source React design system famed for multi-brand theming and strict layout primitives (Box, Stack, Columns, Tiles) eliminating ad-hoc spacing.",
+      "summary_ja": "求人プラットフォームSEEKが公開するOSS Reactデザインシステム。マルチブランド対応とBox/Stack/Columns等の厳格なレイアウトプリミティブ設計が世界的に高評価。",
+      "keywords_ja": [
+        "SEEK Braid",
+        "レイアウト設計",
+        "マルチブランド",
+        "Reactコンポーネント",
+        "求人プラットフォーム"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "shopify-polaris",
+      "name": "Polaris",
+      "name_ja": "Polaris（Shopify デザインシステム）",
+      "organization": "Shopify",
+      "organization_ja": "Shopify（ショッピファイ）",
+      "url": "https://polaris.shopify.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "commerce-retail",
+        "enterprise-it"
+      ],
+      "sub_sector": "merchant-ecommerce",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Shopify's gold-standard merchant admin design system combining exhaustive React/Web component docs, Voice & Tone Do/Don't copywriting rules, and e-commerce operational patterns.",
+      "summary_ja": "Shopifyのマーチャント管理画面を支える代表的设计システム。充実したコンポーネント仕様、実践的なライティングDo/Don't、EC運営向けUIパターンが世界基準です。",
+      "keywords_ja": [
+        "Shopify Polaris",
+        "EC管理画面",
+        "マーチャントSaaS",
+        "UXライティング",
+        "注文管理UI"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "shopify",
+        "point_name": "Shopifi",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "other",
+        "cluster": 4,
+        "primary_color": "#000000",
+        "bg_color": null,
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0,
+          "head_ls": 0.015,
+          "scale_ratio": 6,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "siemens-ix",
+      "name": "Siemens iX",
+      "name_ja": "Siemens iX（シーメンス）",
+      "organization": "Siemens",
+      "organization_ja": "Siemens（シーメンス）",
+      "url": "https://ix.siemens.io/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "industrial-hardware",
+        "enterprise-it"
+      ],
+      "sub_sector": "industrial-iot-scada",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "omnichannel-physical"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Siemens' open-source industrial IoT and factory-operations design system offering framework-agnostic Web Components, high-contrast alarm tokens, and hardware telemetry layouts.",
+      "summary_ja": "シーメンスが公開する産業IoT・工場オペレーション向けOSSデザインシステム。Web Components基盤、高コントラストなアラーム表現、計装テレメトリUIが特長です。",
+      "keywords_ja": [
+        "Siemens iX",
+        "産業IoT",
+        "SCADA・制御盤",
+        "Web Components",
+        "ファクトリーUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "skiff-ui",
+      "name": "Skiff UI Design System",
+      "name_ja": "Skiff UI デザインシステム",
+      "organization": "Skiff",
+      "organization_ja": "Skiff",
+      "url": "https://skiff.com/ui",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai",
+        "enterprise-it"
+      ],
+      "sub_sector": "privacy-collaboration",
+      "ui_archetypes": [
+        "ai-native-workspace",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Archived privacy-first workspace UI reference originally published by encrypted mail/docs platform Skiff prior to its 2024 acquisition and shutdown by Notion.",
+      "summary_ja": "暗号化メール・ドキュメント基盤Skiffが2024年のNotionによる買収・サービス終了前に公開していたワークスペースUI参照システム（現在はアーカイブ済み）。",
+      "keywords_ja": [
+        "Skiff UI",
+        "アーカイブ済み",
+        "プライバシー設計",
+        "ワークスペースUI",
+        "暗号化メール"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "skyscanner-backpack",
+      "name": "Backpack",
+      "name_ja": "Backpack（Skyscanner デザインシステム）",
+      "organization": "Skyscanner",
+      "organization_ja": "Skyscanner（スカイスキャナー）",
+      "url": "https://www.skyscanner.design/",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "travel-hospitality"
+      ],
+      "sub_sector": "flight-travel-search",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Skyscanner's cross-platform travel search design system unifying Web, iOS, and Android with expressive travel iconography, route/date pickers, and WCAG AA React components.",
+      "summary_ja": "Web・iOS・Androidを統合するSkyscannerの旅行検索デザインシステム。旅心を誘うアイコン群、高精度な日程・路線ピッカー、WCAG AA準拠のReact実装が特長。",
+      "keywords_ja": [
+        "Skyscanner",
+        "旅行検索UI",
+        "日程ピッカー",
+        "マルチプラットフォーム",
+        "コンシューマーUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "smarthr-design-system",
+      "name": "SmartHR Design System",
+      "name_ja": "SmartHR デザインシステム",
+      "organization": "SmartHR",
+      "organization_ja": "株式会社SmartHR",
+      "url": "https://smarthr.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "hr-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "brand-philosophy"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Japan's flagship open-source B2B HR SaaS design system uniting shared principles, WCAG AA React components, Japanese plain-language UX writing, and governance rigor.",
+      "summary_ja": "日本のB2B SaaSデザインシステムを代表するSmartHRの公開基盤。共有原則、WCAG AA準拠のOSS Reactコンポーネント、分かりやすい日本語ライティング指針を網羅。",
+      "keywords_ja": [
+        "SmartHR",
+        "HR SaaS",
+        "日本語UXライティング",
+        "業務システム",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "smarthr",
+        "point_name": "SmartHR",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "other",
+        "cluster": 1,
+        "primary_color": "#00c4cc",
+        "bg_color": "#f2f1f0",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 2,
+          "btn_radius": 6,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "stackoverflow-stacks",
+      "name": "Stacks",
+      "name_ja": "Stacks（Stack Overflow デザインシステム）",
+      "organization": "Stack Overflow",
+      "organization_ja": "Stack Overflow",
+      "url": "https://stackoverflow.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing",
+        "devtools-ai"
+      ],
+      "sub_sector": "developer-qa-community",
+      "ui_archetypes": [
+        "editorial-content",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Stack Overflow's atomic-CSS-driven technical Q&A design system engineered for dense code-heavy reading, voting/reputation metadata, and fast community workflows.",
+      "summary_ja": "Stack Overflowの膨大な技術Q&Aを支えるアトミックCSS基盤のデザインシステム。投票・評判メタデータの視認性とコード混在コンテンツの可読性に最適化。",
+      "keywords_ja": [
+        "Stack Overflow",
+        "技術Q&A",
+        "開発者コミュニティ",
+        "アトミックCSS",
+        "コード可読性"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "twilio-paste",
+      "name": "Paste",
+      "name_ja": "Paste（Twilio デザインシステム）",
+      "organization": "Twilio",
+      "organization_ja": "Twilio（トゥイリオ）",
+      "url": "https://paste.twilio.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "devtools-ai"
+      ],
+      "sub_sector": "communications-api-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Twilio's unified multi-product B2B SaaS design system acclaimed for accessible React primitives, clear token ergonomics, API console patterns, and thorough content design.",
+      "summary_ja": "複数SaaS製品を統合するTwilioの公式デザインシステム。アクセシブルなReactプリミティブ、明快なトークン設計、APIコンソールUI、丁寧なライティング指針で高評価。",
+      "keywords_ja": [
+        "Twilio Paste",
+        "B2B SaaS",
+        "APIコンソール",
+        "デザインシステム",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "twilio",
+        "point_name": "Twilio",
+        "lang": "en",
+        "source": "oh-my-design",
+        "sector": "tech",
+        "cluster": 8,
+        "primary_color": "#006dfa",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.75,
+          "body_ls": null,
+          "head_ls": -0.03,
+          "scale_ratio": 3.5,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "uber-base-web",
+      "name": "Base Web",
+      "name_ja": "Base Web（Uber デザインシステム）",
+      "organization": "Uber",
+      "organization_ja": "Uber（ウーバー）",
+      "url": "https://baseweb.design/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "mobility-automotive",
+        "commerce-retail"
+      ],
+      "sub_sector": "on-demand-mobility",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Uber's React-first design system uniting sharp black-and-white minimalism, fine-grained component Overrides APIs, and accessible mobility/marketplace UI primitives.",
+      "summary_ja": "Uberが公開するReact中心のデザインシステム。シャープな白黒基調のミニマリズム、柔軟なOverrides API、モビリティやオンデマンド配送向けUI部品が特長。",
+      "keywords_ja": [
+        "Uber Base Web",
+        "モビリティUI",
+        "Reactコンポーネント",
+        "ミニマルデザイン",
+        "オンデマンド"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "uber",
+        "point_name": "Uber",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "other",
+        "cluster": 4,
+        "primary_color": "#000000",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": null,
+          "head_ls": null,
+          "scale_ratio": 3.25,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "ubie-vitals",
+      "name": "Ubie Vitals",
+      "name_ja": "Ubie Vitals（ユビー デザインシステム）",
+      "organization": "Ubie",
+      "organization_ja": "Ubie株式会社",
+      "url": "https://vitals.ubie.life/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "healthcare-welfare",
+        "devtools-ai"
+      ],
+      "sub_sector": "medical-ai-consumer",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "consumer-mobile-first"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Ubie's open-source Japanese medical-AI design system focused on calm patient readability, accessible symptom-intake questionnaires, and trustworthy clinical color hierarchy.",
+      "summary_ja": "症状検索・問診AIを手掛けるUbieのOSSデザインシステム。体調不良の患者でも迷わず読める落ち着いた医療UI階層と、アクセシブルな日本語問診コンポーネントが特長。",
+      "keywords_ja": [
+        "Ubie Vitals",
+        "医療AI",
+        "問診UI",
+        "患者体験",
+        "日本語ヘルスケア"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "ubie",
+        "point_name": "Ubie（ユビー）",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "tech",
+        "cluster": 2,
+        "primary_color": "#3959cc",
+        "bg_color": "#3959cc",
+        "dark": true,
+        "tokens": {
+          "body_lh": 1.8,
+          "body_ls": 0.05,
+          "head_ls": 0.05,
+          "scale_ratio": 5.14,
+          "btn_radius": 8,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "ucl-design-system",
+      "name": "UCL Design System",
+      "name_ja": "UCL デザインシステム",
+      "organization": "University College London",
+      "organization_ja": "ユニバーシティ・カレッジ・ロンドン（UCL）",
+      "url": "https://design-system.ucl.ac.uk/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "education"
+      ],
+      "sub_sector": "higher-education-web",
+      "ui_archetypes": [
+        "editorial-content",
+        "marketing-brand-system"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "University College London's higher-education web design system governing academic course directories, faculty publishing templates, and WCAG AA institutional portals.",
+      "summary_ja": "ユニバーシティ・カレッジ・ロンドン（UCL）の大学Web向けデザインシステム。学部・コース一覧の情報設計、学術ポータル用テンプレート、WCAG AA準拠を整備。",
+      "keywords_ja": [
+        "大学Web",
+        "高等教育",
+        "コース検索UI",
+        "エディトリアル",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "uswds",
+      "name": "U.S. Web Design System (USWDS)",
+      "name_ja": "米国政府Webデザインシステム（USWDS）",
+      "organization": "U.S. Federal Government",
+      "organization_ja": "アメリカ合衆国連邦政府",
+      "url": "https://designsystem.digital.gov/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector"
+      ],
+      "sub_sector": "national-government",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "section-508",
+      "summary_en": "The authoritative U.S. federal design system engineered around Section 508 accessibility, magic-number contrast tokens, plain-language civic forms, and agency adoption.",
+      "summary_ja": "米国連邦政府の公式デザインシステム。Section 508準拠の厳格なアクセシビリティ、コントラスト保証トークン体系、明快な行政フォーム設計の規範として広く参照される。",
+      "keywords_ja": [
+        "USWDS",
+        "米国政府",
+        "Section 508",
+        "アクセシビリティ",
+        "コントラスト基準"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "uzabase-falcon",
+      "name": "SPEEDA Design System \"FALCON\"",
+      "name_ja": "SPEEDA デザインシステム「FALCON」（ユーザベース）",
+      "organization": "Uzabase",
+      "organization_ja": "株式会社ユーザベース",
+      "url": "https://designsystem.uzabase.com/98768eba1/p/9727f8-speeda-design-systemfalcon",
+      "status": "archived",
+      "last_verified": "2026-12-03",
+      "provenance": "zeroheight-portal",
+      "industry": [
+        "fintech-banking",
+        "enterprise-it"
+      ],
+      "sub_sector": "financial-research-b2b",
+      "ui_archetypes": [
+        "data-intensive-console"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Uzabase's Zeroheight-hosted Japanese B2B economic-intelligence design system built for information-dense corporate research, industry trees, and financial analysis workflows.",
+      "summary_ja": "経済情報プラットフォームSPEEDAを支えるユーザベースのZeroheight公開デザインシステム。高密度な企業リサーチ、業界比較、財務分析ワークフロー向けの設計を体系化。",
+      "keywords_ja": [
+        "SPEEDA",
+        "ユーザベース",
+        "経済情報UI",
+        "高密度データ",
+        "Zeroheight"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "vercel-geist",
+      "name": "Geist Design System",
+      "name_ja": "Geist デザインシステム（Vercel）",
+      "organization": "Vercel",
+      "organization_ja": "Vercel（バーセル）",
+      "url": "https://vercel.com/geist/introduction",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "devtools-ai"
+      ],
+      "sub_sector": "web-developer-platform",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Vercel's minimalist developer and AI platform baseline defined by crisp monochrome contrast, 1px hairline grids, sharp typographic hierarchy, and clean Next.js aesthetics.",
+      "summary_ja": "Vercelの開発者・AIプラットフォームを支えるミニマルなデザインシステム。高コントラストなモノクローム、繊細な1px罫線、シャープなタイポグラフィ階層が特長。",
+      "keywords_ja": [
+        "Vercel Geist",
+        "開発者ツール",
+        "モノクロームUI",
+        "AIワークスペース",
+        "Next.js"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "vercel",
+        "point_name": "Vercel",
+        "lang": "en",
+        "source": "voltagent",
+        "sector": "tech",
+        "cluster": 8,
+        "primary_color": "#171717",
+        "bg_color": "#ffffff",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.5,
+          "body_ls": null,
+          "head_ls": -0.04,
+          "scale_ratio": 3,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": false,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "w3c-design-system",
+      "name": "W3C Design System",
+      "name_ja": "W3C デザインシステム",
+      "organization": "W3C",
+      "organization_ja": "W3C（World Wide Web Consortium）",
+      "url": "https://design-system.w3.org/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "public-sector",
+        "devtools-ai"
+      ],
+      "sub_sector": "web-standards-org",
+      "ui_archetypes": [
+        "editorial-content",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aaa",
+      "summary_en": "The World Wide Web Consortium's own open-source design system exemplifying WCAG AAA accessibility targets, semantic HTML structure, and clear form error messaging.",
+      "summary_ja": "Web標準化団体W3Cの公式デザインシステム。WCAG AAA水準のアクセシビリティ実践、堅牢なセマンティックHTML構造、明快なフォームエラー設計の模範事例。",
+      "keywords_ja": [
+        "W3C",
+        "WCAG AAA",
+        "Web標準",
+        "セマンティックHTML",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "wantedly-ui-components",
+      "name": "Wantedly UI Components",
+      "name_ja": "Wantedly UI コンポーネント",
+      "organization": "Wantedly",
+      "organization_ja": "ウォンテッドリー株式会社",
+      "url": "https://www.figma.com/file/9SB5TMb2OnmYge9Kc2V2ed/Wantedly-UI-Components-Community",
+      "status": "figma-only",
+      "last_verified": "2026-12-03",
+      "provenance": "figma-community",
+      "industry": [
+        "media-publishing",
+        "enterprise-it"
+      ],
+      "sub_sector": "recruiting-social",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "editorial-content"
+      ],
+      "layers_covered": [
+        "figma-kit"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "a11y_bar": "unspecified",
+      "summary_en": "Wantedly's community Figma UI kit showcasing Japanese recruiting-social card anatomy, bright cyan-led consumer action hierarchy, and mobile-friendly profile layouts.",
+      "summary_ja": "ビジネスSNS・採用プラットフォームWantedlyのコミュニティ公開Figmaキット。日本語の募集カード構成、爽やかなシアン基調の導線、モバイル対応UIの参考に。",
+      "keywords_ja": [
+        "Wantedly",
+        "採用プラットフォーム",
+        "Figmaキット",
+        "ビジネスSNS",
+        "日本語UI"
+      ],
+      "has_ja_full": false,
+      "measured_web_tokens": {
+        "scope": "public-web-css",
+        "point_slug": "wantedly",
+        "point_name": "Wantedly（ウォンテッドリー）",
+        "lang": "jp",
+        "source": "kzhrknt",
+        "sector": "tech",
+        "cluster": 4,
+        "primary_color": "#21bddb",
+        "bg_color": "#21bddb",
+        "dark": false,
+        "tokens": {
+          "body_lh": 1.57,
+          "body_ls": 0,
+          "head_ls": 0,
+          "scale_ratio": 5.14,
+          "btn_radius": 40,
+          "serif": false,
+          "palt": true,
+          "vertical": false
+        }
+      }
+    },
+    {
+      "id": "wikimedia-codex",
+      "name": "Codex",
+      "name_ja": "Codex（Wikimedia デザインシステム）",
+      "organization": "Wikimedia Foundation",
+      "organization_ja": "ウィキメディア財団",
+      "url": "https://doc.wikimedia.org/codex/latest/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "media-publishing",
+        "public-sector"
+      ],
+      "sub_sector": "open-knowledge-platform",
+      "ui_archetypes": [
+        "editorial-content",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Wikimedia Foundation's hyper-multilingual open-source design system supporting 300+ languages across Latin, CJK, and RTL scripts with neutral knowledge-base UI.",
+      "summary_ja": "300以上の言語とLatin・CJK・RTLスクリプトを支えるウィキメディア財団のOSSデザインシステム。中立的なナレッジ基盤UIと徹底した国際化設計が特長です。",
+      "keywords_ja": [
+        "Wikimedia Codex",
+        "多言語・RTL",
+        "ナレッジベース",
+        "国際化i18n",
+        "アクセシビリティ"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "workday-canvas",
+      "name": "Canvas",
+      "name_ja": "Canvas（Workday デザインシステム）",
+      "organization": "Workday",
+      "organization_ja": "Workday（ワークデイ）",
+      "url": "https://canvas.workday.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it",
+        "fintech-banking"
+      ],
+      "sub_sector": "hr-finance-erp",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "open-source-components",
+        "figma-kit"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Workday's enterprise HR and financial ERP design system featuring mature multi-step approval workflows, complex forms, WCAG AA React kits, and Figma parity.",
+      "summary_ja": "エンタープライズHR・財務ERPのWorkdayによるデザインシステム。多段階承認ワークフロー、複雑な業務用フォーム、WCAG AA準拠のReactコンポーネントとFigmaを提供。",
+      "keywords_ja": [
+        "Workday Canvas",
+        "ERP・財務HR",
+        "承認ワークフロー",
+        "業務フォーム",
+        "エンタープライズUI"
+      ],
+      "has_ja_full": false
+    },
+    {
+      "id": "zendesk-garden",
+      "name": "Garden",
+      "name_ja": "Garden（Zendesk デザインシステム）",
+      "organization": "Zendesk",
+      "organization_ja": "Zendesk（ゼンデスク）",
+      "url": "https://garden.zendesk.com/",
+      "status": "active",
+      "last_verified": "2026-12-03",
+      "provenance": "first-party-docs",
+      "industry": [
+        "enterprise-it"
+      ],
+      "sub_sector": "customer-support-saas",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow"
+      ],
+      "layers_covered": [
+        "visual-tokens",
+        "ux-patterns",
+        "content-guidelines",
+        "open-source-components"
+      ],
+      "scripts": [
+        "latin"
+      ],
+      "a11y_bar": "wcag-aa",
+      "summary_en": "Zendesk's open-source customer-support SaaS design system praised for clear brand-tone mapping, thoughtful UX writing guidelines, and accessible React primitives.",
+      "summary_ja": "カスタマーサポートSaaS大手のZendeskによるOSSデザインシステム。ブランドトーンと連動したUXライティング指針、アクセシブルなReactプリミティブが高く評価されています。",
+      "keywords_ja": [
+        "Zendesk Garden",
+        "カスタマーサポート",
+        "UXライティング",
+        "チケット管理UI",
+        "Reactプリミティブ"
+      ],
+      "has_ja_full": false
+    }
+  ],
   "external_resources": [
     {
       "id": "awesome-design-md",
