@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://design-system-benchmarks.local/schemas/benchmark.schema.json",
+  "title": "Design System Benchmark Card Metadata",
+  "description": "Strict YAML frontmatter schema for canonical BENCHMARK.md cards. English canonical core with bilingual Japanese retrieval metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "name_ja",
+    "organization",
+    "organization_ja",
+    "url",
+    "status",
+    "last_verified",
+    "provenance",
+    "industry",
+    "sub_sector",
+    "ui_archetypes",
+    "layers_covered",
+    "scripts",
+    "a11y_bar",
+    "summary_en",
+    "summary_ja",
+    "keywords_ja"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Unique kebab-case identifier matching the benchmarks/<id>/ directory name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Canonical design system display name."
+    },
+    "name_ja": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Natural Japanese display name for bilingual UI and retrieval."
+    },
+    "organization": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Canonical maintaining organization name."
+    },
+    "organization_ja": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Japanese organization name for bilingual UI and search."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "description": "Primary public documentation or reference URL."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "archived", "restricted", "figma-only"],
+      "description": "Operational availability status verified via HTTP checks."
+    },
+    "last_verified": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date (YYYY-MM-DD) when URL and status were last verified."
+    },
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "first-party-docs",
+        "figma-community",
+        "extracted-visual-spec",
+        "brand-only",
+        "zeroheight-portal"
+      ],
+      "description": "Primary documentation or artifact origin."
+    },
+    "industry": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "commerce-retail",
+          "cross-industry",
+          "devtools-ai",
+          "education",
+          "enterprise-it",
+          "fintech-banking",
+          "healthcare-welfare",
+          "industrial-hardware",
+          "insurance",
+          "media-publishing",
+          "mobility-automotive",
+          "public-sector",
+          "travel-hospitality"
+        ]
+      }
+    },
+    "sub_sector": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Granular domain vertical slug in kebab-case."
+    },
+    "ui_archetypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "ai-native-workspace",
+          "complex-form-workflow",
+          "consumer-mobile-first",
+          "data-intensive-console",
+          "editorial-content",
+          "marketing-brand-system",
+          "omnichannel-physical"
+        ]
+      }
+    },
+    "layers_covered": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "brand-philosophy",
+          "content-guidelines",
+          "figma-kit",
+          "open-source-components",
+          "ux-patterns",
+          "visual-tokens"
+        ]
+      }
+    },
+    "scripts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["cjk-ja", "cjk-zh", "latin", "multilingual-rtl"]
+      }
+    },
+    "a11y_bar": {
+      "type": "string",
+      "enum": ["wcag-aa", "wcag-aaa", "section-508", "unspecified"]
+    },
+    "summary_en": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 320,
+      "description": "Concise original English summary (20-320 chars)."
+    },
+    "summary_ja": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200,
+      "description": "Concise natural Japanese summary (10-200 chars)."
+    },
+    "keywords_ja": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "3-6 Japanese domain search keywords."
+    },
+    "external_refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "design_md_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "github_repo": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "figma_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        }
+      }
+    }
+  }
+}

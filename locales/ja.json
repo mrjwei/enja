@@ -1,0 +1,107 @@
+{
+  "status": {
+    "active": "公開中（Active）",
+    "archived": "アーカイブ済み",
+    "restricted": "閲覧制限・パートナー限定",
+    "figma-only": "Figmaキットのみ"
+  },
+  "provenance": {
+    "first-party-docs": "公式ドキュメント（1st Party）",
+    "figma-community": "Figmaコミュニティ",
+    "extracted-visual-spec": "抽出ビジュアル仕様（DESIGN.md）",
+    "brand-only": "ブランドガイドラインのみ",
+    "zeroheight-portal": "Zeroheightポータル",
+    "component-blocks": "コンポーネントブロック集",
+    "meta-directory": "外部ディレクトリ・索引"
+  },
+  "industry": {
+    "commerce-retail": "EC・リテール・マーケットプレイス",
+    "cross-industry": "業種横断・汎用スターター",
+    "devtools-ai": "開発者ツール・AIワークスペース",
+    "education": "教育・EdTech",
+    "enterprise-it": "エンタープライズIT・業務SaaS",
+    "fintech-banking": "フィンテック・金融・銀行",
+    "healthcare-welfare": "医療・ヘルスケア・福祉",
+    "industrial-hardware": "産業機器・IoT・ハードウェア",
+    "insurance": "保険・共済",
+    "media-publishing": "メディア・出版・ナレッジ",
+    "mobility-automotive": "モビリティ・自動車",
+    "public-sector": "行政・自治体・公共サービス",
+    "travel-hospitality": "旅行・宿泊・予約"
+  },
+  "ui_archetypes": {
+    "ai-native-workspace": "AIネイティブ・ワークスペース",
+    "complex-form-workflow": "複雑なフォーム・申請フロー",
+    "consumer-mobile-first": "コンシューマー・モバイルファースト",
+    "data-intensive-console": "高密度データ・管理コンソール",
+    "editorial-content": "エディトリアル・記事・文書",
+    "marketing-brand-system": "マーケティング・ブランド体験",
+    "omnichannel-physical": "オムニチャネル・物理空間連携"
+  },
+  "layers_covered": {
+    "brand-philosophy": "ブランド思想・原則",
+    "content-guidelines": "ライティング・マイクロコピー指針",
+    "figma-kit": "Figma UIキット",
+    "open-source-components": "OSSコンポーネント実装",
+    "ux-patterns": "UXパターン・業務フロー",
+    "visual-tokens": "ビジュアルトークン（色・書体・余白）"
+  },
+  "scripts": {
+    "cjk-ja": "日本語（CJK-JA）",
+    "cjk-zh": "中国語（CJK-ZH）",
+    "latin": "欧文（Latin）",
+    "multilingual-rtl": "多言語・RTL対応"
+  },
+  "a11y_bar": {
+    "wcag-aa": "WCAG AA 準拠",
+    "wcag-aaa": "WCAG AAA 準拠",
+    "section-508": "Section 508 準拠",
+    "unspecified": "アクセシビリティ基準未明記"
+  },
+  "sectors": {
+    "tech": "テクノロジー・SaaS",
+    "finance": "金融・フィンテック",
+    "health": "医療・ヘルスケア",
+    "retail": "小売・EC",
+    "media": "メディア・情報",
+    "industry": "産業・製造・インフラ",
+    "food": "飲食・食品",
+    "culture": "文化・アート・教養",
+    "creative": "クリエイティブ・制作"
+  },
+  "cluster_roles": {
+    "convergent-functional": "日英収斂・業務UI型（Cluster 1）",
+    "en-dominant-trap": "英語圏偏重・移植注意型（Cluster 8）",
+    "jp-native": "日本語ネイティブ適応型（Clusters 2/5/6）",
+    "en-dominant-display": "英語圏大型見出し型（Cluster 0）",
+    "editorial-serif": "明朝・セリフ編集型（Cluster 3）",
+    "pill-consumer": "ピル型コンシューマーUI（Cluster 4）",
+    "monochrome-minimal": "モノクローム・ミニマル型（Cluster 7）"
+  },
+  "ui": {
+    "site_title": "デザインシステム・ベンチマーク知識ベース",
+    "site_subtitle": "日英バイリンガル対応・実証トークン補正付き — 人間のデザイナーとAIエージェントのための参照レジストリ",
+    "lang_toggle_en": "EN",
+    "lang_toggle_ja": "日本語",
+    "search_placeholder": "システム名、組織、日本語キーワード、業種で横断検索…",
+    "filter_industry": "業種・ドメイン",
+    "filter_archetype": "UIアーキタイプ",
+    "filter_layer": "対象レイヤー",
+    "filter_script": "対応スクリプト",
+    "filter_a11y": "アクセシビリティ基準",
+    "filter_status": "公開ステータス",
+    "clear_filters": "フィルターをリセット",
+    "results_count": "件のベンチマーク",
+    "badge_has_ja_full": "日本語詳細カードあり",
+    "badge_measured_tokens": "Web CSS実測値あり",
+    "calibration_title": "EN↔JA トークン補正リファレンス（実測データ準拠）",
+    "calibration_subtitle": "欧米デザインシステムを日本語UIへ適応させる際の、実証済みタイポグラフィ・角丸・ウェイト補正値（公開Web CSS 379組比較に基づく）",
+    "calibration_sector_label": "業種セクター選択",
+    "calibration_caveat": "注記：実測値は公開Web CSSスナップショット（public-web-css）であり、認証後の業務コンソールUXパターンとは分離して参照してください。",
+    "external_resources_title": "外部リソース・エコシステム連携",
+    "playbooks_title": "ドメイン別ベースライン & AIプロンプト",
+    "copy_prompt_btn": "AIエージェント用プロンプトをコピー",
+    "copied_toast": "コピーしました",
+    "disclaimer_trademark": "掲載されている各デザインシステム名・組織名・商標はそれぞれの権利者に帰属します。本知識ベースは参照インデックスおよび構造化分析のみを提供し、第三者の有償コンポーネントやドキュメント全文のミラーリングは行いません。"
+  }
+}

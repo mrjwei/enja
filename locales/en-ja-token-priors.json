@@ -1,0 +1,286 @@
+{
+ "meta": {
+  "scope": "public-web-css",
+  "n_en": 379,
+  "n_jp": 379,
+  "total_matched": 758,
+  "bootstrap_draws": 200,
+  "same_pipeline_n": {"en":61,"jp":51},
+  "cluster_count": 9,
+  "separability_auc": {"typo":0.881,"color":0.701,"all":0.904}
+ },
+ "tier1_invariant_shifts": {
+  "head_lh": {
+   "en_ci": {"mid":1.2,"lo":1.2,"hi":1.2},
+   "jp_ci": {"mid":1.4,"lo":1.4,"hi":1.4},
+   "same_pipeline": {"en":1.2,"jp":1.4},
+   "cohen_d": 1.081,
+   "guidance": "Raise heading line-height from ~1.20 (EN) to ~1.40 (JA) to prevent kanji collisions."
+  },
+  "head_ls_polarity": {
+   "head_ls_neg_share": {"en_ci":{"mid":0.442,"lo":0.411,"hi":0.488},"jp_ci":{"mid":0.036,"lo":0.031,"hi":0.042},"same_pipeline":{"en":0.625,"jp":0.3}},
+   "head_ls_pos_share": {"en_ci":{"mid":0.076,"lo":0.055,"hi":0.094},"jp_ci":{"mid":0.487,"lo":0.468,"hi":0.503},"same_pipeline":{"en":0,"jp":0.4}},
+   "cohen_d": 0.996,
+   "guidance": "Strip negative heading tracking (44.2% of EN); use 0 or +0.02–0.05em in JA."
+  },
+  "scale_ratio": {
+   "en_ci": {"mid":3,"lo":3,"hi":3},
+   "jp_ci": {"mid":2.5,"lo":2.428,"hi":2.5},
+   "orig_median": {"en":4,"jp":2.429},
+   "same_pipeline": {"en":2.75,"jp":2},
+   "log_scale_cohen_d": -0.327,
+   "guidance": "Compress display-to-body scale from 3.0x–4.0x (EN) to 2.0x–2.5x (JA)."
+  },
+  "head_max_px": {
+   "en_ci": {"mid":48,"lo":48,"hi":48},
+   "jp_ci": {"mid":38,"lo":36.5,"hi":40},
+   "orig_median": {"en":64,"jp":36.825},
+   "same_pipeline": {"en":44,"jp":32},
+   "log_head_cohen_d": -0.359,
+   "guidance": "Reduce max display size from 48–64px (EN) to 32–38px (JA)."
+  },
+  "blh_ge16_and_body_lh": {
+   "body_lh_en_ci": {"mid":1.5,"lo":1.5,"hi":1.5},
+   "body_lh_jp_ci": {"mid":1.6,"lo":1.6,"hi":1.625},
+   "blh_ge16_en_ci": {"mid":0.393,"lo":0.367,"hi":0.425},
+   "blh_ge16_jp_ci": {"mid":0.559,"lo":0.541,"hi":0.575},
+   "same_pipeline_blh_ge16": {"en":0.18,"jp":0.373},
+   "body_lh_cohen_d": 0.555,
+   "guidance": "Use body line-height >= 1.60 for JA prose (1.50 only for dense finance/B2B tables)."
+  },
+  "btn_radius_px": {
+   "en_median_ci": {"mid":8,"lo":7.975,"hi":8},
+   "jp_median_ci": {"mid":4,"lo":4,"hi":4},
+   "same_pipeline": {"en":8,"jp":4},
+   "distribution": {"sharp_0_2px":{"en":0.09,"jp":0.38},"mid_2_4px":{"en":0.045,"jp":0.09},"rounded_4_12px":{"en":0.573,"jp":0.261},"pill_24px_plus":{"en":0.195,"jp":0.214}},
+   "guidance": "JA button radius is bimodal: 38.0% sharp (0–2px) or 21.4% pill (24px+), median 4px vs EN 8px."
+  },
+  "n_weights": {"en_mean":3.084,"jp_mean":2.567,"en_median":3,"jp_median":2,"cohen_d":-0.572,"guidance":"Constrain CJK webfont weights to 2 (Regular 400 + Bold 700) vs 3+ in Latin."},
+  "chromaticity": {
+   "chromatic_share": {"en_mean":0.388,"jp_mean":0.298,"cohen_d":-0.532},
+   "mean_chroma": {"en_mean":0.242,"jp_mean":0.188,"cohen_d":-0.503},
+   "guidance": "JA layouts use lower chromatic surface share and lower mean chroma than EN."
+  },
+  "font_delivery": {
+   "webfont": {"en_ci":{"mid":0.098,"lo":0.079,"hi":0.121},"jp_ci":{"mid":0.881,"lo":0.865,"hi":0.892},"same_pipeline":{"en":0.148,"jp":0.725}},
+   "custom_font": {"en_ci":{"mid":0.215,"lo":0.19,"hi":0.245},"jp_ci":{"mid":0.026,"lo":0.021,"hi":0.037},"same_pipeline":{"en":0.246,"jp":0.196}},
+   "guidance": "JA sites rely on subsetted/system/CDN webfonts (88.1% vs 9.8% EN) over custom fonts."
+  }
+ },
+ "tier2_corpus_tendencies": {
+  "dark": {
+   "en_ci": {"mid":0.074,"lo":0.058,"hi":0.087},
+   "jp_ci": {"mid":0.214,"lo":0.198,"hi":0.23},
+   "same_pipeline": {"en":0.066,"jp":0.039},
+   "pipeline_sensitivity_caveat": "Matched JP dark share (21.4% vs 7.4%) reverses in same-pipeline subsample (3.9% JP vs 6.6% EN)."
+  },
+  "body_ls_pos": {
+   "en_ci": {"mid":0.045,"lo":0.03,"hi":0.064},
+   "jp_ci": {"mid":0.403,"lo":0.385,"hi":0.423},
+   "same_pipeline": {"en":0.333,"jp":0},
+   "pipeline_sensitivity_caveat": "Matched bootstrap shows 40.3% positive JA body tracking vs 4.5% EN, but same-pipeline JA is 0%."
+  },
+  "palt": {
+   "en_ci": {"mid":0,"lo":0,"hi":0},
+   "jp_ci": {"mid":0.442,"lo":0.425,"hi":0.462},
+   "same_pipeline": {"en":0,"jp":0},
+   "pipeline_sensitivity_caveat": "44.2% JA adoption in matched corpus (0% in same-pipeline); apply palt only to headings/UI labels."
+  },
+  "kinsoku": {
+   "en_ci": {"mid":0,"lo":0,"hi":0},
+   "jp_ci": {"mid":0.987,"lo":0.982,"hi":0.989},
+   "same_pipeline": {"en":0,"jp":0},
+   "pipeline_sensitivity_caveat": "98.7% JA presence in matched corpus (unflagged in same-pipeline); always set line-break: strict."
+  },
+  "vertical": {"en_share":0,"jp_share":0.047,"pipeline_sensitivity_caveat":"Niche editorial/cultural pattern (4.7% JA, 0% EN); avoid for SaaS, forms, or data-dense UI."}
+ },
+ "sector_medians": {
+  "creative": {"n_en":25,"n_jp":12,"en_head_lh":1.167,"jp_head_lh":1.336,"en_body_lh":1.38,"jp_body_lh":1.7,"en_scale":2,"jp_scale":3.324,"en_head_ls_neg":0.467,"jp_head_ls_neg":0,"en_head_ls_pos":0.133,"jp_head_ls_pos":0.273,"en_blh16":0.08,"jp_blh16":0.583},
+  "culture": {"n_en":10,"n_jp":52,"en_head_lh":1.2,"jp_head_lh":1.5,"en_body_lh":1.55,"jp_body_lh":1.7,"en_scale":2.695,"jp_scale":2.25,"en_head_ls_neg":0.333,"jp_head_ls_neg":0,"en_head_ls_pos":0.167,"jp_head_ls_pos":0.708,"en_blh16":0.5,"jp_blh16":0.673},
+  "finance": {"n_en":25,"n_jp":8,"en_head_lh":1.15,"jp_head_lh":1.285,"en_body_lh":1.5,"jp_body_lh":1.5,"en_scale":3.5,"jp_scale":2.866,"en_head_ls_neg":0.583,"jp_head_ls_neg":0,"en_head_ls_pos":0.083,"jp_head_ls_pos":0.375,"en_blh16":0.16,"jp_blh16":0.375},
+  "food": {"n_en":39,"n_jp":77,"en_head_lh":1.15,"jp_head_lh":1.4,"en_body_lh":1.5,"jp_body_lh":1.6,"en_scale":3,"jp_scale":2.25,"en_head_ls_neg":0.553,"jp_head_ls_neg":0.013,"en_head_ls_pos":0.105,"jp_head_ls_pos":0.467,"en_blh16":0.333,"jp_blh16":0.532},
+  "health": {"n_en":43,"n_jp":9,"en_head_lh":1.25,"jp_head_lh":1.4,"en_body_lh":1.6,"jp_body_lh":1.8,"en_scale":3,"jp_scale":3.125,"en_head_ls_neg":0.4,"jp_head_ls_neg":0,"en_head_ls_pos":0,"jp_head_ls_pos":0.429,"en_blh16":0.535,"jp_blh16":0.778},
+  "industry": {"n_en":16,"n_jp":66,"en_head_lh":1.16,"jp_head_lh":1.46,"en_body_lh":1.5,"jp_body_lh":1.6,"en_scale":4,"jp_scale":2.45,"en_head_ls_neg":0.333,"jp_head_ls_neg":0.031,"en_head_ls_pos":0.2,"jp_head_ls_pos":0.462,"en_blh16":0.125,"jp_blh16":0.561},
+  "media": {"n_en":15,"n_jp":69,"en_head_lh":1.2,"jp_head_lh":1.4,"en_body_lh":1.5,"jp_body_lh":1.714,"en_scale":3.375,"jp_scale":2.462,"en_head_ls_neg":0.5,"jp_head_ls_neg":0.031,"en_head_ls_pos":0,"jp_head_ls_pos":0.4,"en_blh16":0.267,"jp_blh16":0.71},
+  "retail": {"n_en":2574,"n_jp":113,"en_head_lh":1.25,"jp_head_lh":1.4,"en_body_lh":1.55,"jp_body_lh":1.55,"en_scale":3,"jp_scale":2.133,"en_head_ls_neg":0.291,"jp_head_ls_neg":0.038,"en_head_ls_pos":0.056,"jp_head_ls_pos":0.557,"en_blh16":0.481,"jp_blh16":0.469},
+  "tech": {"n_en":219,"n_jp":122,"en_head_lh":1.16,"jp_head_lh":1.4,"en_body_lh":1.5,"jp_body_lh":1.7,"en_scale":3.5,"jp_scale":3.225,"en_head_ls_neg":0.738,"jp_head_ls_neg":0.061,"en_head_ls_pos":0.056,"jp_head_ls_pos":0.491,"en_blh16":0.447,"jp_blh16":0.631}
+ },
+ "visual_clusters": [
+  {
+   "id": 0,
+   "role_tag": "en-dominant-display",
+   "n": 173,
+   "en": 138,
+   "jp": 35,
+   "jp_share": 0.202,
+   "high_traits": ["log_head", "chromatic_share", "mean_chroma", "n_weights"],
+   "low_traits": ["pill", "head_lh", "serif"],
+   "means": {"body_lh":1.539,"head_lh":1.209,"body_ls":0,"head_ls":-0.003,"btn_radius":6.691,"pill":0,"n_weights":3.306,"chromatic_share":0.433,"mean_chroma":0.272,"serif":0,"dark":0.121},
+   "examples_en": ["Airbnb", "Al Jazeera Analysis"],
+   "examples_jp": ["アルプスアルパイン（ALPS ALPINE）", "au by KDDI"]
+  },
+  {
+   "id": 1,
+   "role_tag": "convergent-functional",
+   "n": 139,
+   "en": 64,
+   "jp": 75,
+   "jp_share": 0.54,
+   "high_traits": ["primary_s", "mean_chroma", "head_lh", "chromatic_share"],
+   "low_traits": ["log_head", "log_scale", "body_size"],
+   "means": {"body_lh":1.571,"head_lh":1.376,"body_ls":0,"head_ls":0.001,"btn_radius":4.633,"pill":0.007,"n_weights":2.691,"chromatic_share":0.412,"mean_chroma":0.272,"serif":0.029,"dark":0.115},
+   "examples_en": ["OpenCode", "Databricks"],
+   "examples_jp": ["ABEMA", "Aesop（イソップ）"]
+  },
+  {
+   "id": 2,
+   "role_tag": "jp-native",
+   "n": 46,
+   "en": 3,
+   "jp": 43,
+   "jp_share": 0.935,
+   "high_traits": ["pos_ls_share", "body_ls", "head_ls", "log_head"],
+   "low_traits": ["neg_ls_share", "serif", "btn_radius"],
+   "means": {"body_lh":1.72,"head_lh":1.321,"body_ls":0.034,"head_ls":0.036,"btn_radius":11.028,"pill":0.261,"n_weights":3,"chromatic_share":0.416,"mean_chroma":0.265,"serif":0.109,"dark":0.152},
+   "examples_en": ["Design System Inspired by The Verge", "HHG Drums"],
+   "examples_jp": ["10X（テンエックス）", "Algomatic（アルゴマティック）"]
+  },
+  {
+   "id": 3,
+   "role_tag": "editorial-serif",
+   "n": 78,
+   "en": 58,
+   "jp": 20,
+   "jp_share": 0.256,
+   "high_traits": ["serif", "log_head", "neg_ls_share", "log_scale"],
+   "low_traits": ["head_weight", "btn_radius", "pill"],
+   "means": {"body_lh":1.561,"head_lh":1.235,"body_ls":0.001,"head_ls":-0.002,"btn_radius":4.013,"pill":0.013,"n_weights":2.949,"chromatic_share":0.316,"mean_chroma":0.177,"serif":1,"dark":0.026},
+   "examples_en": ["Claude", "Oracle Analysis"],
+   "examples_jp": ["-- 1616 / arita japan", "足立美術館（ADACHI MUSEUM OF ART）"]
+  },
+  {
+   "id": 4,
+   "role_tag": "pill-consumer",
+   "n": 83,
+   "en": 24,
+   "jp": 59,
+   "jp_share": 0.711,
+   "high_traits": ["pill", "btn_radius", "head_lh", "body_size"],
+   "low_traits": ["neg_ls_share", "serif", "body_ls"],
+   "means": {"body_lh":1.626,"head_lh":1.379,"body_ls":0.004,"head_ls":0.007,"btn_radius":36.498,"pill":1,"n_weights":2.855,"chromatic_share":0.365,"mean_chroma":0.228,"serif":0.084,"dark":0.133},
+   "examples_en": ["mydealz Analysis", "Ollama"],
+   "examples_jp": ["イオン（AEON）", "ALBION (albion.co.jp)"]
+  },
+  {
+   "id": 5,
+   "role_tag": "jp-native",
+   "n": 47,
+   "en": 0,
+   "jp": 47,
+   "jp_share": 1,
+   "high_traits": ["body_ls", "head_ls", "pos_ls_share", "body_lh"],
+   "low_traits": ["mean_chroma", "chromatic_share", "n_weights"],
+   "means": {"body_lh":1.841,"head_lh":1.416,"body_ls":0.061,"head_ls":0.062,"btn_radius":4.823,"pill":0.085,"n_weights":2.298,"chromatic_share":0.189,"mean_chroma":0.115,"serif":0.362,"dark":0.021},
+   "examples_en": [],
+   "examples_jp": ["Afternoon Tea（アフタヌーンティー）", "東屋 (Azmaya)"]
+  },
+  {
+   "id": 6,
+   "role_tag": "jp-native",
+   "n": 59,
+   "en": 6,
+   "jp": 53,
+   "jp_share": 0.898,
+   "high_traits": ["pos_ls_share", "head_ls", "dark", "body_ls"],
+   "low_traits": ["primary_s", "mean_chroma", "head_weight"],
+   "means": {"body_lh":1.441,"head_lh":1.301,"body_ls":0.027,"head_ls":0.036,"btn_radius":6.466,"pill":0.119,"n_weights":2.237,"chromatic_share":0.201,"mean_chroma":0.117,"serif":0.237,"dark":0.525},
+   "examples_en": ["Bugatti", "baked.design — Design System Reference"],
+   "examples_jp": ["10YC", "1LDK"]
+  },
+  {
+   "id": 7,
+   "role_tag": "monochrome-minimal",
+   "n": 76,
+   "en": 34,
+   "jp": 42,
+   "jp_share": 0.553,
+   "high_traits": ["head_lh", "dark", "neg_ls_share", "body_size"],
+   "low_traits": ["chromatic_share", "mean_chroma", "primary_s"],
+   "means": {"body_lh":1.551,"head_lh":1.327,"body_ls":0,"head_ls":-0.003,"btn_radius":4.108,"pill":0.026,"n_weights":2.461,"chromatic_share":0.102,"mean_chroma":0.069,"serif":0.026,"dark":0.145},
+   "examples_en": ["Design System Inspired by Lovable", "Superhumon"],
+   "examples_jp": ["45R（フォーティーファイブアール）", "amadana"]
+  },
+  {
+   "id": 8,
+   "role_tag": "en-dominant-trap",
+   "n": 57,
+   "en": 52,
+   "jp": 5,
+   "jp_share": 0.088,
+   "high_traits": ["neg_ls_share", "btn_radius", "pill", "log_head"],
+   "low_traits": ["head_lh", "head_ls", "pos_ls_share"],
+   "means": {"body_lh":1.551,"head_lh":1.122,"body_ls":-0.002,"head_ls":-0.014,"btn_radius":38.14,"pill":0.965,"n_weights":2.877,"chromatic_share":0.439,"mean_chroma":0.273,"serif":0.035,"dark":0.105},
+   "examples_en": ["Apple", "Cohere"],
+   "examples_jp": ["Apple Japan", "Goodpatch（グッドパッチ）"]
+  }
+ ],
+ "brand_pairs": [
+  {
+   "slug": "apple",
+   "name_en": "Apple",
+   "name_jp": "Apple Japan",
+   "primary_en": "#0066cc",
+   "primary_jp": "#1d1d1f",
+   "tokens": {
+    "body_lh": {"en":1.47,"predicted":1.4,"actual":1.471},
+    "head_lh": {"en":1.1,"predicted":1.1,"actual":1.094},
+    "body_ls": {"en":-0.022,"predicted":-0.018,"actual":-0.021},
+    "head_ls": {"en":-0.005,"predicted":0,"actual":0.004},
+    "scale_ratio": {"en":3.294,"predicted":2.767,"actual":6.353},
+    "head_max": {"en":56,"predicted":48,"actual":108},
+    "btn_radius": {"en":40,"predicted":40,"actual":40}
+   },
+   "jp_extra": {"palt":0,"kinsoku":1,"cjk_fonts":4,"serif":0}
+  },
+  {
+   "slug": "notion",
+   "name_en": "Notion",
+   "name_jp": "Notion 日本語版",
+   "primary_en": "#5645d4",
+   "primary_jp": "#000000",
+   "tokens": {
+    "body_lh": {"en":1.55,"predicted":1.7,"actual":1.5},
+    "head_lh": {"en":1.225,"predicted":1.454,"actual":1.037},
+    "body_ls": {"en":null,"predicted":null,"actual":0},
+    "head_ls": {"en":-0.012,"predicted":0,"actual":0},
+    "scale_ratio": {"en":5,"predicted":5.502,"actual":4},
+    "head_max": {"en":80,"predicted":80,"actual":64},
+    "btn_radius": {"en":8,"predicted":4,"actual":8}
+   },
+   "jp_extra": {"palt":0,"kinsoku":1,"cjk_fonts":0,"serif":0}
+  },
+  {
+   "slug": "wired",
+   "name_en": "Wired",
+   "name_jp": "WIRED.jp",
+   "primary_en": "#000000",
+   "primary_jp": "#000",
+   "tokens": {
+    "body_lh": {"en":1.5,"predicted":1.5,"actual":1.75},
+    "head_lh": {"en":1.078,"predicted":1,"actual":1.6},
+    "body_ls": {"en":0.006,"predicted":0.088,"actual":0},
+    "head_ls": {"en":-0.008,"predicted":0,"actual":0},
+    "scale_ratio": {"en":4,"predicted":3.924,"actual":2},
+    "head_max": {"en":64,"predicted":61.521,"actual":32},
+    "btn_radius": {"en":0,"predicted":0,"actual":6}
+   },
+   "jp_extra": {"palt":0,"kinsoku":1,"cjk_fonts":6,"serif":0}
+  }
+ ],
+ "methodological_caveats": [
+  "Mood frequencies (e.g., m_whitespace, m_photography) are excluded due to cross-pipeline extractor labeling bias.",
+  "Nearest-neighbor EN<->JP translations (trans) are excluded because they pair marketing-site CSS rather than functional app architecture.",
+  "All measurements reflect public marketing/web CSS snapshots (scope: public-web-css) and must not be conflated with authenticated product-app UX patterns.",
+  "Tier-2 tendencies (dark, body_ls_pos, palt, kinsoku, vertical) show extractor pipeline sensitivity; validate against target font metrics and UI density."
+ ]
+}

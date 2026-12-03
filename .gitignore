@@ -1,0 +1,10 @@
+# Raw source inputs (never commit publicly)
+sources/*.xlsx
+sources/data.json
+
+# Dependencies & build artifacts
+node_modules/
+.DS_Store
+web/.next/
+web/out/
+*.log

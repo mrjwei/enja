@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_count": 0,
+  "external_resource_count": 6,
+  "benchmarks": [],
+  "external_resources": [
+    {
+      "id": "awesome-design-md",
+      "name": "awesome-design-md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "layer": "Visual & Token Spec (DESIGN.md)",
+      "provenance": "extracted-visual-spec",
+      "best_use_in_ai_workflow": "Pull aesthetic baselines (Stripe, Linear, Notion, Airbnb, Claude, Mistral, Revolut) to give coding agents strict color/typography guardrails.",
+      "license_and_usage_notes": "Link upstream; verify individual DESIGN.md provenance (many reflect marketing pages vs app consoles)."
+    },
+    {
+      "id": "awesome-design-md-jp",
+      "name": "awesome-design-md-jp",
+      "url": "https://github.com/kzhrknt/awesome-design-md-jp",
+      "layer": "Visual & Token Spec (CJK / JP)",
+      "provenance": "extracted-visual-spec",
+      "best_use_in_ai_workflow": "Reference Japanese typography tokens (line-height 1.5-2.0, letter-spacing, palt/kern, kinsoku rules) and JP site specs.",
+      "license_and_usage_notes": "Link upstream; ideal foundation for the CJK/JP localization overlay playbook."
+    },
+    {
+      "id": "designmd-library",
+      "name": "DesignMD Library",
+      "url": "https://designmd.app/library",
+      "layer": "Visual & Token Spec Directory",
+      "provenance": "extracted-visual-spec",
+      "best_use_in_ai_workflow": "Browse and preview curated DESIGN.md visual presets quickly before pairing with domain UX rules.",
+      "license_and_usage_notes": "Web library; link rather than mirroring content."
+    },
+    {
+      "id": "shadcnblocks",
+      "name": "shadcnblocks",
+      "url": "https://www.shadcnblocks.com/",
+      "layer": "Implementation Blocks & Primitives",
+      "provenance": "component-blocks",
+      "best_use_in_ai_workflow": "Scaffold production React/Tailwind/Radix/Base UI page sections via MCP once visual tokens and domain UX patterns are locked.",
+      "license_and_usage_notes": "Commercial/freemium block catalog; reference block patterns without redistributing paid code."
+    },
+    {
+      "id": "designsystems-one",
+      "name": "DesignSystems.one",
+      "url": "https://designsystems.one/",
+      "layer": "Meta-Directory & Audits",
+      "provenance": "meta-directory",
+      "best_use_in_ai_workflow": "Cross-check editorial fit/watch-out summaries and agent-ready index patterns across 120+ systems.",
+      "license_and_usage_notes": "Independent directory; use for discovery and periodic coverage audits."
+    },
+    {
+      "id": "awesome-design-system-components",
+      "name": "awesome-design-system-components",
+      "url": "https://github.com/6igtree/awesome-design-system-components",
+      "layer": "Open-Source Component Index",
+      "provenance": "meta-directory",
+      "best_use_in_ai_workflow": "Discover actively maintained open-source component repos by framework (React, Vue, Web Components).",
+      "license_and_usage_notes": "Community list; verify individual repo licenses before code reuse."
+    }
+  ]
+}
