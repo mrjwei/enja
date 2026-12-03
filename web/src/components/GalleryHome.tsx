@@ -1,0 +1,112 @@
+"use client";
+
+import { useMemo } from "react";
+import { useLanguage } from "./LanguageProvider";
+import { BenchmarkExplorer } from "./BenchmarkExplorer";
+import { TokenCalibrationPanel } from "./TokenCalibrationPanel";
+import { PlaybooksSection } from "./PlaybooksSection";
+import { ExternalResourcesSection } from "./ExternalResourcesSection";
+import { UI_COPY } from "@/lib/i18n";
+import type {
+  JaLocaleDict,
+  PlaybookData,
+  RegistryData,
+  TokenPriorsData,
+} from "@/lib/types";
+
+interface GalleryHomeProps {
+  registry: RegistryData;
+  jaLocale: JaLocaleDict;
+  priors: TokenPriorsData;
+  playbooks: PlaybookData[];
+}
+
+export function GalleryHome({
+  registry,
+  jaLocale,
+  priors,
+  playbooks,
+}: GalleryHomeProps) {
+  const { lang } = useLanguage();
+  const copy = UI_COPY[lang];
+
+  const cjkJaCount = useMemo(
+    () =>
+      registry.benchmarks.filter((b) => b.scripts.includes("cjk-ja")).length,
+    [registry]
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 sm:py-10">
+      {/* Hero & Verified Metrics Strip */}
+      <section className="space-y-6">
+        <div className="space-y-2.5">
+          <span className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
+            {copy.heroBadge}
+          </span>
+          <h1 className="max-w-4xl text-2xl font-bold text-stone-900 sm:text-4xl">
+            {copy.siteTitle}
+          </h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base">
+            {copy.siteSubtitle}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricTile
+            value={String(registry.benchmark_count)}
+            label={copy.metricBenchmarks}
+            sub={copy.metricActiveSub}
+          />
+          <MetricTile
+            value={String(cjkJaCount)}
+            label={copy.metricCjkJa}
+            sub={copy.metricCjkJaSub}
+          />
+          <MetricTile
+            value={String(priors.meta.total_matched)}
+            label={copy.metricSnapshots}
+            sub={copy.metricSnapshotsSub}
+          />
+          <MetricTile
+            value={String(playbooks.length)}
+            label={copy.metricPlaybooks}
+            sub={copy.metricPlaybooksSub}
+          />
+        </div>
+      </section>
+
+      <BenchmarkExplorer
+        benchmarks={registry.benchmarks}
+        jaLocale={jaLocale}
+      />
+
+      <TokenCalibrationPanel priors={priors} jaLocale={jaLocale} />
+
+      <PlaybooksSection playbooks={playbooks} jaLocale={jaLocale} />
+
+      <ExternalResourcesSection
+        resources={registry.external_resources}
+        jaLocale={jaLocale}
+      />
+    </div>
+  );
+}
+
+function MetricTile({
+  value,
+  label,
+  sub,
+}: {
+  value: string;
+  label: string;
+  sub: string;
+}) {
+  return (
+    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs">
+      <p className="text-2xl font-bold text-stone-900 tabular-nums">{value}</p>
+      <p className="mt-0.5 text-xs font-semibold text-stone-800">{label}</p>
+      <p className="mt-1 text-[11px] text-stone-500">{sub}</p>
+    </div>
+  );
+}

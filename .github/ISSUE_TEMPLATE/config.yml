@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contribution Guidelines (CONTRIBUTING.md)
+    url: https://github.com/OWNER/design-system-benchmarks/blob/main/CONTRIBUTING.md
+    about: Read frontmatter rules, originality requirements, and local CI checks before submitting a PR.
+  - name: AI Agent Skill Entrypoint (SKILL.md)
+    url: https://github.com/OWNER/design-system-benchmarks/blob/main/SKILL.md
+    about: Progressive disclosure protocol and EN↔JA token calibration rules for AI agents.

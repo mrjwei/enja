@@ -1,0 +1,35 @@
+name: Broken Link or Metadata Update
+description: Report an unreachable URL, status change (active/archived/restricted), or taxonomy correction.
+title: "[Update]: <benchmark-id>"
+labels: ["maintenance"]
+body:
+  - type: input
+    id: benchmark_id
+    attributes:
+      label: Benchmark ID (or External Resource ID)
+      placeholder: "e.g., skyscanner-backpack"
+    validations:
+      required: true
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Type of Update
+      options:
+        - Broken / Redirected URL
+        - Status change (active / archived / restricted / figma-only)
+        - Taxonomy / Accessibility metadata correction
+        - External ref (GitHub / Figma / DESIGN.md) addition
+    validations:
+      required: true
+  - type: input
+    id: observed_url
+    attributes:
+      label: Observed Redirect or Replacement URL (if any)
+      placeholder: "https://..."
+  - type: textarea
+    id: details
+    attributes:
+      label: Verification Details
+      description: Share HTTP status observed, date verified, or suggested metadata correction.
+    validations:
+      required: true

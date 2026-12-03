@@ -1,0 +1,30 @@
+name: Japanese Translation or Calibration Refinement
+description: Propose a full BENCHMARK.ja.md card translation, Japanese terminology fix, or EN↔JA token calibration note.
+title: "[JA / Calibration]: <benchmark-id or playbook>"
+labels: ["localization", "ja"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Target Benchmark ID, Playbook, or Locale Key
+      placeholder: "e.g., digital-agency-jp or playbooks/cjk-jp-localization.md"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - New full Japanese card (benchmarks/<id>/BENCHMARK.ja.md)
+        - Japanese metadata improvement (name_ja / summary_ja / keywords_ja)
+        - Native Japanese UX/typography terminology (禁則処理, palt, ふりがな, 表記ゆれ)
+        - Empirical EN↔JA calibration note
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Content or Correction
+      description: Ensure natural Japanese (です・ます調 where appropriate) and original wording.
+    validations:
+      required: true

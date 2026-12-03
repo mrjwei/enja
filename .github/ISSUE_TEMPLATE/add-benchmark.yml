@@ -1,0 +1,77 @@
+name: Add Benchmark System
+description: Propose a new design system benchmark for the bilingual EN/JA registry.
+title: "[Benchmark]: <System Name>"
+labels: ["benchmark", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting a new benchmark! Please verify that it does not mirror proprietary or paywalled documentation verbatim.
+  - type: input
+    id: name
+    attributes:
+      label: Design System Name (English & Japanese if applicable)
+      placeholder: "e.g., Digital Agency Design System / デジタル庁デザインシステム"
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Maintaining Organization
+      placeholder: "e.g., Digital Agency (デジタル庁)"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Primary Public Documentation URL
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: dropdown
+    id: provenance
+    attributes:
+      label: Primary Provenance
+      options:
+        - first-party-docs
+        - figma-community
+        - extracted-visual-spec
+        - brand-only
+        - zeroheight-portal
+    validations:
+      required: true
+  - type: checkboxes
+    id: scripts
+    attributes:
+      label: Scripts & Locales Supported
+      options:
+        - label: latin
+        - label: cjk-ja
+        - label: cjk-zh
+        - label: multilingual-rtl
+  - type: input
+    id: industry_archetype
+    attributes:
+      label: Primary Industry & UI Archetypes
+      description: Use canonical slugs from schemas/benchmark.schema.json (e.g., fintech-banking / data-intensive-console).
+      placeholder: "fintech-banking | data-intensive-console, complex-form-workflow"
+    validations:
+      required: true
+  - type: dropdown
+    id: a11y_bar
+    attributes:
+      label: Documented Accessibility Bar
+      options:
+        - wcag-aa
+        - wcag-aaa
+        - section-508
+        - unspecified
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why Benchmark This & Key Patterns
+      description: Describe standout UX patterns, token architecture, or CJK/JP localization lessons (original summary, no copy-paste).
+    validations:
+      required: true
