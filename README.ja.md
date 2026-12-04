@@ -93,8 +93,7 @@ npm run build     # web/out/ へ静的サイトをビルド
 
 ## 謝辞・クレジット（Attribution）
 
-<!-- TODO: Replace with contributor attribution prior to public release -->
-本知識ベースの初期ベンチマーク一覧は、日英バイリンガル拡充・実証CSSトークン補正・リンク検証に先立ち、社内外のリファレンスレジストリ草案をベースに構築されました（公開前の最終クレジットはプレースホルダー箇所へ追記予定）。
+本リポジトリは [Jesse Wei](https://github.com/mrjwei) が作成・メンテナンスしています。初期のベンチマーク一覧は、日英バイリンガル拡充・実証CSSトークン補正・リンク検証に先立ち、既存の厳選リファレンスリストをベースに構築しました。
 
 ---
 

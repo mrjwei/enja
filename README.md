@@ -93,8 +93,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) before submitting PRs—never hand-ed
 
 ## Attribution
 
-<!-- TODO: Replace with contributor attribution prior to public release -->
-Initial benchmark seed list and foundational curation were bootstrapped from an internal design-system reference registry before bilingual enrichment, empirical EN↔JA CSS calibration, and link verification.
+Created and maintained by [Jesse Wei](https://github.com/mrjwei). The initial benchmark seed list was adapted from an earlier curated reference list before bilingual enrichment, empirical EN↔JA CSS calibration, and link verification.
 
 ---
 
