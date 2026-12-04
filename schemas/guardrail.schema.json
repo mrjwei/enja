@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://design-system-benchmarks.local/schemas/guardrail.schema.json",
+  "title": "Design System Guardrail Card Metadata",
+  "description": "Strict YAML frontmatter schema for clean-room atomic guardrail cards in guardrails/<category>/<id>.md. English canonical core with bilingual Japanese retrieval metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "title_ja",
+    "category",
+    "severity",
+    "surface_scope",
+    "check_type",
+    "ui_archetypes",
+    "scripts",
+    "cjk_override",
+    "automation",
+    "summary_en",
+    "summary_ja",
+    "keywords_ja",
+    "sources"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Unique kebab-case identifier matching the guardrails/<category>/<id>.md filename."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Canonical English imperative guardrail title."
+    },
+    "title_ja": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Natural Japanese guardrail title for bilingual UI and retrieval."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "hierarchy-and-layout",
+        "typography-and-cjk",
+        "color-and-contrast",
+        "forms-and-validation",
+        "accessibility-and-aria",
+        "usability-and-feedback"
+      ],
+      "description": "Guardrail category matching the parent guardrails/<category>/ directory name."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["must", "should", "avoid"],
+      "description": "Enforcement severity level."
+    },
+    "surface_scope": {
+      "type": "string",
+      "enum": ["web-app", "marketing", "both"],
+      "description": "Target UI surface scope separating authenticated apps from public marketing sites."
+    },
+    "check_type": {
+      "type": "string",
+      "enum": ["automated-css", "a11y-audit", "visual-review", "interaction-review"],
+      "description": "Primary verification method for this guardrail."
+    },
+    "ui_archetypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "ai-native-workspace",
+          "complex-form-workflow",
+          "consumer-mobile-first",
+          "data-intensive-console",
+          "editorial-content",
+          "marketing-brand-system",
+          "omnichannel-physical"
+        ]
+      }
+    },
+    "scripts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["cjk-ja", "cjk-zh", "latin", "multilingual-rtl"]
+      }
+    },
+    "cjk_override": {
+      "type": "boolean",
+      "description": "True when Latin typographic or visual defaults conflict with empirical EN<->JA priors and require calibrated :lang(ja) rules."
+    },
+    "automation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool"],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "enum": ["stylelint", "axe-core", "eslint", "playwright", "grep", "manual"]
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional linter, axe-core, or check rule identifier."
+        },
+        "wcag_sc": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[1-4]\\.[1-9]\\.[1-9][0-9]*$"
+          },
+          "description": "Optional WCAG 2.2 success criterion numbers (e.g., 1.4.3, 2.4.11, 2.5.8)."
+        }
+      }
+    },
+    "summary_en": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 240,
+      "description": "Concise original English summary (20-240 chars)."
+    },
+    "summary_ja": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 160,
+      "description": "Concise natural Japanese summary (10-160 chars)."
+    },
+    "keywords_ja": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "3-6 Japanese domain search keywords."
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "type"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "normative-standard",
+              "community-spec",
+              "w3c-note-or-guide",
+              "government-guideline",
+              "empirical-priors",
+              "hci-literature"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://",
+            "description": "Optional canonical public reference URL."
+          }
+        }
+      }
+    }
+  }
+}

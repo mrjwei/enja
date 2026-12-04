@@ -86,6 +86,46 @@
     "has_design_md": "公式DESIGN.md公開済み",
     "ai_docs_url": "AI・エージェント向け公式ドキュメント"
   },
+  "guardrail_category": {
+    "hierarchy-and-layout": "視覚階層・レイアウト",
+    "typography-and-cjk": "タイポグラフィ・日本語組版",
+    "color-and-contrast": "配色・コントラスト",
+    "forms-and-validation": "フォーム・バリデーション",
+    "accessibility-and-aria": "アクセシビリティ・ARIA",
+    "usability-and-feedback": "ユーザビリティ・フィードバック"
+  },
+  "guardrail_severity": {
+    "must": "必須（Must）",
+    "should": "推奨（Should）",
+    "avoid": "非推奨・禁止（Avoid）"
+  },
+  "guardrail_surface_scope": {
+    "web-app": "業務・Webアプリ向け",
+    "marketing": "マーケティング・公開Web向け",
+    "both": "アプリ・Web共通"
+  },
+  "guardrail_check_type": {
+    "automated-css": "自動CSS検査",
+    "a11y-audit": "アクセシビリティ監査",
+    "visual-review": "ビジュアルレビュー",
+    "interaction-review": "インタラクションレビュー"
+  },
+  "guardrail_automation_tool": {
+    "stylelint": "Stylelint",
+    "axe-core": "axe-core",
+    "eslint": "ESLint",
+    "playwright": "Playwright",
+    "grep": "パターン検索（grep）",
+    "manual": "手動レビュー"
+  },
+  "guardrail_source_type": {
+    "normative-standard": "規範規格（WCAG・ISO等）",
+    "community-spec": "コミュニティ仕様（W3C DTCG等）",
+    "w3c-note-or-guide": "W3Cノート・ガイド（APG・JLREQ等）",
+    "government-guideline": "公的ガイドライン（デジタル庁等）",
+    "empirical-priors": "実証データ（EN↔JA CSS実測値）",
+    "hci-literature": "HCI文献・ヒューリスティクス"
+  },
   "ui": {
     "site_title": "デザインシステム・ベンチマーク知識ベース",
     "site_subtitle": "日英バイリンガル対応・実証トークン補正付き — 人間のデザイナーとAIエージェントのための参照レジストリ",
