@@ -10,6 +10,7 @@
     "build:index": "tsx scripts/build-index.ts",
     "validate:index": "tsx scripts/build-index.ts --check",
     "query:guardrails": "tsx scripts/query-guardrails.ts",
+    "export:starter": "tsx scripts/export-design-md.ts",
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
     "typecheck": "tsc --noEmit",

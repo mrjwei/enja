@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import Ajv2020Module from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
+import matter from "gray-matter";
 import {
   checkLocaleCompleteness,
   normalizeProjectManifest,
@@ -11,6 +12,12 @@ import {
   type GuardrailSchema,
 } from "./build-index.js";
 import { collectGuardrailSourceTargets } from "./check-links.js";
+import {
+  buildDesignMd,
+  buildDtcgTokens,
+  loadAndValidateManifest,
+  resolveProjectGuardrails,
+} from "./export-design-md.js";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 import { parseMasterWorkbook, validateAgainstSchemaAndLocales } from "./import-master.js";
 import { filterGuardrails, type GuardrailRecord } from "./query-guardrails.js";
@@ -51,7 +58,7 @@ async function runTests() {
   const validateGuardrail = ajv.compile(guardrailSchema);
   const validateProjectManifest = ajv.compile(projectSchema);
   console.log(
-    "PASS [1/12] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
+    "PASS [1/15] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
   );
 
   // 2. Benchmark positive fixtures
@@ -92,7 +99,7 @@ async function runTests() {
   };
   assert.equal(validate(validWithAiReadiness), true, JSON.stringify(validate.errors));
   console.log(
-    "PASS [2/12] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
+    "PASS [2/15] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
   );
 
   // 3. Benchmark negative fixtures
@@ -153,7 +160,7 @@ async function runTests() {
     const ok = validate(clone);
     assert.equal(ok, false, `Expected benchmark negative fixture to fail: ${nc.label}`);
   }
-  console.log(`PASS [3/12] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
+  console.log(`PASS [3/15] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
 
   // 4. Guardrail positive fixtures
   const validGuardrailMinimal = {
@@ -217,7 +224,7 @@ async function runTests() {
     true,
     JSON.stringify(validateGuardrail.errors)
   );
-  console.log("PASS [4/12] Positive guardrail fixtures (minimal & full automation) pass schema validation");
+  console.log("PASS [4/15] Positive guardrail fixtures (minimal & full automation) pass schema validation");
 
   // 5. Guardrail negative fixtures
   const guardrailNegativeCases: Array<{
@@ -293,7 +300,7 @@ async function runTests() {
     assert.equal(ok, false, `Expected guardrail negative fixture to fail: ${nc.label}`);
   }
   console.log(
-    `PASS [5/12] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
+    `PASS [5/15] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
   );
 
   // 6. Project guardrails manifest positive fixtures (+ Date normalization)
@@ -333,7 +340,7 @@ async function runTests() {
     JSON.stringify(validateProjectManifest.errors)
   );
   console.log(
-    "PASS [6/12] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
+    "PASS [6/15] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
   );
 
   // 7. Project guardrails manifest negative fixtures
@@ -424,7 +431,7 @@ async function runTests() {
     assert.equal(ok, false, `Expected project manifest negative fixture to fail: ${nc.label}`);
   }
   console.log(
-    `PASS [7/12] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
+    `PASS [7/15] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
   );
 
   // 8. Priors file checks
@@ -442,7 +449,7 @@ async function runTests() {
   assert.equal((priors.visual_clusters ?? []).length, 9);
   assert.equal((priors.brand_pairs ?? []).length, 3);
   console.log(
-    `PASS [8/12] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
+    `PASS [8/15] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
   );
 
   // 9. Programmatic enum-parity assertions across schemas & empirical priors
@@ -472,7 +479,7 @@ async function runTests() {
     "project-guardrails empirical_sector enum must match locales/en-ja-token-priors.json sector_medians"
   );
   console.log(
-    "PASS [9/12] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
+    "PASS [9/15] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
   );
 
   // 10. Locale completeness check
@@ -483,7 +490,7 @@ async function runTests() {
     `Expected 86 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
   );
   console.log(
-    `PASS [10/12] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
+    `PASS [10/15] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
   );
 
   // 11. Unit tests for filterGuardrails() and collectGuardrailSourceTargets()
@@ -642,10 +649,75 @@ async function runTests() {
     }
   }
   console.log(
-    "PASS [11/12] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
+    "PASS [11/15] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
   );
 
-  // 12. Local Excel workbook cross-check (skipped gracefully in CI where raw xlsx is gitignored)
+  // 12. Stylelint CJK guardrails template validation
+  const stylelintPath = path.join(ROOT, "templates", "stylelint-cjk-guardrails.json");
+  assert.ok(fs.existsSync(stylelintPath), "templates/stylelint-cjk-guardrails.json must exist");
+  const stylelintConfig = JSON.parse(fs.readFileSync(stylelintPath, "utf8")) as {
+    rules?: Record<string, unknown>;
+    overrides?: Array<{ files?: string[]; rules?: Record<string, unknown> }>;
+  };
+  assert.ok(stylelintConfig.rules?.["color-no-hex"], "stylelint config must enable color-no-hex");
+  const disallowedTuple = stylelintConfig.rules?.["declaration-property-value-disallowed-list"] as
+    | [Record<string, unknown>, unknown]
+    | undefined;
+  assert.ok(Array.isArray(disallowedTuple) && disallowedTuple.length >= 1);
+  assert.ok("letter-spacing" in disallowedTuple[0]);
+  assert.ok("font-style" in disallowedTuple[0]);
+  assert.ok("word-break" in disallowedTuple[0]);
+  assert.ok(
+    Array.isArray(stylelintConfig.overrides) && stylelintConfig.overrides.length >= 2,
+    "stylelint config must include token and *.en.css overrides"
+  );
+  console.log("PASS [12/15] templates/stylelint-cjk-guardrails.json structure and rules verified");
+
+  // 13. SKILL.md frontmatter & routing description length check
+  const skillPath = path.join(ROOT, "SKILL.md");
+  const parsedSkill = matter(fs.readFileSync(skillPath, "utf8"));
+  assert.equal(parsedSkill.data.name, "design-system-benchmarks");
+  assert.equal(typeof parsedSkill.data.description, "string");
+  const descLen = String(parsedSkill.data.description).trim().length;
+  assert.ok(
+    descLen > 0 && descLen <= 200,
+    `SKILL.md frontmatter description must be 1..200 chars, got ${descLen}`
+  );
+  console.log(`PASS [13/15] SKILL.md frontmatter verified (description ${descLen} chars <= 200)`);
+
+  // 14. Deterministic DESIGN.md + W3C DTCG 2025.10 exporter tests
+  const loaded = loadAndValidateManifest(path.join("templates", "project-guardrails.yaml"), ROOT);
+  const resolved = resolveProjectGuardrails(loaded.manifest, loaded.guardrailsIndex.guardrails);
+  assert.ok(resolved.active.length > 0, "starter manifest should resolve active guardrails");
+  assert.equal(resolved.waived.length, 1, "starter manifest should resolve 1 waived exception");
+
+  const designMdA = buildDesignMd(loaded.manifest, loaded.benchmarks, resolved, loaded.priors);
+  const designMdB = buildDesignMd(loaded.manifest, loaded.benchmarks, resolved, loaded.priors);
+  assert.equal(designMdA, designMdB, "buildDesignMd must be byte-for-byte deterministic");
+  for (let sec = 1; sec <= 9; sec++) {
+    assert.ok(
+      designMdA.includes(`\n## ${sec}. `),
+      `DESIGN.md missing Google Stitch section ## ${sec}.`
+    );
+  }
+  assert.ok(designMdA.includes(":lang(ja)"), "DESIGN.md must include :lang(ja) calibration");
+  assert.ok(designMdA.includes('scope: "public-web-css"'), "DESIGN.md must include scope caveat");
+  assert.ok(designMdA.includes("avoid-nested-card-clutter"), "DESIGN.md must render documented exceptions");
+
+  const dtcgA = buildDtcgTokens(loaded.manifest, loaded.priors);
+  const dtcgB = buildDtcgTokens(loaded.manifest, loaded.priors);
+  assert.equal(JSON.stringify(dtcgA), JSON.stringify(dtcgB), "buildDtcgTokens must be deterministic");
+  assertNoForbiddenKeys(dtcgA, "tokens.dtcg.json");
+  const dtcgFont = dtcgA.font as Record<string, Record<string, Record<string, { $type?: string; $value?: unknown }>>>;
+  assert.equal(dtcgFont.lineHeight.ja.heading.$type, "number");
+  assert.equal(dtcgFont.lineHeight.ja.heading.$value, 1.4);
+  assert.equal(dtcgFont.lineHeight.ja.bodyProse.$value, 1.7);
+  assert.equal(dtcgFont.lineHeight.ja.bodyDense.$value, 1.5);
+  console.log(
+    `PASS [14/15] export-design-md deterministic DESIGN.md (9 sections) + W3C DTCG 2025.10 tokens verified (${resolved.active.length} active, ${resolved.waived.length} waived)`
+  );
+
+  // 15. Local Excel workbook cross-check (skipped gracefully in CI where raw xlsx is gitignored)
   const sourcesDir = path.join(ROOT, "sources");
   const hasLocalXlsx =
     fs.existsSync(sourcesDir) &&
@@ -654,10 +726,10 @@ async function runTests() {
     const parsed = await parseMasterWorkbook();
     validateAgainstSchemaAndLocales(parsed);
     console.log(
-      `PASS [12/12] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
+      `PASS [15/15] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
     );
   } else {
-    console.log("SKIP [12/12] Local Excel workbook not present (expected in CI)");
+    console.log("SKIP [15/15] Local Excel workbook not present (expected in CI)");
   }
 }
 

@@ -1,0 +1,57 @@
+{
+  "rules": {
+    "color-no-hex": [
+      true,
+      {
+        "message": "Disallow raw hex color literals in component styles (guardrail: token-only-color-declarations). Reference semantic W3C DTCG CSS custom properties instead."
+      }
+    ],
+    "declaration-property-value-disallowed-list": [
+      {
+        "letter-spacing": "/^-/",
+        "font-style": [
+          "italic",
+          "oblique"
+        ],
+        "word-break": [
+          "break-all"
+        ]
+      },
+      {
+        "message": "Forbidden CJK / :lang(ja) typography pattern: disallow negative letter-spacing, faux italic/oblique on CJK glyphs, and word-break: break-all (use line-break: strict + overflow-wrap: break-word). Scope Latin-only exceptions to *.en.css or an explicit justified stylelint-disable-next-line comment."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/tokens.css",
+        "**/tokens/**/*.css",
+        "**/*.tokens.css",
+        "**/design-tokens*.css",
+        "**/tokens.scss"
+      ],
+      "rules": {
+        "color-no-hex": null
+      }
+    },
+    {
+      "files": [
+        "**/*.en.css",
+        "**/en/**/*.css"
+      ],
+      "rules": {
+        "declaration-property-value-disallowed-list": [
+          {
+            "word-break": [
+              "break-all"
+            ]
+          },
+          {
+            "message": "Disallow word-break: break-all even in Latin-only stylesheets to avoid mid-word syllable splits; use overflow-wrap: break-word."
+          }
+        ]
+      }
+    }
+  ]
+}

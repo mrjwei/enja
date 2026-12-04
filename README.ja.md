@@ -2,15 +2,17 @@
 
 # デザインシステム・ベンチマーク知識ベース
 
-世界中の優れたデザインシステム **92件**、ドメイン別実践プレイブック **5本**、外部エコシステム連携ディレクトリ **6件**、および **日英（EN↔JA）CSSトークン実証補正データ** を統合したオープンソース知識ベースです。人間のデザイナー（Obsidian互換Markdown・静的Webギャラリー）と、AIコーディング／デザインエージェント（`SKILL.md` による段階的読み込み）の双方に向けて設計されています。
+世界中の優れたデザインシステム **92件**、クリーンルーム設計の原子型ガードレールカード **26件**、ドメイン別実践プレイブック **5本**、外部エコシステム連携ディレクトリ **6件**、**日英（EN↔JA）CSSトークン実証補正データ**、および **決定論的 `DESIGN.md` ＋ W3C DTCG 2025.10 トークンエクスポーター・監査テンプレート** を統合したオープンソース知識ベース＆設計ハーネスです。人間のデザイナー（Obsidian互換Markdown・静的Webギャラリー）と、AIコーディング／デザインエージェント（`SKILL.md` による段階的読み込み）の双方に向けて設計されています。
 
 ---
 
 ## 収録概要
 
-- **ベンチマーク収録数 92件**（公開中 `active`: 72件、Figma限定 `figma-only`: 5件、閲覧制限 `restricted`: 4件、アーカイブ `archived`: 11件 ／ 最終リンク確認 `2026-12-03`）
+- **ベンチマーク収録数 92件**（公開中 `active`: 76件、Figma限定 `figma-only`: 6件、閲覧制限 `restricted`: 4件、アーカイブ `archived`: 6件 ／ 公式MCP・Agent Skill・`llms.txt`・DTCG・`DESIGN.md` 対応を実測確認済みの **`ai_readiness` メタデータ付与 8件**）
+- **クリーンルーム・ガードレール 26件**（[`guardrails/`](./guardrails/) ＋ [`guardrails.json`](./guardrails.json)）：6カテゴリ（視覚階層・レイアウト、タイポグラフィ・日本語組版、配色・コントラスト、フォーム・バリデーション、アクセシビリティ・ARIA、ユーザビリティ・フィードバック）を `npm run query:guardrails` で即時絞り込み可能
 - **日本語対応（`cjk-ja`）24システム**：デジタル庁デザインシステム（`digital-agency-jp`）、SmartHR（`smarthr-design-system`）、freee（`freee-vibes`）、Ubie（`ubie-vitals`）、PayPay（`paypay-style-guide`）、CyberAgent（`cyberagent-spindle`）、LINE、GMOペパボほか
 - **実証済み EN↔JA トークン補正**（[`locales/en-ja-token-priors.json`](./locales/en-ja-token-priors.json)）：公開Web CSS **758スナップショット**（英語379件・日本語379件）の統計比較に基づき抽出（タイポグラフィ判別 ROC-AUC `0.881`、統合 ROC-AUC `0.904`）。レジストリ内の検証済み一致 **35システム** に `measured_web_tokens`（`scope: "public-web-css"`）を付与
+- **実行可能なスターターハーネス＆エクスポーター**（[`templates/`](./templates/) ＋ `npm run export:starter`）：マニフェストからGoogle Stitch 9セクション構成の `DESIGN.md` と W3C DTCG 2025.10 準拠の `tokens.dtcg.json` を決定論的に生成し、Stylelint CJKルールおよび Playwright / `@axe-core/playwright` WCAG 2.2 AA監査テンプレートと連携
 - **実践プレイブック 5本**（[`playbooks/`](./playbooks/)）：そのままコピーして使える英語・日本語AIプロンプト付き
 - **外部リソース連携 6件**（[`data/external-resources.json`](./data/external-resources.json)）：`DESIGN.md` トークン集やUIブロックカタログとの組み合わせ指針を収録
 - **バイリンガル静的Webギャラリー**（`web/`）：EN／日本語切り替え、日英横断検索、6軸マルチファセットフィルター、セクター別ライブタイポグラフィ補正プレビューを提供（`web/out/` へ静的出力）
@@ -19,23 +21,31 @@
 
 ## アーキテクチャ：英語正本コア ＋ 日英バイリンガル表層
 
-1. **英語正本コア（Canonical Core）：** YAMLフロントマターのキー名、制御されたタクソノミーのスラッグ（[`schemas/benchmark.schema.json`](./schemas/benchmark.schema.json)）、検証スクリプト（`scripts/*.ts`）、および各 `benchmarks/<id>/BENCHMARK.md` は英語を単一の正本（Single Source of Truth）としています。
-2. **日英バイリンガル検索・UI表層：** 全92カードに日本語メタデータ（`name_ja`, `organization_ja`, `summary_ja`, `keywords_ja`）を付与し、[`locales/ja.json`](./locales/ja.json) が全52個のタクソノミー・セクタースラッグを100%日本語化しています。任意の日本語全文カード（`benchmarks/<id>/BENCHMARK.ja.md`）を追加すると [`registry.json`](./registry.json) に `has_ja_full: true` が自動記録されます。
+1. **英語正本コア（Canonical Core）：** YAMLフロントマターのキー名、制御されたタクソノミーのスラッグ（`schemas/benchmark.schema.json`、`schemas/guardrail.schema.json`、`schemas/project-guardrails.schema.json`）、検証・エクスポートスクリプト（`scripts/*.ts`）、各 `benchmarks/<id>/BENCHMARK.md` および `guardrails/<category>/<id>.md` は英語を単一の正本（Single Source of Truth）としています。
+2. **日英バイリンガル検索・UI表層：** 全ベンチマークに日本語メタデータ（`name_ja`, `organization_ja`, `summary_ja`, `keywords_ja`）、全ガードレールに `title_ja`, `summary_ja`, `keywords_ja` を付与し、[`locales/ja.json`](./locales/ja.json) が全 **86個** のタクソノミー・セクター・`ai_readiness`・ガードレール用スラッグを100%日本語化しています。任意の日本語全文カード（`benchmarks/<id>/BENCHMARK.ja.md`）を追加すると [`registry.json`](./registry.json) に `has_ja_full: true` が自動記録されます。
 3. **AIエージェント向け4段階プログレッシブ・ディスクロージャー（[`SKILL.md`](./SKILL.md)）：**
-   - **Tier 0:** [`SKILL.md`](./SKILL.md)（製品分類、日英適応プロトコル、5ステップ設計ワークフロー）
-   - **Tier 1:** [`registry.json`](./registry.json) + [`locales/ja.json`](./locales/ja.json) + [`locales/en-ja-token-priors.json`](./locales/en-ja-token-priors.json)
+   - **Tier 0:** [`SKILL.md`](./SKILL.md)（製品分類、日英適応プロトコル、6ステップ設計・出力・監査ワークフロー）
+   - **Tier 1:** [`registry.json`](./registry.json) + [`guardrails.json`](./guardrails.json)（`npm run query:guardrails`） + [`locales/ja.json`](./locales/ja.json) + [`locales/en-ja-token-priors.json`](./locales/en-ja-token-priors.json)
    - **Tier 2:** 該当ドメインのプレイブック（[`playbooks/`](./playbooks/)）
-   - **Tier 3:** 選定した上位2〜5件の `benchmarks/<id>/BENCHMARK.md` ＋ [`data/external-resources.json`](./data/external-resources.json)
+   - **Tier 3:** 選定した上位2〜5件の `benchmarks/<id>/BENCHMARK.md` ＋ 該当する `guardrails/<category>/<id>.md` ＋ [`data/external-resources.json`](./data/external-resources.json)
 
 ---
 
 ## クイックスタート
 
-### AIコーディング／デザインエージェントでの利用
-
-エージェントに [`SKILL.md`](./SKILL.md) を読み込ませ、全92件のMarkdownを一括投入するのではなく [`registry.json`](./registry.json) をプログラムで絞り込みます。
+### Agent Skillとして導入
 
 ```bash
+npx skills add mrjwei/design-system-benchmarks
+```
+
+### ベンチマーク・ガードレールのプログラム検索
+
+```bash
+# 対象アーキタイプ・スクリプト・サーフェスに一致するガードレールを抽出
+npm run query:guardrails -- --archetype data-intensive-console --script cjk-ja --surface web-app --json
+
+# registry.json から公開中の日英金融向けベンチマークを抽出
 node -e '
 const r = require("./registry.json");
 const hits = r.benchmarks.filter(b =>
@@ -43,13 +53,22 @@ const hits = r.benchmarks.filter(b =>
   b.industry.includes("fintech-banking") &&
   b.scripts.includes("cjk-ja")
 );
-console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja })));
+console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_readiness: b.ai_readiness })));
 '
 ```
 
+### スターター `DESIGN.md` ＋ W3C DTCG 2025.10 トークン生成と自動監査
+
+1. [`templates/project-guardrails.yaml`](./templates/project-guardrails.yaml) をコピー・調整します（[`schemas/project-guardrails.schema.json`](./schemas/project-guardrails.schema.json) で厳密検証されます）。
+2. 決定論的なスターター仕様（`DESIGN.md` ＋ `tokens.dtcg.json`）を書き出します：
+   ```bash
+   npm run export:starter -- --manifest templates/project-guardrails.yaml --out ./starter-out
+   ```
+3. [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) で日本語タイポグラフィ・生hex直書き違反を静的検査し、[`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)（`@axe-core/playwright`、手動のキーボード・IME・スクリーンリーダー検証と併用）でWCAG 2.2 AA監査を実行します。
+
 ### 人間のデザイナー向け（Obsidian ＆ ローカルWebギャラリー）
 
-- **Obsidian Vault：** 本リポジトリをObsidianで開くと、YAMLプロパティを使って全92枚のカードと5本のプレイブックをそのまま閲覧・検索できます。
+- **Obsidian Vault：** 本リポジトリをObsidianで開くと、YAMLプロパティを使って全92枚のベンチマークカード、26枚のガードレールカード、5本のプレイブックをそのまま閲覧・検索できます。
 - **静的Webギャラリー（`web/`）：**
 
 ```bash
@@ -78,26 +97,28 @@ npm run build     # web/out/ へ静的サイトをビルド
 
 ---
 
-## 検証・ビルドコマンド一覧
+## 検証・検索・エクスポートコマンド一覧
 
 | コマンド | 用途 |
 | :--- | :--- |
-| `npm run ci` | TypeScript型チェック、Ajv Draft 2020-12スキーマ・辞書・統計テスト、および `registry.json` 差分検証を実行 |
-| `npm run build:index` | `benchmarks/*/BENCHMARK.md` 等から `registry.json` を再生成 |
-| `npm run check:links` | 全92ベンチマークおよび外部リソース6件のHTTP到達性を確認 |
+| `npm run ci` | TypeScript型チェック、Ajv Draft 2020-12スキーマ・辞書・統計・エクスポーターテスト、および `registry.json` ＋ `guardrails.json` 差分検証を実行 |
+| `npm run build:index` | カード・マニフェストを検証し、`registry.json` と `guardrails.json` を再生成 |
+| `npm run query:guardrails` | `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` で `guardrails.json` を絞り込み |
+| `npm run export:starter` | `project-guardrails.yaml` からGoogle Stitch 9セクション構成の `DESIGN.md` と W3C DTCG 2025.10 `tokens.dtcg.json` を生成 |
+| `npm run check:links` | ベンチマークURL・外部リソース・重複排除済みガードレール出典URLのHTTP到達性を確認 |
 | `cd web && npm run typecheck && npm run build` | 静的ギャラリー（`web/`）の型検証と `web/out/` への静的エクスポートを実行 |
 
-コントリビュート手順の詳細は [`CONTRIBUTING.md`](./CONTRIBUTING.md) をご確認ください（生成物である `registry.json`、`locales/en-ja-token-priors.json`、`data/measured-web-tokens.json`、`data/external-resources.json` の手編集は禁止されています）。
+コントリビュート手順の詳細は [`CONTRIBUTING.md`](./CONTRIBUTING.md) をご確認ください（生成物である `registry.json`、`guardrails.json`、`locales/en-ja-token-priors.json`、`data/measured-web-tokens.json`、`data/external-resources.json` の手編集は禁止されています）。
 
 ---
 
 ## 謝辞・クレジット（Attribution）
 
-本リポジトリは [Jesse Wei](https://github.com/mrjwei) が作成・メンテナンスしています。初期のベンチマーク一覧は、日英バイリンガル拡充・実証CSSトークン補正・リンク検証に先立ち、既存の厳選リファレンスリストをベースに構築しました。
+本リポジトリは [Jesse Wei](https://github.com/mrjwei) が作成・メンテナンスしています。初期のベンチマーク一覧は、日英バイリンガル拡充・実証CSSトークン補正・クリーンルームガードレール整備・リンク検証に先立ち、既存の厳選リファレンスリストをベースに構築しました。
 
 ---
 
 ## ライセンス・免責事項
 
-- **デュアルライセンス：** コード、検証スクリプト、JSONスキーマ、および `web/` ギャラリーは [**MIT License**](./LICENSE) で提供されます。オリジナルの分析カード、プレイブック、ドキュメント類は [**CC BY 4.0**](https://creativecommons.org/licenses/by/4.0/) のもとで公開されています。
-- **商標・ミラーリング禁止：** 掲載されている各デザインシステム名・組織名・商標はそれぞれの権利者に帰属します。本リポジトリは構造化された索引と独自の分析コメントのみを提供し、第三者の有償UIキットの再配布や公式ドキュメントの逐語コピーは行いません。
+- **分離ライセンス：** コード、検証・エクスポートスクリプト（`scripts/`）、JSONスキーマ（`schemas/`）、監査テンプレート（`templates/`）、生成されたスターター出力（`DESIGN.md`, `tokens.dtcg.json`）、および `web/` ギャラリーは [**MIT License**](./LICENSE) で提供されます。オリジナルの分析カード、ガードレールカード、プレイブック、抽出統計データ、日本語辞書、および索引JSONは [**CC BY 4.0**](./LICENSE-DATA) のもとで公開されています。
+- **商標・ミラーリング禁止：** 掲載されている各デザインシステム名・組織名・商標はそれぞれの権利者に帰属します。デジタル庁（DADS）への参照は公共データ利用規約（第1.0版 / PDL 1.0）に基づき出典を明記しており、公的機関による推奨を意味するものではありません。本リポジトリは構造化された索引と独自の分析コメントのみを提供し、第三者の有償UIキットの再配布や公式ドキュメントの逐語コピーは行いません。

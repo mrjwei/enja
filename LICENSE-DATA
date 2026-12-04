@@ -1,0 +1,51 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Design System Benchmarks Contributors
+
+This data and editorial content license applies to the knowledge-base assets in this
+repository, specifically:
+- Benchmark cards (`benchmarks/*/BENCHMARK*.md`)
+- Clean-room guardrail cards (`guardrails/*/*.md`)
+- Domain and localization playbooks (`playbooks/*.md`)
+- Distilled empirical EN<->JA CSS token priors (`locales/en-ja-token-priors.json`)
+- Japanese localization dictionaries (`locales/ja.json`)
+- Compiled knowledge indices (`registry.json`, `guardrails.json`)
+
+For code, schemas (`schemas/`), scripts (`scripts/`), harness templates (`templates/`),
+generated starter artifacts (`DESIGN.md`, `tokens.dtcg.json`), and the static web
+gallery (`web/`), see `LICENSE` (MIT License).
+
+---
+
+You are free to:
+
+- **Share** — copy and redistribute the material in any medium or format for any purpose,
+  even commercially.
+- **Adapt** — remix, transform, and build upon the material for any purpose, even
+  commercially.
+
+The licensor cannot revoke these freedoms as long as you follow the license terms.
+
+Under the following terms:
+
+- **Attribution** — You must give appropriate credit to Design System Benchmarks
+  Contributors (https://github.com/mrjwei/design-system-benchmarks), provide a link to
+  the license, and indicate if changes were made. You may do so in any reasonable manner,
+  but not in any way that suggests the licensor endorses you or your use.
+- **No additional restrictions** — You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+---
+
+Third-Party Trademarks & Upstream Public License Notices:
+- All third-party design system names, product names, organization names, and
+  trademarks belong to their respective owners and are referenced strictly for
+  analytical indexing.
+- References to Digital Agency of Japan (デジタル庁) materials (including Digital Agency
+  Design System / DADS and Web Accessibility Introduction Guidebook) are attributed under
+  Public Data License 1.0 (PDL 1.0) without implying government endorsement.
+- Standards citations (W3C WCAG 2.2 / ISO/IEC 40500:2025, ISO 9241-110:2020, W3C DTCG
+  2025.10, WAI-ARIA APG, W3C JLREQ) are bibliographic references only.

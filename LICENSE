@@ -22,10 +22,13 @@ SOFTWARE.
 
 ---
 
-Note on Dual Licensing:
-- Code, build/validation scripts (`scripts/`), JSON Schema (`schemas/`), and the
-  static web gallery (`web/`) are licensed under the MIT License above.
-- Original editorial analysis, benchmark cards (`benchmarks/*/BENCHMARK*.md`),
-  domain playbooks (`playbooks/*.md`), and documentation are licensed under
-  Creative Commons Attribution 4.0 International (CC BY 4.0):
-  https://creativecommons.org/licenses/by/4.0/
+Split Licensing Scope:
+- Software, build/validation/export scripts (`scripts/`), JSON Schemas (`schemas/`),
+  executable harness templates (`templates/`), generated starter outputs (`DESIGN.md`,
+  `tokens.dtcg.json`), and the static web gallery (`web/`) are licensed under the
+  MIT License above.
+- Original editorial benchmark cards (`benchmarks/*/BENCHMARK*.md`), atomic guardrail
+  cards (`guardrails/*/*.md`), domain playbooks (`playbooks/*.md`), distilled empirical
+  priors (`locales/en-ja-token-priors.json`), locale dictionaries (`locales/ja.json`),
+  and compiled knowledge indices (`registry.json`, `guardrails.json`) are licensed under
+  Creative Commons Attribution 4.0 International (CC BY 4.0). See `LICENSE-DATA`.

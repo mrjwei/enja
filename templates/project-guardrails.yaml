@@ -1,0 +1,49 @@
+# Project Guardrails Manifest (Starter Template)
+# Validated against schemas/project-guardrails.schema.json and compiled via `npm run export:starter`.
+# Customize `locale_mode`, `surface_scope`, `empirical_sector`, and `pinned_benchmarks` for your product.
+
+project_name: "Bilingual B2B SaaS Starter"
+
+# Allowed: en | ja | bilingual-en-ja
+locale_mode: "bilingual-en-ja"
+
+# Allowed: web-app | marketing | both
+surface_scope: "web-app"
+
+# Empirical sector key matching locales/en-ja-token-priors.json sector_medians:
+# creative | culture | finance | food | health | industry | media | retail | tech
+empirical_sector: "tech"
+
+# Benchmark IDs from registry.json pinned as architecture & UX references
+pinned_benchmarks:
+  - "smarthr-design-system"
+  - "aws-cloudscape"
+  - "digital-agency-jp"
+
+# Required guardrail categories from schemas/guardrail.schema.json
+required_guardrail_categories:
+  - "hierarchy-and-layout"
+  - "typography-and-cjk"
+  - "color-and-contrast"
+  - "forms-and-validation"
+  - "accessibility-and-aria"
+  - "usability-and-feedback"
+
+# Optional specific guardrails explicitly pinned regardless of category filter
+pinned_guardrails:
+  - "cjk-heading-leading-and-zero-negative-tracking"
+  - "cjk-two-weight-ceiling-and-no-faux-italic"
+  - "cjk-kinsoku-line-breaking-and-scoped-palt"
+  - "readable-measure-and-body-line-height"
+  - "tabular-nums-for-numeric-data"
+  - "token-only-color-declarations"
+  - "enforce-wcag-contrast-floors"
+  - "japanese-ime-and-form-ergonomics"
+  - "visible-unobstructed-focus-and-keyboard-access"
+
+# Documented, owner-approved waivers (reason and owner are mandatory)
+exceptions:
+  - guardrail_id: "avoid-nested-card-clutter"
+    reason: "Legacy dashboard summary widget embeds one bordered KPI card inside the overview panel pending Q3 layout refactor."
+    owner: "design-systems-team"
+    expires: "2027-06-30"
