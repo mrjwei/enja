@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Bot,
   ExternalLink,
   FilterX,
   Search,
@@ -11,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
-import { getEnumLabel, UI_COPY } from "@/lib/i18n";
+import { getAiReadinessBadges, getEnumLabel, UI_COPY } from "@/lib/i18n";
 import type { BenchmarkEntry, JaLocaleDict } from "@/lib/types";
 
 interface BenchmarkExplorerProps {
@@ -41,6 +42,7 @@ export function BenchmarkExplorer({
   const [a11y, setA11y] = useState("all");
   const [status, setStatus] = useState("all");
   const [onlyMeasured, setOnlyMeasured] = useState(false);
+  const [onlyAiReady, setOnlyAiReady] = useState(false);
 
   const facetOptions = useMemo(() => {
     const countMap = (getter: (b: BenchmarkEntry) => string[]) => {
@@ -74,6 +76,8 @@ export function BenchmarkExplorer({
       if (a11y !== "all" && b.a11y_bar !== a11y) return false;
       if (status !== "all" && b.status !== status) return false;
       if (onlyMeasured && !b.measured_web_tokens) return false;
+      const aiBadges = getAiReadinessBadges(b.ai_readiness);
+      if (onlyAiReady && aiBadges.length === 0) return false;
 
       if (!q) return true;
 
@@ -91,6 +95,10 @@ export function BenchmarkExplorer({
         ...b.ui_archetypes.map((s) => `${s} ${jaLocale.ui_archetypes[s] ?? ""}`),
         ...b.layers_covered.map((s) => `${s} ${jaLocale.layers_covered[s] ?? ""}`),
         ...b.scripts.map((s) => `${s} ${jaLocale.scripts[s] ?? ""}`),
+        ...aiBadges.map(
+          ({ key, shortLabel }) =>
+            `${shortLabel} ${getEnumLabel("ai_readiness", key, "en", jaLocale)} ${jaLocale.ai_readiness[key] ?? ""}`
+        ),
         b.a11y_bar,
         jaLocale.a11y_bar[b.a11y_bar] ?? "",
         b.status,
@@ -110,6 +118,7 @@ export function BenchmarkExplorer({
     a11y,
     status,
     onlyMeasured,
+    onlyAiReady,
   ]);
 
   const hasActiveFilters =
@@ -120,7 +129,8 @@ export function BenchmarkExplorer({
     script !== "all" ||
     a11y !== "all" ||
     status !== "all" ||
-    onlyMeasured;
+    onlyMeasured ||
+    onlyAiReady;
 
   const resetFilters = () => {
     setQuery("");
@@ -131,10 +141,12 @@ export function BenchmarkExplorer({
     setA11y("all");
     setStatus("all");
     setOnlyMeasured(false);
+    setOnlyAiReady(false);
   };
 
   return (
     <section id="registry" className="scroll-mt-20 space-y-5">
+      <h2 className="sr-only">{copy.navRegistry}</h2>
       {/* Search + Quick Chips */}
       <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -199,6 +211,19 @@ export function BenchmarkExplorer({
               }`}
             >
               {copy.quickMeasuredCss}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOnlyAiReady(!onlyAiReady)}
+              aria-pressed={onlyAiReady}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                onlyAiReady
+                  ? "border-teal-700 bg-teal-700 text-white"
+                  : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{copy.quickAiReady}</span>
             </button>
           </div>
         </div>
@@ -309,6 +334,7 @@ export function BenchmarkExplorer({
             const orgName =
               lang === "ja" ? item.organization_ja : item.organization;
             const summary = lang === "ja" ? item.summary_ja : item.summary_en;
+            const aiBadges = getAiReadinessBadges(item.ai_readiness);
 
             return (
               <article
@@ -401,6 +427,24 @@ export function BenchmarkExplorer({
                       {getEnumLabel("a11y_bar", item.a11y_bar, lang, jaLocale)}
                     </span>
                   </div>
+
+                  {aiBadges.length > 0 && (
+                    <div
+                      className="mt-2.5 flex flex-wrap items-center gap-1.5"
+                      aria-label={copy.aiReadinessLabel}
+                    >
+                      {aiBadges.map(({ key, shortLabel }) => (
+                        <span
+                          key={key}
+                          title={getEnumLabel("ai_readiness", key, lang, jaLocale)}
+                          className="inline-flex items-center gap-1 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-900"
+                        >
+                          <Bot className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>{shortLabel}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Footer actions */}

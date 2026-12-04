@@ -13,7 +13,7 @@ export function SiteFooter() {
         <p className="font-medium text-stone-800">{copy.footerLicense}</p>
         <p className="max-w-4xl leading-relaxed">{copy.footerDisclaimer}</p>
         <p className="text-stone-500">
-          {copy.calibrationScopeBadge} · 92 Benchmarks · 5 Playbooks · 6 External Directories
+          {copy.calibrationScopeBadge} · 92 Benchmarks · 26 Guardrails · 5 Playbooks · 6 External Directories
         </p>
       </div>
     </footer>

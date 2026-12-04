@@ -1,5 +1,6 @@
 import { GalleryHome } from "@/components/GalleryHome";
 import {
+  getGuardrailsIndex,
   getJaLocale,
   getPlaybooks,
   getRegistry,
@@ -8,6 +9,7 @@ import {
 
 export default function HomePage() {
   const registry = getRegistry();
+  const guardrails = getGuardrailsIndex();
   const jaLocale = getJaLocale();
   const priors = getTokenPriors();
   const playbooks = getPlaybooks();
@@ -15,6 +17,7 @@ export default function HomePage() {
   return (
     <GalleryHome
       registry={registry}
+      guardrails={guardrails}
       jaLocale={jaLocale}
       priors={priors}
       playbooks={playbooks}

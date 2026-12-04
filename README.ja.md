@@ -15,7 +15,7 @@
 - **実行可能なスターターハーネス＆エクスポーター**（[`templates/`](./templates/) ＋ `npm run export:starter`）：マニフェストからGoogle Stitch 9セクション構成の `DESIGN.md` と W3C DTCG 2025.10 準拠の `tokens.dtcg.json` を決定論的に生成し、Stylelint CJKルールおよび Playwright / `@axe-core/playwright` WCAG 2.2 AA監査テンプレートと連携
 - **実践プレイブック 5本**（[`playbooks/`](./playbooks/)）：そのままコピーして使える英語・日本語AIプロンプト付き
 - **外部リソース連携 6件**（[`data/external-resources.json`](./data/external-resources.json)）：`DESIGN.md` トークン集やUIブロックカタログとの組み合わせ指針を収録
-- **バイリンガル静的Webギャラリー**（`web/`）：EN／日本語切り替え、日英横断検索、6軸マルチファセットフィルター、セクター別ライブタイポグラフィ補正プレビューを提供（`web/out/` へ静的出力）
+- **バイリンガル静的Webギャラリー**（`web/`）：EN／日本語切り替え、日英横断検索、6軸マルチファセットフィルター、`ai_readiness` バッジ（`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`）、フィルタ可能な `/guardrails/` ビュー、`:lang(ja)` 適用前後（Before / After）ライブタイポグラフィ比較プレビューを提供（`web/out/` へ静的出力）
 
 ---
 
@@ -77,6 +77,26 @@ npm install
 npm run dev       # ローカル開発サーバー起動
 npm run build     # web/out/ へ静的サイトをビルド
 ```
+
+### ローカル・アクセシビリティ監査（`web/out/` に対する `@axe-core/playwright` 実行）
+
+静的ビルド出力（`web/out/`）に対して、WCAG 2.2 AA監査テンプレート（[`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)）をローカル実行できます：
+
+```bash
+# 1. 静的ギャラリーをビルド
+cd web && npm run build && cd ..
+
+# 2. web/out/ をローカル配信
+python3 -m http.server 4173 --directory web/out
+
+# 3. 別ターミナルで / および /guardrails/ に対して @axe-core/playwright を実行
+npm install -D @playwright/test @axe-core/playwright
+npx playwright install chromium
+A11Y_BASE_URL=http://127.0.0.1:4173 npx playwright test templates/playwright-a11y.spec.ts
+A11Y_BASE_URL=http://127.0.0.1:4173/guardrails/ npx playwright test templates/playwright-a11y.spec.ts
+```
+
+> 自動 `axe-core` スキャンで検出できる障害は一部にとどまります（Deque Systemsの調査では件数ベースで約57%）。必ずキーボード操作・日本語IME（`!event.isComposing`）・スクリーンリーダー（VoiceOver / NVDA / JAWS）による手動検証と併用してください。
 
 ---
 

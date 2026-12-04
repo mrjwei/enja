@@ -21,8 +21,42 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build deterministic registry and guardrail indices
+        run: npm run build:index
+
       - name: Run typecheck, schema tests, and registry drift check
         run: npm run ci
+
+      - name: Smoke test starter exporter (DESIGN.md + W3C DTCG tokens)
+        run: |
+          npm run export:starter -- --out /tmp/dsb-smoke-test
+          node -e '
+            const fs = require("node:fs");
+            const designMd = fs.readFileSync("/tmp/dsb-smoke-test/DESIGN.md", "utf8");
+            if (!designMd.includes(":lang(ja)") || !designMd.includes("## 9. ")) {
+              throw new Error("Starter DESIGN.md missing required sections");
+            }
+            const dtcg = JSON.parse(fs.readFileSync("/tmp/dsb-smoke-test/tokens.dtcg.json", "utf8"));
+            if (!dtcg.font || !dtcg.font.lineHeight || !dtcg.font.lineHeight.ja) {
+              throw new Error("Starter tokens.dtcg.json missing calibrated ja tokens");
+            }
+            console.log("Starter export smoke test OK");
+          '
+
+      - name: Verify zero negative letter-spacing in web :lang(ja) CSS
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const css = fs.readFileSync("web/src/app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+            const matches = [...css.matchAll(/([^{}]*:lang\(ja\)[^{}]*)\{([^}]*)\}/g)];
+            if (matches.length === 0) throw new Error("Expected :lang(ja) rules in web/src/app/globals.css");
+            for (const m of matches) {
+              if (/letter-spacing\s*:\s*-/i.test(m[2])) {
+                throw new Error("Negative letter-spacing found in :lang(ja) rule: " + m[1]);
+              }
+            }
+            console.log("Verified", matches.length, ":lang(ja) CSS rules contain zero negative letter-spacing");
+          '
 
   build-web:
     runs-on: ubuntu-latest
@@ -49,3 +83,8 @@ jobs:
 
       - name: Build static export (web/out/)
         run: npm run build
+
+      - name: Verify expected static export routes
+        run: |
+          test -f out/index.html
+          test -f out/guardrails/index.html

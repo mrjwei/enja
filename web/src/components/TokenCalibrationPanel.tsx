@@ -13,6 +13,7 @@ interface TokenCalibrationPanelProps {
 }
 
 type DeepDiveTab = "tier1" | "clusters" | "tier2";
+type SpecimenMode = "before-after" | "en-ja";
 
 export function TokenCalibrationPanel({
   priors,
@@ -29,6 +30,7 @@ export function TokenCalibrationPanel({
     sectorKeys.includes("tech") ? "tech" : sectorKeys[0]
   );
   const [activeTab, setActiveTab] = useState<DeepDiveTab>("tier1");
+  const [specimenMode, setSpecimenMode] = useState<SpecimenMode>("before-after");
 
   const sectorData = priors.sector_medians[selectedSector];
   const t1 = priors.tier1_invariant_shifts;
@@ -194,76 +196,232 @@ export function TokenCalibrationPanel({
 
             {/* Live Side-by-Side Specimen */}
             <div className="rounded-lg border border-stone-200 bg-white p-4 lg:col-span-7">
-              <p className="text-xs font-semibold tracking-wide text-stone-700 uppercase">
-                {copy.specimenTitle}
-              </p>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {/* EN Specimen */}
-                <div className="rounded-md border border-stone-200 bg-stone-50 p-3.5">
-                  <div className="flex items-center justify-between text-[11px] font-medium text-stone-500">
-                    <span>{copy.specimenEnLabel}</span>
-                    <span className="font-mono tabular-nums">
-                      lh {fmtNum(sectorData.en_head_lh, 2)} /{" "}
-                      {fmtNum(sectorData.en_body_lh, 2)}
-                    </span>
-                  </div>
-                  <div
-                    className="mt-2.5 font-bold text-stone-900"
-                    style={{
-                      fontSize: `${enPreviewHeadingPx}px`,
-                      lineHeight: sectorData.en_head_lh,
-                      letterSpacing: "-0.02em",
-                    }}
-                  >
-                    Enterprise Workflow Clarity
-                  </div>
-                  <p
-                    className="mt-2 text-[14px] text-stone-700"
-                    style={{ lineHeight: sectorData.en_body_lh }}
-                  >
-                    Latin lowercase ascenders and word spaces tolerate tighter
-                    leading and larger hero jumps across public web pages.
-                  </p>
-                </div>
-
-                {/* JA Specimen */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wide text-stone-700 uppercase">
+                  {copy.specimenTitle}
+                </p>
                 <div
-                  lang="ja"
-                  className="rounded-md border border-blue-200 bg-blue-50/40 p-3.5"
+                  role="group"
+                  aria-label="Specimen comparison mode"
+                  className="inline-flex rounded-md border border-stone-300 bg-stone-50 p-0.5 text-[11px] font-medium"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-medium text-blue-900">
-                    <span>{copy.specimenJaLabel}</span>
-                    <span className="font-mono tabular-nums">
-                      lh {fmtNum(sectorData.jp_head_lh, 2)} /{" "}
-                      {fmtNum(sectorData.jp_body_lh, 2)}
-                    </span>
-                  </div>
-                  <div
-                    className="mt-2.5 font-bold text-stone-900"
-                    style={{
-                      fontSize: `${jaPreviewHeadingPx}px`,
-                      lineHeight: sectorData.jp_head_lh,
-                      letterSpacing:
-                        selectedSector === "culture" || selectedSector === "media"
-                          ? "0.02em"
-                          : "0em",
-                      fontFeatureSettings: '"palt" 1',
-                    }}
+                  <button
+                    type="button"
+                    onClick={() => setSpecimenMode("before-after")}
+                    aria-pressed={specimenMode === "before-after"}
+                    className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
+                      specimenMode === "before-after"
+                        ? "bg-blue-700 text-white shadow-xs"
+                        : "text-stone-700 hover:bg-stone-200/70"
+                    }`}
                   >
-                    業務システムの高可読性設計
-                  </div>
-                  <p
-                    className="mt-2 text-[14px] text-stone-800"
-                    style={{
-                      lineHeight: sectorData.jp_body_lh,
-                      lineBreak: "strict",
-                    }}
+                    {copy.specimenModeBeforeAfter}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSpecimenMode("en-ja")}
+                    aria-pressed={specimenMode === "en-ja"}
+                    className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
+                      specimenMode === "en-ja"
+                        ? "bg-blue-700 text-white shadow-xs"
+                        : "text-stone-700 hover:bg-stone-200/70"
+                    }`}
                   >
-                    漢字と仮名が混在する日本語UIでは、見出しのネガティブ字間を排除し、適切な行間と禁則処理（line-break:
-                    strict）で視認性を確保します。
-                  </p>
+                    {copy.specimenModeEnJa}
+                  </button>
                 </div>
               </div>
+
+              {specimenMode === "before-after" ? (
+                <>
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {/* Before: Unadapted Latin CSS applied to Japanese UI */}
+                    <div className="rounded-md border border-rose-200 bg-rose-50/40 p-3.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-rose-900">
+                        <span>{copy.specimenBeforeLabel}</span>
+                        <span className="font-mono tabular-nums">
+                          lh {fmtNum(sectorData.en_head_lh, 2)} /{" "}
+                          {fmtNum(sectorData.en_body_lh, 2)} · ls -0.02em
+                        </span>
+                      </div>
+                      <div
+                        className="mt-2.5 font-bold text-stone-900"
+                        style={{
+                          fontSize: `${enPreviewHeadingPx}px`,
+                          lineHeight: sectorData.en_head_lh,
+                          letterSpacing: "-0.02em",
+                          fontFeatureSettings: "normal",
+                        }}
+                      >
+                        業務システムの高可読性設計
+                      </div>
+                      <p
+                        className="mt-2 text-[14px] text-stone-800"
+                        style={{
+                          lineHeight: sectorData.en_body_lh,
+                          lineBreak: "auto",
+                        }}
+                      >
+                        漢字と仮名が混在する日本語UIでは、見出しのネガティブ字間を排除し、適切な行間と禁則処理（line-break:
+                        strict）で視認性を確保します。
+                      </p>
+                      <p className="mt-2.5 text-[11px] font-medium text-rose-800">
+                        {copy.specimenBeforeWarning}
+                      </p>
+                    </div>
+
+                    {/* After: Calibrated :lang(ja) CSS */}
+                    <div
+                      lang="ja"
+                      className="rounded-md border border-blue-200 bg-blue-50/40 p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-blue-900">
+                        <span>{copy.specimenAfterLabel}</span>
+                        <span className="font-mono tabular-nums">
+                          lh {fmtNum(sectorData.jp_head_lh, 2)} /{" "}
+                          {fmtNum(sectorData.jp_body_lh, 2)} · ls{" "}
+                          {selectedSector === "culture" ||
+                          selectedSector === "media"
+                            ? "+0.02em"
+                            : "0em"}
+                        </span>
+                      </div>
+                      <div
+                        className="mt-2.5 font-bold text-stone-900"
+                        style={{
+                          fontSize: `${jaPreviewHeadingPx}px`,
+                          lineHeight: sectorData.jp_head_lh,
+                          letterSpacing:
+                            selectedSector === "culture" ||
+                            selectedSector === "media"
+                              ? "0.02em"
+                              : "0em",
+                          fontFeatureSettings: '"palt" 1',
+                        }}
+                      >
+                        業務システムの高可読性設計
+                      </div>
+                      <p
+                        className="mt-2 text-[14px] text-stone-800"
+                        style={{
+                          lineHeight: sectorData.jp_body_lh,
+                          lineBreak: "strict",
+                        }}
+                      >
+                        漢字と仮名が混在する日本語UIでは、見出しのネガティブ字間を排除し、適切な行間と禁則処理（line-break:
+                        strict）で視認性を確保します。
+                      </p>
+                      <p className="mt-2.5 text-[11px] font-medium text-blue-900">
+                        {copy.specimenAfterNote}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* CSS Delta Strip */}
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-stone-200 bg-stone-50 px-3 py-2 font-mono text-[11px] text-stone-700 tabular-nums">
+                    <span>
+                      head_lh: {fmtNum(sectorData.en_head_lh, 2)} →{" "}
+                      <strong className="text-blue-800">
+                        {fmtNum(sectorData.jp_head_lh, 2)}
+                      </strong>
+                    </span>
+                    <span>
+                      head_ls: -0.02em →{" "}
+                      <strong className="text-blue-800">
+                        {selectedSector === "culture" ||
+                        selectedSector === "media"
+                          ? "+0.02em"
+                          : "0em"}
+                      </strong>
+                    </span>
+                    <span>
+                      body_lh: {fmtNum(sectorData.en_body_lh, 2)} →{" "}
+                      <strong className="text-blue-800">
+                        {fmtNum(sectorData.jp_body_lh, 2)}
+                      </strong>
+                    </span>
+                    <span>
+                      scale: {fmtNum(sectorData.en_scale, 2)}x →{" "}
+                      <strong className="text-blue-800">
+                        {fmtNum(sectorData.jp_scale, 2)}x
+                      </strong>
+                    </span>
+                    <span>
+                      line-break: auto →{" "}
+                      <strong className="text-blue-800">strict</strong>
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {/* EN Specimen */}
+                  <div className="rounded-md border border-stone-200 bg-stone-50 p-3.5">
+                    <div className="flex items-center justify-between text-[11px] font-medium text-stone-500">
+                      <span>{copy.specimenEnLabel}</span>
+                      <span className="font-mono tabular-nums">
+                        lh {fmtNum(sectorData.en_head_lh, 2)} /{" "}
+                        {fmtNum(sectorData.en_body_lh, 2)}
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 font-bold text-stone-900"
+                      style={{
+                        fontSize: `${enPreviewHeadingPx}px`,
+                        lineHeight: sectorData.en_head_lh,
+                        letterSpacing: "-0.02em",
+                      }}
+                    >
+                      Enterprise Workflow Clarity
+                    </div>
+                    <p
+                      className="mt-2 text-[14px] text-stone-700"
+                      style={{ lineHeight: sectorData.en_body_lh }}
+                    >
+                      Latin lowercase ascenders and word spaces tolerate tighter
+                      leading and larger hero jumps across public web pages.
+                    </p>
+                  </div>
+
+                  {/* JA Specimen */}
+                  <div
+                    lang="ja"
+                    className="rounded-md border border-blue-200 bg-blue-50/40 p-3.5"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-medium text-blue-900">
+                      <span>{copy.specimenJaLabel}</span>
+                      <span className="font-mono tabular-nums">
+                        lh {fmtNum(sectorData.jp_head_lh, 2)} /{" "}
+                        {fmtNum(sectorData.jp_body_lh, 2)}
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 font-bold text-stone-900"
+                      style={{
+                        fontSize: `${jaPreviewHeadingPx}px`,
+                        lineHeight: sectorData.jp_head_lh,
+                        letterSpacing:
+                          selectedSector === "culture" ||
+                          selectedSector === "media"
+                            ? "0.02em"
+                            : "0em",
+                        fontFeatureSettings: '"palt" 1',
+                      }}
+                    >
+                      業務システムの高可読性設計
+                    </div>
+                    <p
+                      className="mt-2 text-[14px] text-stone-800"
+                      style={{
+                        lineHeight: sectorData.jp_body_lh,
+                        lineBreak: "strict",
+                      }}
+                    >
+                      漢字と仮名が混在する日本語UIでは、見出しのネガティブ字間を排除し、適切な行間と禁則処理（line-break:
+                      strict）で視認性を確保します。
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

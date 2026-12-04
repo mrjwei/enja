@@ -35,6 +35,15 @@ export interface ExternalRefs {
   figma_url?: string;
 }
 
+export interface AiReadiness {
+  has_mcp?: boolean;
+  has_agent_skill?: boolean;
+  has_llms_txt?: boolean;
+  has_dtcg_tokens?: boolean;
+  has_design_md?: boolean;
+  ai_docs_url?: string;
+}
+
 export interface BenchmarkEntry {
   id: string;
   name: string;
@@ -61,7 +70,79 @@ export interface BenchmarkEntry {
   keywords_ja: string[];
   has_ja_full: boolean;
   external_refs?: ExternalRefs;
+  ai_readiness?: AiReadiness;
   measured_web_tokens?: MeasuredWebTokens;
+}
+
+export type GuardrailCategory =
+  | "hierarchy-and-layout"
+  | "typography-and-cjk"
+  | "color-and-contrast"
+  | "forms-and-validation"
+  | "accessibility-and-aria"
+  | "usability-and-feedback";
+
+export type GuardrailSeverity = "must" | "should" | "avoid";
+export type GuardrailSurfaceScope = "web-app" | "marketing" | "both";
+export type GuardrailCheckType =
+  | "automated-css"
+  | "a11y-audit"
+  | "visual-review"
+  | "interaction-review";
+export type GuardrailAutomationTool =
+  | "stylelint"
+  | "axe-core"
+  | "eslint"
+  | "playwright"
+  | "grep"
+  | "manual";
+export type GuardrailSourceType =
+  | "normative-standard"
+  | "community-spec"
+  | "w3c-note-or-guide"
+  | "government-guideline"
+  | "empirical-priors"
+  | "hci-literature";
+
+export interface GuardrailSource {
+  title: string;
+  type: GuardrailSourceType;
+  url?: string;
+}
+
+export interface GuardrailAutomation {
+  tool: GuardrailAutomationTool;
+  rule_id?: string;
+  wcag_sc?: string[];
+}
+
+export interface GuardrailEntry {
+  id: string;
+  title: string;
+  title_ja: string;
+  category: GuardrailCategory;
+  severity: GuardrailSeverity;
+  surface_scope: GuardrailSurfaceScope;
+  check_type: GuardrailCheckType;
+  ui_archetypes: string[];
+  scripts: string[];
+  cjk_override: boolean;
+  automation: GuardrailAutomation;
+  summary_en: string;
+  summary_ja: string;
+  keywords_ja: string[];
+  sources: GuardrailSource[];
+  path: string;
+}
+
+export interface GuardrailsIndexData {
+  schema_version: string;
+  guardrail_count: number;
+  guardrails: GuardrailEntry[];
+}
+
+export interface GuardrailCardData extends GuardrailEntry {
+  body: string;
 }
 
 export interface ExternalResource {
@@ -270,6 +351,13 @@ export interface JaLocaleDict {
   a11y_bar: Record<string, string>;
   sectors: Record<string, string>;
   cluster_roles: Record<string, string>;
+  ai_readiness: Record<string, string>;
+  guardrail_category: Record<string, string>;
+  guardrail_severity: Record<string, string>;
+  guardrail_surface_scope: Record<string, string>;
+  guardrail_check_type: Record<string, string>;
+  guardrail_automation_tool: Record<string, string>;
+  guardrail_source_type: Record<string, string>;
   ui: Record<string, string>;
 }
 

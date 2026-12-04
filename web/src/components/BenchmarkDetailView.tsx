@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bot, ExternalLink, Sparkles } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { MarkdownArticle } from "./MarkdownArticle";
-import { fmtEm, fmtNum, getEnumLabel, UI_COPY } from "@/lib/i18n";
+import {
+  fmtEm,
+  fmtNum,
+  getAiReadinessBadges,
+  getEnumLabel,
+  UI_COPY,
+} from "@/lib/i18n";
 import type {
   BenchmarkDetail,
   JaLocaleDict,
@@ -35,6 +41,7 @@ export function BenchmarkDetailView({
   const summary = lang === "ja" ? entry.summary_ja : entry.summary_en;
 
   const activeBody = cardBodyLang === "ja" && bodyJa ? bodyJa : bodyEn;
+  const aiBadges = getAiReadinessBadges(entry.ai_readiness);
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
@@ -191,6 +198,40 @@ export function BenchmarkDetailView({
             </dd>
           </div>
         </dl>
+
+        {/* Optional AI & Agent Readiness */}
+        {(aiBadges.length > 0 || entry.ai_readiness?.ai_docs_url) && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-stone-700">
+                <Bot className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                <span>{copy.aiReadinessLabel}:</span>
+              </span>
+              {aiBadges.map(({ key, shortLabel }) => (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-teal-950"
+                >
+                  <span className="font-mono font-semibold">{shortLabel}</span>
+                  <span className="text-[11px] text-teal-800">
+                    {getEnumLabel("ai_readiness", key, lang, jaLocale)}
+                  </span>
+                </span>
+              ))}
+            </div>
+            {entry.ai_readiness?.ai_docs_url && (
+              <a
+                href={entry.ai_readiness.ai_docs_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded border border-teal-300 bg-white px-2.5 py-1 font-medium text-teal-800 hover:bg-teal-50"
+              >
+                <span>{copy.aiDocsLink}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Optional External Refs */}
         {entry.external_refs && (

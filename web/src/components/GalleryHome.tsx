@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import { BenchmarkExplorer } from "./BenchmarkExplorer";
 import { TokenCalibrationPanel } from "./TokenCalibrationPanel";
@@ -8,6 +9,7 @@ import { PlaybooksSection } from "./PlaybooksSection";
 import { ExternalResourcesSection } from "./ExternalResourcesSection";
 import { UI_COPY } from "@/lib/i18n";
 import type {
+  GuardrailsIndexData,
   JaLocaleDict,
   PlaybookData,
   RegistryData,
@@ -16,6 +18,7 @@ import type {
 
 interface GalleryHomeProps {
   registry: RegistryData;
+  guardrails: GuardrailsIndexData;
   jaLocale: JaLocaleDict;
   priors: TokenPriorsData;
   playbooks: PlaybookData[];
@@ -23,6 +26,7 @@ interface GalleryHomeProps {
 
 export function GalleryHome({
   registry,
+  guardrails,
   jaLocale,
   priors,
   playbooks,
@@ -34,6 +38,22 @@ export function GalleryHome({
     () =>
       registry.benchmarks.filter((b) => b.scripts.includes("cjk-ja")).length,
     [registry]
+  );
+
+  const statusCounts = useMemo(() => {
+    const counts = { active: 0, figma: 0, restricted: 0, archived: 0 };
+    for (const b of registry.benchmarks) {
+      if (b.status === "active") counts.active++;
+      else if (b.status === "figma-only") counts.figma++;
+      else if (b.status === "restricted") counts.restricted++;
+      else if (b.status === "archived") counts.archived++;
+    }
+    return counts;
+  }, [registry]);
+
+  const guardrailCjkCount = useMemo(
+    () => guardrails.guardrails.filter((g) => g.cjk_override).length,
+    [guardrails]
   );
 
   return (
@@ -52,12 +72,31 @@ export function GalleryHome({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <MetricTile
             value={String(registry.benchmark_count)}
             label={copy.metricBenchmarks}
-            sub={copy.metricActiveSub}
+            sub={copy.metricActiveSub(
+              statusCounts.active,
+              statusCounts.figma,
+              statusCounts.restricted,
+              statusCounts.archived
+            )}
           />
+          <Link
+            href="/guardrails/"
+            className="block rounded-xl border border-blue-200 bg-blue-50/40 p-4 shadow-xs transition-colors hover:border-blue-400 hover:bg-blue-50"
+          >
+            <p className="text-2xl font-bold text-blue-900 tabular-nums">
+              {String(guardrails.guardrail_count)}
+            </p>
+            <p className="mt-0.5 text-xs font-semibold text-blue-900">
+              {copy.metricGuardrails}
+            </p>
+            <p className="mt-1 text-[11px] font-medium text-blue-800">
+              {copy.metricGuardrailsSub(guardrailCjkCount)}
+            </p>
+          </Link>
           <MetricTile
             value={String(cjkJaCount)}
             label={copy.metricCjkJa}

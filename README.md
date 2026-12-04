@@ -15,7 +15,7 @@ An open-source, Git-backed knowledge base and executable EN↔JA design harness 
 - **Executable Starter Harness & Exporter** ([`templates/`](./templates/) + `npm run export:starter`) generating Google Stitch 9-section `DESIGN.md` and W3C DTCG 2025.10 `tokens.dtcg.json`, paired with Stylelint CJK rules and Playwright/`@axe-core/playwright` WCAG 2.2 AA audit templates
 - **5 Synthesized Playbooks** ([`playbooks/`](./playbooks/)) with ready-to-copy EN & JA AI kickoff prompts
 - **6 External Ecosystem Directories** ([`data/external-resources.json`](./data/external-resources.json)) covering `DESIGN.md` token presets and component block catalogs
-- **Bilingual Static Gallery** (`web/`) with EN/日本語 toggle, cross-lingual search, 6-axis facet filtering, live EN↔JA sector calibration specimen, and static export (`web/out/`)
+- **Bilingual Static Gallery** (`web/`) with EN/日本語 toggle, cross-lingual search, 6-axis facet filtering, `ai_readiness` badges (`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`), filterable [`/guardrails/`](./web/src/app/guardrails/page.tsx) view, Before vs. After `:lang(ja)` live specimen toggle, and static export (`web/out/`)
 
 ---
 
@@ -77,6 +77,26 @@ npm install
 npm run dev       # Local dev server
 npm run build     # Static export to web/out/
 ```
+
+### Local Accessibility Audit (`@axe-core/playwright` against `web/out/`)
+
+Run the drop-in WCAG 2.2 AA audit template ([`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)) locally against the static build:
+
+```bash
+# 1. Build the static gallery
+cd web && npm run build && cd ..
+
+# 2. Serve web/out/ on a local port
+python3 -m http.server 4173 --directory web/out
+
+# 3. In another terminal, run @axe-core/playwright against / and /guardrails/
+npm install -D @playwright/test @axe-core/playwright
+npx playwright install chromium
+A11Y_BASE_URL=http://127.0.0.1:4173 npx playwright test templates/playwright-a11y.spec.ts
+A11Y_BASE_URL=http://127.0.0.1:4173/guardrails/ npx playwright test templates/playwright-a11y.spec.ts
+```
+
+> Automated `axe-core` scans detect only a subset of accessibility defects (~57% by volume in a Deque Systems study); always pair with manual keyboard traversal, Japanese IME (`!event.isComposing`), and screen-reader checks (VoiceOver, NVDA, or JAWS).
 
 ---
 

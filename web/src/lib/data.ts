@@ -3,6 +3,8 @@ import path from "node:path";
 import matter from "gray-matter";
 import type {
   BenchmarkDetail,
+  GuardrailCardData,
+  GuardrailsIndexData,
   JaLocaleDict,
   PlaybookData,
   RegistryData,
@@ -37,6 +39,22 @@ function readJson<T>(relPath: string): T {
 
 export function getRegistry(): RegistryData {
   return readJson<RegistryData>("registry.json");
+}
+
+export function getGuardrailsIndex(): GuardrailsIndexData {
+  return readJson<GuardrailsIndexData>("guardrails.json");
+}
+
+export function getGuardrailCards(): GuardrailCardData[] {
+  const index = getGuardrailsIndex();
+  return index.guardrails.map((entry) => {
+    const raw = fs.readFileSync(path.join(REPO_ROOT, entry.path), "utf8");
+    const parsed = matter(raw);
+    return {
+      ...entry,
+      body: parsed.content.trim(),
+    };
+  });
 }
 
 export function getJaLocale(): JaLocaleDict {
