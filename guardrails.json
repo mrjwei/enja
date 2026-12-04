@@ -1,5 +1,1324 @@
 {
   "schema_version": "1.0.0",
-  "guardrail_count": 0,
-  "guardrails": []
+  "guardrail_count": 26,
+  "guardrails": [
+    {
+      "id": "accessible-dialogs-and-drawers",
+      "title": "Enforce focus trapping, Escape dismissal, background inertness, and focus restoration in dialogs",
+      "title_ja": "モーダルダイアログ・ドロワーでフォーカストラップ、Esc閉鎖、背景無効化、フォーカス復帰を実装する",
+      "category": "accessibility-and-aria",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "interaction-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "playwright",
+        "rule_id": "dialog-focus-lifecycle",
+        "wcag_sc": [
+          "2.1.2",
+          "2.4.3"
+        ]
+      },
+      "summary_en": "Use native <dialog> or role=dialog with aria-modal=true, trap Tab inside, mark background inert, close on Escape (when not IME-composing), and restore focus on close.",
+      "summary_ja": "モーダルやドロワーではネイティブdialog要素またはaria-modal=trueを用い、フォーカストラップ、背景inert化、Esc閉じ（IME変換中を除く）、閉鎖後のフォーカス復帰を実装します。",
+      "keywords_ja": [
+        "モーダルダイアログ",
+        "フォーカストラップ",
+        "フォーカス復帰",
+        "WAI-ARIA APG"
+      ],
+      "sources": [
+        {
+          "title": "W3C WAI-ARIA Authoring Practices Guide (APG)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/WAI/ARIA/apg/"
+        },
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        }
+      ],
+      "path": "guardrails/accessibility-and-aria/accessible-dialogs-and-drawers.md"
+    },
+    {
+      "id": "minimum-interactive-target-size",
+      "title": "Enforce minimum interactive target sizes of 24x24px AA and 44x44px for touch and civic UI",
+      "title_ja": "操作ターゲットの最小サイズ（AA 24x24px以上、モバイル・公共UIは44x44px以上）を確保する",
+      "category": "accessibility-and-aria",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "a11y-audit",
+      "ui_archetypes": [
+        "consumer-mobile-first",
+        "complex-form-workflow",
+        "data-intensive-console",
+        "marketing-brand-system",
+        "omnichannel-physical"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "axe-core",
+        "rule_id": "target-size",
+        "wcag_sc": [
+          "2.5.8",
+          "2.5.5"
+        ]
+      },
+      "summary_en": "Meet WCAG 2.2 SC 2.5.8 (>= 24x24 CSS px) across all pointer targets and target >= 44x44 CSS px (SC 2.5.5) on mobile, civic, and healthcare controls.",
+      "summary_ja": "全クリック・タップ対象でWCAG 2.2 SC 2.5.8（24x24px以上）を満たし、モバイル・行政・医療UIでは44x44px以上のタップ領域を確保します。",
+      "keywords_ja": [
+        "ターゲットサイズ",
+        "タップ領域",
+        "WCAG2.5.8",
+        "モバイル操作性"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/accessibility-and-aria/minimum-interactive-target-size.md"
+    },
+    {
+      "id": "reduced-motion-and-non-dragging-alternatives",
+      "title": "Honor prefers-reduced-motion and provide single-pointer alternatives for dragging interactions",
+      "title_ja": "prefers-reduced-motionを尊重し、ドラッグ操作には単一ポインタ・キーボード代替手段を提供する",
+      "category": "accessibility-and-aria",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "a11y-audit",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace",
+        "consumer-mobile-first",
+        "marketing-brand-system",
+        "complex-form-workflow"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "playwright",
+        "rule_id": "reduced-motion-and-drag-alternative",
+        "wcag_sc": [
+          "2.5.7",
+          "2.3.3"
+        ]
+      },
+      "summary_en": "Disable parallax and spring motion under prefers-reduced-motion: reduce (SC 2.3.3) and supply click/keyboard alternatives for every drag interaction (WCAG 2.2 SC 2.5.7).",
+      "summary_ja": "prefers-reduced-motion: reduce設定時は視差や大きな移動アニメーションを無効化し、ドラッグ＆ドロップやスライダーにはクリック・キーボード代替操作を用意します。",
+      "keywords_ja": [
+        "モーション軽減",
+        "ドラッグ代替",
+        "WCAG2.5.7",
+        "インタラクション"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        }
+      ],
+      "path": "guardrails/accessibility-and-aria/reduced-motion-and-non-dragging-alternatives.md"
+    },
+    {
+      "id": "semantic-landmarks-and-native-html-first",
+      "title": "Use semantic HTML landmarks and native controls before custom ARIA, documenting content boundaries",
+      "title_ja": "カスタムARIAよりネイティブHTMLとランドマーク構造を優先し、部品とコンテンツの責務境界を明記する",
+      "category": "accessibility-and-aria",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "a11y-audit",
+      "ui_archetypes": [
+        "editorial-content",
+        "complex-form-workflow",
+        "data-intensive-console",
+        "marketing-brand-system",
+        "consumer-mobile-first",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "axe-core",
+        "rule_id": "landmark-one-main",
+        "wcag_sc": [
+          "1.3.1",
+          "2.4.6",
+          "4.1.2"
+        ]
+      },
+      "summary_en": "Prefer native HTML controls and logical heading/landmark structure over custom ARIA; note APG is informative and component libraries alone never guarantee page conformance.",
+      "summary_ja": "ネイティブHTML要素と論理的な見出し・ランドマーク構造を優先し、APGの参考位置づけと部品採用だけではページ準拠が保証されない境界を明確にします。",
+      "keywords_ja": [
+        "セマンティックHTML",
+        "ランドマーク",
+        "WAI-ARIA",
+        "見出し構造"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "W3C WAI-ARIA Authoring Practices Guide (APG)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/WAI/ARIA/apg/"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/accessibility-and-aria/semantic-landmarks-and-native-html-first.md"
+    },
+    {
+      "id": "visible-unobstructed-focus-and-keyboard-access",
+      "title": "Ensure full keyboard operability and visible, unobstructed focus indicators",
+      "title_ja": "全操作のキーボード操作性と、ヘッダー等で隠れない明確なフォーカス表示を保証する",
+      "category": "accessibility-and-aria",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "a11y-audit",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first",
+        "editorial-content",
+        "marketing-brand-system",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "playwright",
+        "rule_id": "keyboard-focus-visibility",
+        "wcag_sc": [
+          "2.1.1",
+          "2.4.7",
+          "2.4.11",
+          "2.4.13"
+        ]
+      },
+      "summary_en": "Support complete keyboard navigation (WCAG 2.2 SC 2.1.1) and render >= 2px, >= 3:1 :focus-visible rings never covered by sticky headers or footers (SC 2.4.11).",
+      "summary_ja": "すべての対話要素をキーボードで操作可能にし、追従ヘッダー等に隠れない（SC 2.4.11）2px以上・コントラスト3:1以上のフォーカスリングを表示します。",
+      "keywords_ja": [
+        "フォーカス表示",
+        "キーボード操作",
+        "WCAG2.2",
+        "Focus Not Obscured"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Digital Agency of Japan — Web Accessibility Introduction Guidebook",
+          "type": "government-guideline",
+          "url": "https://www.digital.go.jp/resources/introduction-to-web-accessibility-guidebook"
+        }
+      ],
+      "path": "guardrails/accessibility-and-aria/visible-unobstructed-focus-and-keyboard-access.md"
+    },
+    {
+      "id": "enforce-wcag-contrast-floors",
+      "title": "Meet WCAG 2.2 AA contrast floors for text, UI components, and focus indicators",
+      "title_ja": "テキスト・UI部品・フォーカス表示でWCAG 2.2 AAのコントラスト比基準を満たす",
+      "category": "color-and-contrast",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "a11y-audit",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first",
+        "editorial-content",
+        "marketing-brand-system",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "axe-core",
+        "rule_id": "color-contrast",
+        "wcag_sc": [
+          "1.4.3",
+          "1.4.11",
+          "1.4.6"
+        ]
+      },
+      "summary_en": "Enforce >= 4.5:1 contrast for normal text, >= 3:1 for large text, icons, and focus rings (WCAG 2.2 AA), and >= 7:1 AAA for civic/healthcare copy.",
+      "summary_ja": "通常テキスト4.5:1以上、大きな文字・入力枠線・アイコン・フォーカスリング3:1以上（行政や医療等の本文はAAA 7:1推奨）のコントラスト比を保証します。",
+      "keywords_ja": [
+        "コントラスト比",
+        "WCAG2.2",
+        "視認性",
+        "非テキストコントラスト"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Digital Agency of Japan — Web Accessibility Introduction Guidebook",
+          "type": "government-guideline",
+          "url": "https://www.digital.go.jp/resources/introduction-to-web-accessibility-guidebook"
+        }
+      ],
+      "path": "guardrails/color-and-contrast/enforce-wcag-contrast-floors.md"
+    },
+    {
+      "id": "never-convey-state-by-color-alone",
+      "title": "Never convey status, errors, or interactive meaning by color alone",
+      "title_ja": "エラーやステータス、リンク等の意味を色のみに依存して伝達しない",
+      "category": "color-and-contrast",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first",
+        "ai-native-workspace",
+        "editorial-content"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual",
+        "wcag_sc": [
+          "1.4.1"
+        ]
+      },
+      "summary_en": "Pair every color-coded state—errors, badges, chart series, inline links, and active tabs—with text, icons, patterns, or underlines per WCAG 2.2 SC 1.4.1.",
+      "summary_ja": "エラー表示、ステータスバッジ、グラフ系列、本文内リンクなど色分けされた状態には、必ずテキスト・アイコン・下線・形状など色以外の視覚手がかりを併用します。",
+      "keywords_ja": [
+        "色覚多様性",
+        "色のみに依存しない",
+        "WCAG1.4.1",
+        "状態表示"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Digital Agency of Japan — Web Accessibility Introduction Guidebook",
+          "type": "government-guideline",
+          "url": "https://www.digital.go.jp/resources/introduction-to-web-accessibility-guidebook"
+        }
+      ],
+      "path": "guardrails/color-and-contrast/never-convey-state-by-color-alone.md"
+    },
+    {
+      "id": "restrained-neutral-surface-layering",
+      "title": "Use restrained low-chroma neutral surfaces so dense UI and kanji strokes breathe",
+      "title_ja": "低彩度のニュートラル背景階層を保ち、高密度UIや漢字の視認性を確保する",
+      "category": "color-and-contrast",
+      "severity": "should",
+      "surface_scope": "both",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "editorial-content",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin",
+        "cjk-zh"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "manual"
+      },
+      "summary_en": "Build functional interfaces on 2-3 low-chroma neutral surface layers and reserve saturated hues for accents and status, matching lower JA chromaticity priors.",
+      "summary_ja": "業務UIや情報画面の背景は2〜3段階の低彩度ニュートラル色を基調とし、高彩度カラーは主要アクションや警告に限定して日本語の視認性を保ちます。",
+      "keywords_ja": [
+        "ニュートラル配色",
+        "低彩度",
+        "背景サーフェス",
+        "視覚的ノイズ抑制"
+      ],
+      "sources": [
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        },
+        {
+          "title": "W3C Design Tokens Community Group Specification 2025.10",
+          "type": "community-spec",
+          "url": "https://www.designtokens.org/tr/2025.10/"
+        },
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        }
+      ],
+      "path": "guardrails/color-and-contrast/restrained-neutral-surface-layering.md"
+    },
+    {
+      "id": "token-only-color-declarations",
+      "title": "Reference semantic color tokens only and ban raw hex or RGB literals in components",
+      "title_ja": "コンポーネント実装での生16進数・RGB直書きを禁止し、セマンティックトークンを参照する",
+      "category": "color-and-contrast",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "automated-css",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first",
+        "editorial-content",
+        "marketing-brand-system",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "stylelint",
+        "rule_id": "color-no-hex"
+      },
+      "summary_en": "Disallow raw hex, RGB, and HSL literals outside central W3C DTCG token definitions; reference semantic surface, text, and border tokens everywhere.",
+      "summary_ja": "トークン定義ファイル以外での生の16進数カラーやRGB値の直書きを禁止し、W3C DTCG準拠のセマンティックトークン経由で配色を一元管理します。",
+      "keywords_ja": [
+        "デザイントークン",
+        "W3C DTCG",
+        "セマンティックカラー",
+        "Stylelint"
+      ],
+      "sources": [
+        {
+          "title": "W3C Design Tokens Community Group Specification 2025.10",
+          "type": "community-spec",
+          "url": "https://www.designtokens.org/tr/2025.10/"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/color-and-contrast/token-only-color-declarations.md"
+    },
+    {
+      "id": "accessible-inline-validation-and-error-summary",
+      "title": "Pair accessible inline validation with a focus-receiving error summary that preserves input",
+      "title_ja": "入力内容を保持したまま、フォーカス移動するエラーサマリーと項目別エラー表示を併用する",
+      "category": "forms-and-validation",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "interaction-review",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "playwright",
+        "rule_id": "form-error-summary-focus",
+        "wcag_sc": [
+          "3.3.1",
+          "3.3.3"
+        ]
+      },
+      "summary_en": "Render a focusable top-of-form error summary linking to invalid fields, attach aria-invalid and aria-describedby hints, and preserve all user input.",
+      "summary_ja": "送信エラー時は入力値を保持したまま先頭のエラーサマリーへフォーカスを移し、各入力欄にaria-invalidと具体的な修正案内を紐付けます。",
+      "keywords_ja": [
+        "バリデーション",
+        "エラーサマリー",
+        "入力保持",
+        "WCAG3.3.1"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "W3C WAI-ARIA Authoring Practices Guide (APG)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/WAI/ARIA/apg/"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/forms-and-validation/accessible-inline-validation-and-error-summary.md"
+    },
+    {
+      "id": "destructive-action-confirmation-and-undo",
+      "title": "Protect destructive or irreversible actions with undo or explicit confirmation dialogs",
+      "title_ja": "削除や取り消し不能な重要操作にはUndoまたは対象明示の確認ダイアログを設ける",
+      "category": "forms-and-validation",
+      "severity": "must",
+      "surface_scope": "web-app",
+      "check_type": "interaction-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual",
+        "wcag_sc": [
+          "3.3.4"
+        ]
+      },
+      "summary_en": "Guard irreversible, legal, or data-deletion actions with reversible undo or an explicit confirmation dialog naming the target and defaulting focus to cancel.",
+      "summary_ja": "データ削除や法的・金銭的コミットなど取り消せない操作には、Undo機能または対象名・結果を明示した確認ダイアログを実装し、安全な初期フォーカスを設定します。",
+      "keywords_ja": [
+        "誤操作防止",
+        "削除確認",
+        "Undo",
+        "確認ダイアログ"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/forms-and-validation/destructive-action-confirmation-and-undo.md"
+    },
+    {
+      "id": "explicit-persistent-form-labels",
+      "title": "Bind every form control to a visible persistent label and avoid redundant entry",
+      "title_ja": "すべてのフォーム入力に常時表示のラベルを紐付け、重複入力を回避する",
+      "category": "forms-and-validation",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "a11y-audit",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console",
+        "consumer-mobile-first",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "axe-core",
+        "rule_id": "label",
+        "wcag_sc": [
+          "1.3.1",
+          "3.3.2",
+          "3.3.7"
+        ]
+      },
+      "summary_en": "Provide visible programmatic <label> elements (never placeholder-only labels), persistent format hints outside inputs, and reuse across multi-step flows.",
+      "summary_ja": "プレースホルダーをラベル代わりにせず常時可視のlabel要素を紐付け、入力形式の補助説明や重複入力の自動補完・再利用を備えます。",
+      "keywords_ja": [
+        "フォームラベル",
+        "重複入力防止",
+        "入力補助",
+        "WCAG3.3.7"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/forms-and-validation/explicit-persistent-form-labels.md"
+    },
+    {
+      "id": "japanese-ime-and-form-ergonomics",
+      "title": "Guard IME Enter composition and support Japanese form normalization, furigana, postal lookup, and era clarity",
+      "title_ja": "IME変換確定Enterの誤送信を防ぎ、全角/半角変換・ふりがな・郵便番号自動入力・和暦/西暦に対応する",
+      "category": "forms-and-validation",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "interaction-review",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console",
+        "ai-native-workspace",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "cjk-zh"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "playwright",
+        "rule_id": "ime-composition-enter-guard"
+      },
+      "summary_en": "Prevent premature Enter submit during IME composition, normalize full-width/half-width input on blur, and support furigana, postal lookup, and wareki/seireki clarity.",
+      "summary_ja": "IME変換確定Enterでの誤送信を防止し、全角/半角変換の自動正規化、ふりがな、郵便番号自動入力、和暦/西暦の併用確認を実装します。",
+      "keywords_ja": [
+        "IME対応",
+        "全角/半角変換",
+        "ふりがな",
+        "郵便番号自動入力",
+        "和暦/西暦"
+      ],
+      "sources": [
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        },
+        {
+          "title": "Digital Agency of Japan — Web Accessibility Introduction Guidebook",
+          "type": "government-guideline",
+          "url": "https://www.digital.go.jp/resources/introduction-to-web-accessibility-guidebook"
+        },
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        }
+      ],
+      "path": "guardrails/forms-and-validation/japanese-ime-and-form-ergonomics.md"
+    },
+    {
+      "id": "avoid-nested-card-clutter",
+      "title": "Avoid nesting bordered or shadowed cards inside other cards",
+      "title_ja": "枠線や影付きカードの中にさらにカードを入れ子にする構造を避ける",
+      "category": "hierarchy-and-layout",
+      "severity": "avoid",
+      "surface_scope": "web-app",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual"
+      },
+      "summary_en": "Limit framed containers to one level of nesting; use whitespace, hairline dividers, or subtle tonal shifts for internal grouping instead of nested cards.",
+      "summary_ja": "枠線やシャドウを持つコンテナの入れ子を1階層までに抑え、内部のグルーピングには余白・区切り線・淡い背景色を用いて視認性と横幅を確保します。",
+      "keywords_ja": [
+        "カードUI",
+        "入れ子禁止",
+        "情報整理",
+        "コンテナ階層"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/hierarchy-and-layout/avoid-nested-card-clutter.md"
+    },
+    {
+      "id": "hierarchy-via-multi-signal-contrast",
+      "title": "Establish visual hierarchy using contrast, weight, and spacing rather than size alone",
+      "title_ja": "文字サイズだけでなくコントラスト・ウェイト・余白を組み合わせて視覚階層を構築する",
+      "category": "hierarchy-and-layout",
+      "severity": "should",
+      "surface_scope": "both",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "editorial-content",
+        "marketing-brand-system",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "manual"
+      },
+      "summary_en": "Combine weight, text contrast tiers, surface separation, and spacing to signal hierarchy rather than scaling font size alone, especially under compressed JA scales.",
+      "summary_ja": "見出しの拡大だけに頼らず、文字ウェイト・コントラスト階層・サーフェス差・余白を組み合わせて情報の優先度を示し、日本語UIでの過度なジャンプ率を抑えます。",
+      "keywords_ja": [
+        "視覚階層",
+        "ジャンプ率",
+        "コントラスト階層",
+        "情報設計"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        },
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        }
+      ],
+      "path": "guardrails/hierarchy-and-layout/hierarchy-via-multi-signal-contrast.md"
+    },
+    {
+      "id": "proximity-spacing-scale-and-surface-density",
+      "title": "Use a 4px/8px proximity spacing scale and separate web-app density from marketing scales",
+      "title_ja": "4px/8px基準の近接スペーシングを適用し、業務アプリとマーケティングWebの密度を分離する",
+      "category": "hierarchy-and-layout",
+      "severity": "should",
+      "surface_scope": "both",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first",
+        "editorial-content",
+        "marketing-brand-system"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "manual"
+      },
+      "summary_en": "Apply a 4px/8px spatial scale that groups related elements tightly and keeps compact web-app console density separate from public marketing CSS scales.",
+      "summary_ja": "4px/8px単位のスペーシングで関連要素の近接関係を明示し、公開Web向けの余白・角丸スケールを認証後の業務アプリへそのまま持ち込まないようにします。",
+      "keywords_ja": [
+        "スペーシング",
+        "情報密度",
+        "近接の原則",
+        "業務コンソール"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        },
+        {
+          "title": "W3C Design Tokens Community Group Specification 2025.10",
+          "type": "community-spec",
+          "url": "https://www.designtokens.org/tr/2025.10/"
+        }
+      ],
+      "path": "guardrails/hierarchy-and-layout/proximity-spacing-scale-and-surface-density.md"
+    },
+    {
+      "id": "single-primary-action-per-region",
+      "title": "Limit each decision region to one primary action button",
+      "title_ja": "1つの操作領域におけるプライマリアクションボタンは原則1つに制限する",
+      "category": "hierarchy-and-layout",
+      "severity": "should",
+      "surface_scope": "web-app",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual"
+      },
+      "summary_en": "Restrict each toolbar, form footer, or dialog to at most one visually dominant primary CTA, demoting secondary and destructive actions.",
+      "summary_ja": "フォームフッターやモーダル、ツールバー等の操作領域では強調ボタンを最大1つに絞り、補助操作や削除操作は明確に階層を下げて誤操作を防ぎます。",
+      "keywords_ja": [
+        "プライマリボタン",
+        "アクション階層",
+        "誤操作防止",
+        "CTA設計"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/hierarchy-and-layout/single-primary-action-per-region.md"
+    },
+    {
+      "id": "cjk-heading-leading-and-zero-negative-tracking",
+      "title": "Raise :lang(ja) heading line-height to ~1.40 and forbid negative letter-spacing",
+      "title_ja": "日本語見出しの行間を約1.40へ引き上げ、ネガティブなletter-spacingを禁止する",
+      "category": "typography-and-cjk",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "automated-css",
+      "ui_archetypes": [
+        "marketing-brand-system",
+        "editorial-content",
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "cjk-zh",
+        "latin"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "stylelint",
+        "rule_id": "declaration-property-value-disallowed-list"
+      },
+      "summary_en": "Increase :lang(ja) heading line-height from Latin ~1.20 to 1.35-1.45 and strip all negative letter-spacing on CJK headings.",
+      "summary_ja": "日本語見出しでは欧文基準の行間1.20を1.35–1.45へ広げ、漢字同士が衝突するネガティブな字間（マイナスtracking）を全面禁止します。",
+      "keywords_ja": [
+        "見出し行間",
+        "字間",
+        "ネガティブトラッキング禁止",
+        "和文見出し"
+      ],
+      "sources": [
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        },
+        {
+          "title": "W3C Requirements for Japanese Text Layout (JLREQ)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/TR/jlreq/?lang=en"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/typography-and-cjk/cjk-heading-leading-and-zero-negative-tracking.md"
+    },
+    {
+      "id": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "title": "Enforce Japanese kinsoku line-breaking and scope proportional palt to headings and compact UI",
+      "title_ja": "日本語の禁則処理（line-break: strict）を徹底し、paltは見出しや短文UIのみに限定する",
+      "category": "typography-and-cjk",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "automated-css",
+      "ui_archetypes": [
+        "editorial-content",
+        "data-intensive-console",
+        "complex-form-workflow",
+        "consumer-mobile-first",
+        "marketing-brand-system"
+      ],
+      "scripts": [
+        "cjk-ja"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "stylelint",
+        "rule_id": "declaration-property-value-disallowed-list"
+      },
+      "summary_en": "Apply JLREQ kinsoku rules (line-break: strict, overflow-wrap: break-word) without word-break: break-all, and restrict palt strictly to headings and buttons.",
+      "summary_ja": "禁則処理（line-break: strict＋overflow-wrap: break-word）を適用しつつ word-break: break-all を禁止し、paltは見出し・ボタン等に限定します。",
+      "keywords_ja": [
+        "禁則処理",
+        "palt",
+        "行末処理",
+        "和欧混植"
+      ],
+      "sources": [
+        {
+          "title": "W3C Requirements for Japanese Text Layout (JLREQ)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/TR/jlreq/?lang=en"
+        },
+        {
+          "title": "W3C Japanese Text Layout (jlreq-d / International)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/International/jlreq/"
+        },
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        }
+      ],
+      "path": "guardrails/typography-and-cjk/cjk-kinsoku-line-breaking-and-scoped-palt.md"
+    },
+    {
+      "id": "cjk-two-weight-ceiling-and-no-faux-italic",
+      "title": "Cap CJK font weights at 400/700, ban faux italic, and provide cross-OS fallback stacks",
+      "title_ja": "和文フォントウェイトは400/700の2種に制限し、擬似イタリック禁止とOS別フォールバックを設定する",
+      "category": "typography-and-cjk",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "automated-css",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "editorial-content",
+        "consumer-mobile-first",
+        "marketing-brand-system"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "cjk-zh"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "stylelint",
+        "rule_id": "declaration-property-value-disallowed-list"
+      },
+      "summary_en": "Restrict CJK webfonts to Regular (400) and Bold (700), forbid italic/oblique styling on CJK glyphs, and declare cross-OS Japanese gothic stacks.",
+      "summary_ja": "日本語Webフォントは400/700の2ウェイトに抑え、漢字の擬似斜体を禁止し、macOS/Windows/Android共通のゴシック体フォールバックを定義します。",
+      "keywords_ja": [
+        "フォントウェイト",
+        "擬似イタリック禁止",
+        "フォントスタック",
+        "和文Webフォント"
+      ],
+      "sources": [
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        },
+        {
+          "title": "W3C Requirements for Japanese Text Layout (JLREQ)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/TR/jlreq/?lang=en"
+        }
+      ],
+      "path": "guardrails/typography-and-cjk/cjk-two-weight-ceiling-and-no-faux-italic.md"
+    },
+    {
+      "id": "readable-measure-and-body-line-height",
+      "title": "Maintain readable line measure and calibrated body line-height across EN and JA prose",
+      "title_ja": "英語・日本語それぞれの本文行長と実証データに基づく適切な行間を維持する",
+      "category": "typography-and-cjk",
+      "severity": "must",
+      "surface_scope": "both",
+      "check_type": "automated-css",
+      "ui_archetypes": [
+        "editorial-content",
+        "complex-form-workflow",
+        "data-intensive-console",
+        "consumer-mobile-first",
+        "marketing-brand-system"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "stylelint",
+        "rule_id": "dsb/body-line-height",
+        "wcag_sc": [
+          "1.4.8",
+          "1.4.12"
+        ]
+      },
+      "summary_en": "Set English body prose to 1.5-1.6 line-height (55-75ch) and raise :lang(ja) prose to 1.65-1.80 (30-40em), reserving 1.45-1.50 for dense data tables.",
+      "summary_ja": "英語本文は行間1.5–1.6（55–75ch）、日本語本文は行間1.65–1.80（30–40em）を確保し、高密度テーブルのみ1.45–1.50を許容します。",
+      "keywords_ja": [
+        "行間",
+        "行長",
+        "日本語組版",
+        "可読性"
+      ],
+      "sources": [
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "W3C Requirements for Japanese Text Layout (JLREQ)",
+          "type": "w3c-note-or-guide",
+          "url": "https://www.w3.org/TR/jlreq/?lang=en"
+        },
+        {
+          "title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)",
+          "type": "empirical-priors"
+        }
+      ],
+      "path": "guardrails/typography-and-cjk/readable-measure-and-body-line-height.md"
+    },
+    {
+      "id": "tabular-nums-for-numeric-data",
+      "title": "Apply tabular-nums and consistent alignment to numeric tables and live counters",
+      "title_ja": "数値テーブルやリアルタイム指標にtabular-nums（等幅数字）と右揃えを適用する",
+      "category": "typography-and-cjk",
+      "severity": "must",
+      "surface_scope": "web-app",
+      "check_type": "automated-css",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "grep",
+        "rule_id": "tabular-nums"
+      },
+      "summary_en": "Set font-variant-numeric: tabular-nums (with right-alignment for comparable columns) on financial data, timestamps, and counters to prevent column jitter.",
+      "summary_ja": "金額・日時・KPI・ページ番号など比較可能な数値には tabular-nums と右揃えを適用し、桁位置のズレや更新時のガタつきを防止します。",
+      "keywords_ja": [
+        "等幅数字",
+        "tabular-nums",
+        "数値テーブル",
+        "右揃え"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        }
+      ],
+      "path": "guardrails/typography-and-cjk/tabular-nums-for-numeric-data.md"
+    },
+    {
+      "id": "consistent-terminology-and-japanese-microcopy",
+      "title": "Maintain consistent domain terminology and polite, orthographic-consistent Japanese microcopy",
+      "title_ja": "ドメイン用語を統一し、日本語UIでは「です・ます調」と表記ゆれの排除を徹底する",
+      "category": "usability-and-feedback",
+      "severity": "should",
+      "surface_scope": "both",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console",
+        "consumer-mobile-first",
+        "editorial-content",
+        "ai-native-workspace"
+      ],
+      "scripts": [
+        "cjk-ja",
+        "latin"
+      ],
+      "cjk_override": true,
+      "automation": {
+        "tool": "grep",
+        "rule_id": "terminology-consistency"
+      },
+      "summary_en": "Use one canonical term per concept across UI copy; in Japanese interfaces, standardize explanations in polite desu/masu tone and eliminate spelling variants (hyoki-yure).",
+      "summary_ja": "画面間で概念ごとの用語を統一し、日本語UIでは説明文・エラー文を「です・ます調」に揃え、カタカナ長音や送り仮名などの表記ゆれを排除します。",
+      "keywords_ja": [
+        "です・ます調",
+        "表記ゆれ",
+        "UXライティング",
+        "用語統一"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Digital Agency of Japan — Web Accessibility Introduction Guidebook",
+          "type": "government-guideline",
+          "url": "https://www.digital.go.jp/resources/introduction-to-web-accessibility-guidebook"
+        },
+        {
+          "title": "Digital Agency Design System (DADS)",
+          "type": "government-guideline",
+          "url": "https://design.digital.go.jp/dads/"
+        },
+        {
+          "title": "Jakob Nielsen, 10 Usability Heuristics for User Interface Design",
+          "type": "hci-literature",
+          "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+        }
+      ],
+      "path": "guardrails/usability-and-feedback/consistent-terminology-and-japanese-microcopy.md"
+    },
+    {
+      "id": "error-prevention-and-safe-defaults",
+      "title": "Prevent user slips with constrained inputs, safe defaults, and pre-commit review summaries",
+      "title_ja": "入力制約・安全な初期値・送信前確認画面によりユーザーの操作ミスを未然に防ぐ",
+      "category": "usability-and-feedback",
+      "severity": "should",
+      "surface_scope": "web-app",
+      "check_type": "interaction-review",
+      "ui_archetypes": [
+        "complex-form-workflow",
+        "data-intensive-console",
+        "ai-native-workspace",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual",
+        "wcag_sc": [
+          "3.3.4"
+        ]
+      },
+      "summary_en": "Prevent avoidable input and workflow errors using constrained pickers, non-destructive defaults, live format previews, and pre-commit review steps.",
+      "summary_ja": "日付ピッカーや数値制約、安全なデフォルト値、入力内容のリアルタイム確認表示、送信前の最終確認ステップによって誤入力・誤送信を防止します。",
+      "keywords_ja": [
+        "エラー予防",
+        "安全な初期値",
+        "送信前確認",
+        "WCAG3.3.4"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Jakob Nielsen, 10 Usability Heuristics for User Interface Design",
+          "type": "hci-literature",
+          "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+        }
+      ],
+      "path": "guardrails/usability-and-feedback/error-prevention-and-safe-defaults.md"
+    },
+    {
+      "id": "recognition-over-recall-and-explicit-affordances",
+      "title": "Signal active context and interactive affordances visibly rather than relying on user recall",
+      "title_ja": "操作可能な要素と現在の状態・選択コンテキストを視覚的に明示し、記憶への依存を減らす",
+      "category": "usability-and-feedback",
+      "severity": "should",
+      "surface_scope": "both",
+      "check_type": "visual-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "complex-form-workflow",
+        "ai-native-workspace",
+        "consumer-mobile-first",
+        "editorial-content"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual"
+      },
+      "summary_en": "Keep active filters, selection counts, step context, and clickable affordances visibly rendered in place; avoid hover-only controls or unlabelled mystery icons.",
+      "summary_ja": "適用中フィルター、選択件数、現在のステップ、クリック可能なアフォーダンスを画面内に明示し、ホバー限定操作やラベルなしアイコンを避けます。",
+      "keywords_ja": [
+        "アフォーダンス",
+        "認知負荷軽減",
+        "コンテキスト明示",
+        "アイコンラベル"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "Jakob Nielsen, 10 Usability Heuristics for User Interface Design",
+          "type": "hci-literature",
+          "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+        }
+      ],
+      "path": "guardrails/usability-and-feedback/recognition-over-recall-and-explicit-affordances.md"
+    },
+    {
+      "id": "visibility-of-system-status-across-states",
+      "title": "Design explicit loading, optimistic, empty, error, and permission UI states with live announcements",
+      "title_ja": "読み込み・楽観的更新・空・エラー・権限不足の5状態を明示設計し、aria-liveで通知する",
+      "category": "usability-and-feedback",
+      "severity": "must",
+      "surface_scope": "web-app",
+      "check_type": "interaction-review",
+      "ui_archetypes": [
+        "data-intensive-console",
+        "ai-native-workspace",
+        "complex-form-workflow",
+        "consumer-mobile-first"
+      ],
+      "scripts": [
+        "latin",
+        "cjk-ja",
+        "cjk-zh",
+        "multilingual-rtl"
+      ],
+      "cjk_override": false,
+      "automation": {
+        "tool": "manual",
+        "wcag_sc": [
+          "4.1.3"
+        ]
+      },
+      "summary_en": "Render explicit loading, optimistic pending, empty, error, and permission-denied states for every view and announce async status changes via aria-live (WCAG 2.2 SC 4.1.3).",
+      "summary_ja": "全画面で読み込み中・楽観的更新・データ空・エラー・権限不足の状態を定義し、非同期変化をaria-live領域で支援技術へ通知します。",
+      "keywords_ja": [
+        "システム状態",
+        "空状態",
+        "aria-live",
+        "フィードバック"
+      ],
+      "sources": [
+        {
+          "title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles",
+          "type": "normative-standard"
+        },
+        {
+          "title": "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+          "type": "normative-standard",
+          "url": "https://www.w3.org/TR/WCAG22/"
+        },
+        {
+          "title": "Jakob Nielsen, 10 Usability Heuristics for User Interface Design",
+          "type": "hci-literature",
+          "url": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+        }
+      ],
+      "path": "guardrails/usability-and-feedback/visibility-of-system-status-across-states.md"
+    }
+  ]
 }
