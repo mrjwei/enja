@@ -6,7 +6,7 @@ organization: "Amazon Web Services (AWS)"
 organization_ja: "アマゾン ウェブ サービス（AWS）"
 url: "https://cloudscape.design/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -32,6 +32,9 @@ keywords_ja:
   - "管理画面UI"
   - "高密度テーブル"
   - "ウィザード設計"
+ai_readiness:
+  has_llms_txt: true
+  ai_docs_url: "https://cloudscape.design/get-started/for-developers/ai-tools-support/"
 ---
 
 ## Why Benchmark This

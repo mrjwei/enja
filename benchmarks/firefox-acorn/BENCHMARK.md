@@ -4,9 +4,9 @@ name: "Acorn"
 name_ja: "Acorn（Firefox デザインシステム）"
 organization: "Mozilla"
 organization_ja: "Mozilla（モジラ）"
-url: "https://acorn.firefox.com/latest/acorn-aRSAh0Sp"
-status: "archived"
-last_verified: "2026-12-03"
+url: "https://acorn.firefox.com/"
+status: "active"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "devtools-ai"
@@ -41,7 +41,7 @@ Acorn is Mozilla's product-focused design system for Firefox, cleanly separated 
 - **Clear Product vs. Marketing Split:** Shows how an engineering organization maintains one system for daily software ergonomics (`Acorn`) and another for web campaigns (`Protocol`).
 
 ## Watch-Outs & Boundaries
-As verified on `2026-12-03`, `acorn.firefox.com/latest/acorn-aRSAh0Sp` returns HTTP 404, so this entry is marked `archived` pending any upstream URL relocation. Acorn is focused on browser interfaces, settings surfaces, and lightweight onboarding cards rather than full-featured enterprise CRUD tables or marketing landing pages.
+As verified on `2026-12-04`, `https://acorn.firefox.com/` resolves cleanly to the live Acorn documentation portal (`/latest`), restoring this entry to `active`. Even so, Acorn is focused on browser interfaces, settings surfaces, and lightweight onboarding cards rather than full-featured enterprise CRUD tables or marketing landing pages.
 
 - Do not look to Acorn for dense B2B analytics grids, multi-column financial tables, or public brand campaign layouts (use `mozilla-protocol` for web marketing).
 - Its browser-chrome constraints (compact tab strips, URL bar popovers, OS theme inheritance) do not map one-to-one onto standard SaaS web applications.

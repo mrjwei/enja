@@ -6,7 +6,7 @@ organization: "IBM"
 organization_ja: "IBM"
 url: "https://www.carbondesignsystem.com/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -32,6 +32,11 @@ keywords_ja:
   - "データテーブル"
   - "アクセシビリティ"
   - "デザインシステム"
+ai_readiness:
+  has_mcp: true
+  has_agent_skill: true
+  has_llms_txt: true
+  ai_docs_url: "https://github.com/carbon-design-system/carbon-mcp"
 ---
 
 ## Why Benchmark This

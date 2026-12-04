@@ -4,9 +4,9 @@ name: "Odyssey"
 name_ja: "Odyssey（Okta デザインシステム）"
 organization: "Okta"
 organization_ja: "Okta（オクタ）"
-url: "https://odyssey.okta.design/latest/about-odyssey/welcome-to-odyssey-EVBhesLh"
-status: "archived"
-last_verified: "2026-12-03"
+url: "https://github.com/okta/odyssey"
+status: "active"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -41,7 +41,7 @@ Odyssey is a specialized enterprise benchmark for identity, authentication, and 
 - **Accessible Engineering Foundation:** Open-source `@okta/odyssey-react-mui` system built with keyboard operability and WCAG AA contrast compliance.
 
 ## Watch-Outs & Boundaries
-As verified on `2026-12-03`, the versioned Zeroheight URL (`odyssey.okta.design/latest/about-odyssey/welcome-to-odyssey-EVBhesLh`) returns HTTP 404, so this entry is marked `archived` pending a canonical URL update. Odyssey is purpose-built for B2B identity administration, SSO sign-in screens, and security policy consoles rather than expressive consumer apps or marketing pages.
+As verified on `2026-12-04`, the legacy versioned Zeroheight URL (`odyssey.okta.design/latest/about-odyssey/welcome-to-odyssey-EVBhesLh`) was retired, and the canonical `active` public entrypoint is the [`okta/odyssey`](https://github.com/okta/odyssey) GitHub monorepo housing packages and Storybook sources. Odyssey is purpose-built for B2B identity administration, SSO sign-in screens, and security policy consoles rather than expressive consumer apps or marketing pages.
 
 - Do not transplant its restrained corporate IAM aesthetics or dense permission matrices into consumer entertainment, lifestyle e-commerce, or casual social apps.
 - Its MUI-backed React wrapper architecture may introduce heavy theme boilerplate if your target stack is lightweight Tailwind CSS + Radix primitives.

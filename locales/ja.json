@@ -78,6 +78,14 @@
     "pill-consumer": "ピル型コンシューマーUI（Cluster 4）",
     "monochrome-minimal": "モノクローム・ミニマル型（Cluster 7）"
   },
+  "ai_readiness": {
+    "has_mcp": "公式MCPサーバー対応",
+    "has_agent_skill": "公式Agent Skill対応",
+    "has_llms_txt": "llms.txt公開済み",
+    "has_dtcg_tokens": "W3C DTCGトークン対応",
+    "has_design_md": "公式DESIGN.md公開済み",
+    "ai_docs_url": "AI・エージェント向け公式ドキュメント"
+  },
   "ui": {
     "site_title": "デザインシステム・ベンチマーク知識ベース",
     "site_subtitle": "日英バイリンガル対応・実証トークン補正付き — 人間のデザイナーとAIエージェントのための参照レジストリ",

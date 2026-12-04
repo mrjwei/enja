@@ -11,7 +11,7 @@
       "organization_ja": "アドビ",
       "url": "https://spectrum.adobe.com/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it",
@@ -41,6 +41,11 @@
         "アクセシビリティ",
         "React Aria"
       ],
+      "ai_readiness": {
+        "has_mcp": true,
+        "has_agent_skill": true,
+        "ai_docs_url": "https://github.com/adobe/spectrum-design-data"
+      },
       "has_ja_full": false
     },
     {
@@ -51,7 +56,7 @@
       "organization_ja": "アントグループ",
       "url": "https://ant.design/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it",
@@ -81,6 +86,13 @@
         "業務管理画面",
         "CJK対応"
       ],
+      "ai_readiness": {
+        "has_mcp": true,
+        "has_agent_skill": true,
+        "has_llms_txt": true,
+        "has_design_md": true,
+        "ai_docs_url": "https://ant.design/docs/react/for-agents"
+      },
       "has_ja_full": false
     },
     {
@@ -176,7 +188,7 @@
       "organization_ja": "アトラシアン",
       "url": "https://atlassian.design/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it",
@@ -209,6 +221,11 @@
         "デザイントークン",
         "AIワークスペース"
       ],
+      "ai_readiness": {
+        "has_mcp": true,
+        "has_llms_txt": true,
+        "ai_docs_url": "https://atlassian.design/llms.txt"
+      },
       "has_ja_full": false,
       "measured_web_tokens": {
         "scope": "public-web-css",
@@ -239,9 +256,9 @@
       "name_ja": "Audi CI（コーポレートアイデンティティ）",
       "organization": "Audi",
       "organization_ja": "アウディ",
-      "url": "https://www.audi.com/ci",
-      "status": "archived",
-      "last_verified": "2026-12-03",
+      "url": "https://styleguide.audi.com/",
+      "status": "active",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "mobility-automotive",
@@ -280,7 +297,7 @@
       "organization_ja": "アマゾン ウェブ サービス（AWS）",
       "url": "https://cloudscape.design/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it",
@@ -311,6 +328,10 @@
         "高密度テーブル",
         "ウィザード設計"
       ],
+      "ai_readiness": {
+        "has_llms_txt": true,
+        "ai_docs_url": "https://cloudscape.design/get-started/for-developers/ai-tools-support/"
+      },
       "has_ja_full": false,
       "measured_web_tokens": {
         "scope": "public-web-css",
@@ -1180,9 +1201,9 @@
       "name_ja": "Acorn（Firefox デザインシステム）",
       "organization": "Mozilla",
       "organization_ja": "Mozilla（モジラ）",
-      "url": "https://acorn.firefox.com/latest/acorn-aRSAh0Sp",
-      "status": "archived",
-      "last_verified": "2026-12-03",
+      "url": "https://acorn.firefox.com/",
+      "status": "active",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "devtools-ai",
@@ -1341,7 +1362,7 @@
       "organization_ja": "フィナンシャル・タイムズ（FT）",
       "url": "https://origami.ft.com/",
       "status": "restricted",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "media-publishing",
@@ -1859,7 +1880,7 @@
       "organization_ja": "IBM",
       "url": "https://www.carbondesignsystem.com/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it"
@@ -1890,6 +1911,12 @@
         "アクセシビリティ",
         "デザインシステム"
       ],
+      "ai_readiness": {
+        "has_mcp": true,
+        "has_agent_skill": true,
+        "has_llms_txt": true,
+        "ai_docs_url": "https://github.com/carbon-design-system/carbon-mcp"
+      },
       "has_ja_full": false,
       "measured_web_tokens": {
         "scope": "public-web-css",
@@ -2058,7 +2085,7 @@
       "organization_ja": "J.P.モルガン",
       "url": "https://www.saltdesignsystem.com/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "fintech-banking"
@@ -2086,6 +2113,10 @@
         "デザインシステム",
         "テーブル設計"
       ],
+      "ai_readiness": {
+        "has_llms_txt": true,
+        "ai_docs_url": "https://www.saltdesignsystem.com/llms.txt"
+      },
       "has_ja_full": false
     },
     {
@@ -2258,7 +2289,7 @@
       "organization_ja": "Mailchimp（メールチンプ）",
       "url": "https://ux.mailchimp.com/patterns/color",
       "status": "archived",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it",
@@ -2826,9 +2857,9 @@
       "name_ja": "Odyssey（Okta デザインシステム）",
       "organization": "Okta",
       "organization_ja": "Okta（オクタ）",
-      "url": "https://odyssey.okta.design/latest/about-odyssey/welcome-to-odyssey-EVBhesLh",
-      "status": "archived",
-      "last_verified": "2026-12-03",
+      "url": "https://github.com/okta/odyssey",
+      "status": "active",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it",
@@ -3661,8 +3692,8 @@
       "organization": "Skyscanner",
       "organization_ja": "Skyscanner（スカイスキャナー）",
       "url": "https://www.skyscanner.design/",
-      "status": "archived",
-      "last_verified": "2026-12-03",
+      "status": "active",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "travel-hospitality"
@@ -3701,7 +3732,7 @@
       "organization_ja": "株式会社SmartHR",
       "url": "https://smarthr.design/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "enterprise-it"
@@ -3731,6 +3762,10 @@
         "業務システム",
         "アクセシビリティ"
       ],
+      "ai_readiness": {
+        "has_agent_skill": true,
+        "ai_docs_url": "https://github.com/kufu/smarthr-design-system/tree/main/plugins/smarthr-design-system"
+      },
       "has_ja_full": false,
       "measured_web_tokens": {
         "scope": "public-web-css",
@@ -4025,7 +4060,7 @@
       "organization_ja": "アメリカ合衆国連邦政府",
       "url": "https://designsystem.digital.gov/",
       "status": "active",
-      "last_verified": "2026-12-03",
+      "last_verified": "2026-12-04",
       "provenance": "first-party-docs",
       "industry": [
         "public-sector"
@@ -4054,6 +4089,10 @@
         "アクセシビリティ",
         "コントラスト基準"
       ],
+      "ai_readiness": {
+        "has_llms_txt": true,
+        "ai_docs_url": "https://designsystem.digital.gov/llms.txt"
+      },
       "has_ja_full": false
     },
     {
@@ -4062,10 +4101,10 @@
       "name_ja": "SPEEDA デザインシステム「FALCON」（ユーザベース）",
       "organization": "Uzabase",
       "organization_ja": "株式会社ユーザベース",
-      "url": "https://designsystem.uzabase.com/98768eba1/p/9727f8-speeda-design-systemfalcon",
-      "status": "archived",
-      "last_verified": "2026-12-03",
-      "provenance": "zeroheight-portal",
+      "url": "https://www.figma.com/community/file/1047401907024695662/speeda-designsystem-falcon",
+      "status": "figma-only",
+      "last_verified": "2026-12-04",
+      "provenance": "figma-community",
       "industry": [
         "fintech-banking",
         "enterprise-it"
@@ -4076,20 +4115,21 @@
       ],
       "layers_covered": [
         "visual-tokens",
-        "ux-patterns"
+        "ux-patterns",
+        "figma-kit"
       ],
       "scripts": [
         "cjk-ja"
       ],
       "a11y_bar": "unspecified",
-      "summary_en": "Uzabase's Zeroheight-hosted Japanese B2B economic-intelligence design system built for information-dense corporate research, industry trees, and financial analysis workflows.",
-      "summary_ja": "経済情報プラットフォームSPEEDAを支えるユーザベースのZeroheight公開デザインシステム。高密度な企業リサーチ、業界比較、財務分析ワークフロー向けの設計を体系化。",
+      "summary_en": "Uzabase's Figma Community Japanese B2B economic-intelligence design system built for information-dense corporate research, industry trees, and financial analysis workflows.",
+      "summary_ja": "経済情報プラットフォームSPEEDAを支えるユーザベースのFigma公開デザインシステム。高密度な企業リサーチ、業界比較、財務分析ワークフロー向けの設計を体系化。",
       "keywords_ja": [
         "SPEEDA",
         "ユーザベース",
         "経済情報UI",
         "高密度データ",
-        "Zeroheight"
+        "Figmaキット"
       ],
       "has_ja_full": false
     },

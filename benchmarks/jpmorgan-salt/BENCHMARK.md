@@ -6,7 +6,7 @@ organization: "J.P. Morgan"
 organization_ja: "J.P.モルガン"
 url: "https://www.saltdesignsystem.com/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "fintech-banking"
@@ -29,6 +29,9 @@ keywords_ja:
   - "高密度データ"
   - "デザインシステム"
   - "テーブル設計"
+ai_readiness:
+  has_llms_txt: true
+  ai_docs_url: "https://www.saltdesignsystem.com/llms.txt"
 ---
 
 ## Why Benchmark This

@@ -4,10 +4,10 @@ name: "SPEEDA Design System \"FALCON\""
 name_ja: "SPEEDA デザインシステム「FALCON」（ユーザベース）"
 organization: "Uzabase"
 organization_ja: "株式会社ユーザベース"
-url: "https://designsystem.uzabase.com/98768eba1/p/9727f8-speeda-design-systemfalcon"
-status: "archived"
-last_verified: "2026-12-03"
-provenance: "zeroheight-portal"
+url: "https://www.figma.com/community/file/1047401907024695662/speeda-designsystem-falcon"
+status: "figma-only"
+last_verified: "2026-12-04"
+provenance: "figma-community"
 industry:
   - "fintech-banking"
   - "enterprise-it"
@@ -17,17 +17,18 @@ ui_archetypes:
 layers_covered:
   - "visual-tokens"
   - "ux-patterns"
+  - "figma-kit"
 scripts:
   - "cjk-ja"
 a11y_bar: "unspecified"
-summary_en: "Uzabase's Zeroheight-hosted Japanese B2B economic-intelligence design system built for information-dense corporate research, industry trees, and financial analysis workflows."
-summary_ja: "経済情報プラットフォームSPEEDAを支えるユーザベースのZeroheight公開デザインシステム。高密度な企業リサーチ、業界比較、財務分析ワークフロー向けの設計を体系化。"
+summary_en: "Uzabase's Figma Community Japanese B2B economic-intelligence design system built for information-dense corporate research, industry trees, and financial analysis workflows."
+summary_ja: "経済情報プラットフォームSPEEDAを支えるユーザベースのFigma公開デザインシステム。高密度な企業リサーチ、業界比較、財務分析ワークフロー向けの設計を体系化。"
 keywords_ja:
   - "SPEEDA"
   - "ユーザベース"
   - "経済情報UI"
   - "高密度データ"
-  - "Zeroheight"
+  - "Figmaキット"
 ---
 
 ## Why Benchmark This
@@ -35,13 +36,13 @@ SPEEDA Design System "FALCON" is one of Japan's rare public benchmarks specifica
 
 - **Japanese Financial-Research Density:** Solves practical layout challenges around multi-column corporate comparisons, industry trees, and dense financial statement tables in Japanese.
 - **Calm Analytical Neutrals:** Restrained slate/navy neutral tokens prevent heavy visual noise when analysts read lengthy industry reports beside tabular figures.
-- **Zeroheight-Structured Reference:** Documents foundational color, typography, and component patterns transparently for cross-functional B2B research squads.
+- **Figma Community Reference:** Shares foundational color, typography, table, and navigation templates openly via a structured Figma Community file for B2B research squads.
 - **B2B Research & Editorial Balance:** Bridges structured company-screening data tables with readable analyst commentary.
 
 ## Watch-Outs & Boundaries
-As verified on `2026-12-03`, the Zeroheight link (`designsystem.uzabase.com/98768eba1/p/9727f8-speeda-design-systemfalcon`) returns HTTP 404, so this entry is marked `archived` pending a canonical URL refresh. FALCON is hosted as a `zeroheight-portal` focused on SPEEDA's institutional B2B intelligence domain rather than an open-source npm React package or public WCAG audit suite.
+As verified on `2026-12-04`, the legacy Zeroheight URL (`designsystem.uzabase.com/98768eba1/p/9727f8-speeda-design-systemfalcon`) returns HTTP 404, while the official [SPEEDA DesignSystem "FALCON" Figma Community file](https://www.figma.com/community/file/1047401907024695662/speeda-designsystem-falcon) remains accessible (`status: figma-only`). Because FALCON is distributed as a Figma UI kit rather than an open-source npm React package or public WCAG audit suite, human inspection in Figma is required.
 
-- Do not expect copy-pasteable React/Tailwind source files directly from the Zeroheight portal, and verify accessibility contrast (`a11y_bar: unspecified`) independently before shipping.
+- Do not expect copy-pasteable React/Tailwind source files directly from the Figma kit, and verify accessibility contrast (`a11y_bar: unspecified`) independently before shipping.
 - Avoid importing its dense corporate-research density into consumer personal-finance apps or casual editorial blogs.
 - For open-source component implementations and deeper multi-density token tables, pair FALCON with `jpmorgan-salt` or `freee-vibes`.
 

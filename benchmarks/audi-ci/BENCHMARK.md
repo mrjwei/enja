@@ -4,9 +4,9 @@ name: "Audi CI"
 name_ja: "Audi CI（コーポレートアイデンティティ）"
 organization: "Audi"
 organization_ja: "アウディ"
-url: "https://www.audi.com/ci"
-status: "archived"
-last_verified: "2026-12-03"
+url: "https://styleguide.audi.com/"
+status: "active"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "mobility-automotive"
@@ -38,7 +38,7 @@ Audi CI stands out as a holistic corporate-identity benchmark that refuses to tr
 
 ## Watch-Outs & Boundaries
 
-As verified on `2026-12-03`, `audi.com/ci/en/renewed-brand.html` returns HTTP 404, so this entry is marked `archived` as a historical omnichannel brand reference. Audi's visual language is steeped in German luxury-automotive restraint—stark monochrome surfaces, razor-sharp typography, and dramatic negative space. Do not copy its high-fashion contrast ratios, minimal chrome, or bespoke motion aesthetics into everyday B2B CRUD consoles, civic forms, or healthcare apps. Furthermore, its documentation carries no formal WCAG AA/AAA compliance commitment (`a11y_bar: unspecified`), and its HMI guidance reflects safety-critical automotive contexts rather than general enterprise software ergonomics.
+As verified on `2026-12-04`, the primary Audi brand styleguide portal is `active` at `https://styleguide.audi.com/`, whereas older CI endpoints (`audi.com/ci/en/renewed-brand.html`) and some technical component portals (`react.ui.audi`, HTTP 404) are no longer publicly reachable. Audi's visual language is steeped in German luxury-automotive restraint—stark monochrome surfaces, razor-sharp typography, and dramatic negative space. Do not copy its high-fashion contrast ratios, minimal chrome, or bespoke motion aesthetics into everyday B2B CRUD consoles, civic forms, or healthcare apps. Furthermore, its documentation carries no formal WCAG AA/AAA compliance commitment (`a11y_bar: unspecified`), and its HMI guidance reflects safety-critical automotive contexts rather than general enterprise software ergonomics.
 
 ## Standout Patterns & Components
 

@@ -6,7 +6,7 @@ organization: "Adobe"
 organization_ja: "アドビ"
 url: "https://spectrum.adobe.com/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -31,6 +31,10 @@ keywords_ja:
   - "クリエイティブツール"
   - "アクセシビリティ"
   - "React Aria"
+ai_readiness:
+  has_mcp: true
+  has_agent_skill: true
+  ai_docs_url: "https://github.com/adobe/spectrum-design-data"
 ---
 
 ## Why Benchmark This

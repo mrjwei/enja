@@ -6,7 +6,7 @@ organization: "U.S. Federal Government"
 organization_ja: "アメリカ合衆国連邦政府"
 url: "https://designsystem.digital.gov/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "public-sector"
@@ -30,6 +30,9 @@ keywords_ja:
   - "Section 508"
   - "アクセシビリティ"
   - "コントラスト基準"
+ai_readiness:
+  has_llms_txt: true
+  ai_docs_url: "https://designsystem.digital.gov/llms.txt"
 ---
 
 ## Why Benchmark This

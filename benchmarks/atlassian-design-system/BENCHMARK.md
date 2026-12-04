@@ -6,7 +6,7 @@ organization: "Atlassian"
 organization_ja: "アトラシアン"
 url: "https://atlassian.design/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -34,6 +34,10 @@ keywords_ja:
   - "ワークフローUI"
   - "デザイントークン"
   - "AIワークスペース"
+ai_readiness:
+  has_mcp: true
+  has_llms_txt: true
+  ai_docs_url: "https://atlassian.design/llms.txt"
 ---
 
 ## Why Benchmark This

@@ -6,7 +6,7 @@ organization: "Mailchimp"
 organization_ja: "Mailchimp（メールチンプ）"
 url: "https://ux.mailchimp.com/patterns/color"
 status: "archived"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -41,7 +41,7 @@ Mailchimp Pattern Library is a classic SMB SaaS benchmark demonstrating how comp
 - **Legacy SMB Clarity:** Useful historical study in clean form-first web SaaS before heavy multi-panel complexity took over.
 
 ## Watch-Outs & Boundaries
-As verified on `2026-12-03`, `ux.mailchimp.com/patterns/color` returns HTTP 503, so this entry is marked `archived` as a historical SMB pattern reference. Mailchimp's pattern library carries an older documentation footprint compared with modern token-first, multi-theme React systems.
+As verified on `2026-12-04`, `ux.mailchimp.com/patterns/color` remains retired (`archived`), while Mailchimp's live **Content Style Guide** (`https://styleguide.mailchimp.com/`) remains active and serves as the authoritative reference for current voice, tone, and UX writing rules. Mailchimp's legacy pattern library carries an older documentation footprint compared with modern token-first, multi-theme React systems.
 
 - Do not treat it as an up-to-date open-source React library or a dark-mode analytics toolkit—it lacks modern CSS variable token exports and Figma Variables parity.
 - Accessibility guarantees are `unspecified` in the legacy pattern docs; verify WCAG AA contrast explicitly, particularly on warm yellow/amber brand surfaces (`Cavendish` yellow).

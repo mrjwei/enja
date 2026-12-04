@@ -6,7 +6,7 @@ organization: "Ant Group"
 organization_ja: "アントグループ"
 url: "https://ant.design/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -31,6 +31,12 @@ keywords_ja:
   - "Reactコンポーネント"
   - "業務管理画面"
   - "CJK対応"
+ai_readiness:
+  has_mcp: true
+  has_agent_skill: true
+  has_llms_txt: true
+  has_design_md: true
+  ai_docs_url: "https://ant.design/docs/react/for-agents"
 ---
 
 ## Why Benchmark This

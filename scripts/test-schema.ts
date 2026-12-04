@@ -53,7 +53,17 @@ async function runTests() {
     },
   };
   assert.equal(validate(validFixture), true, JSON.stringify(validate.errors));
-  console.log("PASS [2/6] Positive bilingual benchmark fixture passes schema validation");
+  const validWithAiReadiness = {
+    ...validFixture,
+    ai_readiness: {
+      has_mcp: true,
+      has_agent_skill: true,
+      has_llms_txt: true,
+      ai_docs_url: "https://example.com/llms.txt",
+    },
+  };
+  assert.equal(validate(validWithAiReadiness), true, JSON.stringify(validate.errors));
+  console.log("PASS [2/6] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation");
 
   // 3. Negative fixtures
   const negativeCases: Array<{ label: string; mutate: (obj: Record<string, unknown>) => void }> = [
@@ -91,6 +101,18 @@ async function runTests() {
       label: "invalid provenance",
       mutate: (o) => {
         o.provenance = "scraped-blog";
+      },
+    },
+    {
+      label: "unknown key inside ai_readiness (additionalProperties: false)",
+      mutate: (o) => {
+        o.ai_readiness = { has_mcp: true, unofficial_flag: true };
+      },
+    },
+    {
+      label: "invalid ai_readiness.ai_docs_url format",
+      mutate: (o) => {
+        o.ai_readiness = { ai_docs_url: "not-a-uri" };
       },
     },
   ];

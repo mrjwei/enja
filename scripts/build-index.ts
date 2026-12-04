@@ -20,6 +20,7 @@ export interface BenchmarkSchema {
     layers_covered: { items: { enum: string[] } };
     scripts: { items: { enum: string[] } };
     a11y_bar: { enum: string[] };
+    ai_readiness?: { properties: Record<string, unknown> };
   };
 }
 
@@ -37,6 +38,7 @@ export function checkLocaleCompleteness(
     scripts: schema.properties.scripts.items.enum,
     a11y_bar: schema.properties.a11y_bar.enum,
     sectors: Object.keys(priors.sector_medians ?? {}),
+    ai_readiness: Object.keys(schema.properties.ai_readiness?.properties ?? {}),
   };
 
   let totalSlugsChecked = 0;

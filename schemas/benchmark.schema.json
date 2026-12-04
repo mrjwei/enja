@@ -195,6 +195,39 @@
           "pattern": "^https?://"
         }
       }
+    },
+    "ai_readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional directly verified AI and coding-agent readiness capabilities.",
+      "properties": {
+        "has_mcp": {
+          "type": "boolean",
+          "description": "Official first-party Model Context Protocol (MCP) server is published."
+        },
+        "has_agent_skill": {
+          "type": "boolean",
+          "description": "Official first-party Agent Skill (SKILL.md or plugin) is published."
+        },
+        "has_llms_txt": {
+          "type": "boolean",
+          "description": "Live /llms.txt machine-readable index is hosted on the official docs domain."
+        },
+        "has_dtcg_tokens": {
+          "type": "boolean",
+          "description": "Design tokens are published or natively exportable in W3C DTCG format."
+        },
+        "has_design_md": {
+          "type": "boolean",
+          "description": "Official first-party DESIGN.md / design.md specification is published."
+        },
+        "ai_docs_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://",
+          "description": "Canonical URL to official AI/agent documentation, MCP repository, or llms.txt."
+        }
+      }
     }
   }
 }

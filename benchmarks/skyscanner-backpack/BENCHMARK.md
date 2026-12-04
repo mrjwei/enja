@@ -5,8 +5,8 @@ name_ja: "Backpack（Skyscanner デザインシステム）"
 organization: "Skyscanner"
 organization_ja: "Skyscanner（スカイスキャナー）"
 url: "https://www.skyscanner.design/"
-status: "archived"
-last_verified: "2026-12-03"
+status: "active"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "travel-hospitality"
@@ -41,7 +41,7 @@ Backpack is Skyscanner's mature, open-source cross-platform design system govern
 - **Scannable Fare Comparison Cards:** Cleanly separates outbound/return legs, layover badges, airline logos, and total booking prices.
 
 ## Watch-Outs & Boundaries
-As verified on `2026-12-03`, `www.skyscanner.design` returns HTTP 404, so this entry is marked `archived` pending any upstream portal relocation. Backpack is heavily specialized for consumer travel metasearch and discovery funnels rather than enterprise back-office software or long-form publishing.
+As verified on `2026-12-04`, `https://www.skyscanner.design/` resolves live to `/latest`, keeping this benchmark `active` alongside its iOS and Android repositories; note, however, that Skyscanner archived the public web repository (`Skyscanner/backpack`) in August 2026 and moved web component maintenance internal. Backpack is also heavily specialized for consumer travel metasearch and discovery funnels rather than enterprise back-office software or long-form publishing.
 
 - Do not copy its price-heatmap calendars, promotional deal badges, or flight-card anatomy into non-travel B2B admin tools or healthcare workflows.
 - Its internal SCSS/React package conventions (`@skyscanner/backpack-web`) carry bespoke styling tokens that may feel heavy inside Tailwind + shadcn/ui projects.

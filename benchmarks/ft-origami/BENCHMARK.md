@@ -6,7 +6,7 @@ organization: "Financial Times"
 organization_ja: "フィナンシャル・タイムズ（FT）"
 url: "https://origami.ft.com/"
 status: "restricted"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "media-publishing"
@@ -39,7 +39,7 @@ Origami is one of the web's most enduring editorial and financial-news design sy
 - **Distinctive Semantic Palette:** Turns iconic FT "salmon" paper surfaces and deep slate/teal accents into high-contrast WCAG AA tokens.
 
 ## Watch-Outs & Boundaries
-As verified on `2026-12-03`, `origami.ft.com` currently redirects to an internal Financial Times Okta/Google SSO login wall and is therefore marked `restricted`. Origami's unmistakable salmon-pink paper tint and broadsheet newspaper hierarchy carry strong Financial Times brand equity.
+As verified on `2026-12-04`, `origami.ft.com` redirects to an internal Financial Times Okta/Google SSO login wall and `github.com/Financial-Times/origami` returns HTTP 404, so this entry remains marked `restricted` (note that `github.com/ble-ss/Origami` is an unrelated Obsidian theme, not Financial Times Origami). Origami's unmistakable salmon-pink paper tint and broadsheet newspaper hierarchy carry strong Financial Times brand equity.
 
 - Do not copy FT's signature `#fff1e5` salmon background or serif masthead proportions directly unless you intend to evoke financial newsprint—otherwise it reads as derivative imitation.
 - It is optimized for content publishing, paywall journeys, and embedded market charts rather than multi-step transactional SaaS consoles or complex enterprise forms.

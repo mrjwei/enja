@@ -6,7 +6,7 @@ organization: "SmartHR"
 organization_ja: "株式会社SmartHR"
 url: "https://smarthr.design/"
 status: "active"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 provenance: "first-party-docs"
 industry:
   - "enterprise-it"
@@ -31,6 +31,9 @@ keywords_ja:
   - "日本語UXライティング"
   - "業務システム"
   - "アクセシビリティ"
+ai_readiness:
+  has_agent_skill: true
+  ai_docs_url: "https://github.com/kufu/smarthr-design-system/tree/main/plugins/smarthr-design-system"
 ---
 
 ## Why Benchmark This
