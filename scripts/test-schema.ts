@@ -1,32 +1,60 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import Ajv2020Module from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
-import { checkLocaleCompleteness, type BenchmarkSchema } from "./build-index.js";
+import {
+  checkLocaleCompleteness,
+  normalizeProjectManifest,
+  type BenchmarkSchema,
+  type GuardrailSchema,
+} from "./build-index.js";
+import { collectGuardrailSourceTargets } from "./check-links.js";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 import { parseMasterWorkbook, validateAgainstSchemaAndLocales } from "./import-master.js";
+import { filterGuardrails, type GuardrailRecord } from "./query-guardrails.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
 const addFormats = addFormatsModule.default ?? addFormatsModule;
 
 const ROOT = process.cwd();
 
+interface ProjectGuardrailsSchema {
+  properties: {
+    surface_scope: { enum: string[] };
+    empirical_sector: { enum: string[] };
+    required_guardrail_categories: { items: { enum: string[] } };
+  };
+}
+
 async function runTests() {
   const schemaPath = path.join(ROOT, "schemas", "benchmark.schema.json");
+  const guardrailSchemaPath = path.join(ROOT, "schemas", "guardrail.schema.json");
+  const projectSchemaPath = path.join(ROOT, "schemas", "project-guardrails.schema.json");
   const jaPath = path.join(ROOT, "locales", "ja.json");
   const priorsPath = path.join(ROOT, "locales", "en-ja-token-priors.json");
 
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8")) as BenchmarkSchema;
+  const guardrailSchema = JSON.parse(
+    fs.readFileSync(guardrailSchemaPath, "utf8")
+  ) as GuardrailSchema;
+  const projectSchema = JSON.parse(
+    fs.readFileSync(projectSchemaPath, "utf8")
+  ) as ProjectGuardrailsSchema;
   const jaLocale = JSON.parse(fs.readFileSync(jaPath, "utf8")) as Record<string, unknown>;
 
-  // 1. Compile schema with Ajv2020 + formats
+  // 1. Compile schemas with Ajv2020 + formats
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
   const validate = ajv.compile(schema);
-  console.log("PASS [1/6] benchmark.schema.json compiles cleanly under Draft 2020-12");
+  const validateGuardrail = ajv.compile(guardrailSchema);
+  const validateProjectManifest = ajv.compile(projectSchema);
+  console.log(
+    "PASS [1/12] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
+  );
 
-  // 2. Positive fixture
+  // 2. Benchmark positive fixtures
   const validFixture = {
     id: "digital-agency-jp",
     name: "Digital Agency Design System",
@@ -63,9 +91,11 @@ async function runTests() {
     },
   };
   assert.equal(validate(validWithAiReadiness), true, JSON.stringify(validate.errors));
-  console.log("PASS [2/6] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation");
+  console.log(
+    "PASS [2/12] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
+  );
 
-  // 3. Negative fixtures
+  // 3. Benchmark negative fixtures
   const negativeCases: Array<{ label: string; mutate: (obj: Record<string, unknown>) => void }> = [
     {
       label: "unknown status",
@@ -121,11 +151,283 @@ async function runTests() {
     const clone = structuredClone(validFixture) as Record<string, unknown>;
     nc.mutate(clone);
     const ok = validate(clone);
-    assert.equal(ok, false, `Expected negative fixture to fail: ${nc.label}`);
+    assert.equal(ok, false, `Expected benchmark negative fixture to fail: ${nc.label}`);
   }
-  console.log(`PASS [3/6] All ${negativeCases.length} negative fixtures rejected as expected`);
+  console.log(`PASS [3/12] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
 
-  // 4. Priors file checks
+  // 4. Guardrail positive fixtures
+  const validGuardrailMinimal = {
+    id: "avoid-raw-color-hex",
+    title: "Use semantic color tokens instead of raw hex literals",
+    title_ja: "生の16進数カラーではなくセマンティックトークンを使用する",
+    category: "color-and-contrast",
+    severity: "must",
+    surface_scope: "both",
+    check_type: "automated-css",
+    ui_archetypes: ["data-intensive-console", "complex-form-workflow"],
+    scripts: ["latin", "cjk-ja"],
+    cjk_override: false,
+    automation: {
+      tool: "manual",
+    },
+    summary_en:
+      "Reference semantic DTCG color tokens across components instead of hardcoding raw hex or RGB values.",
+    summary_ja:
+      "コンポーネント内での生16進数やRGB直書きを禁止し、DTCGセマンティックトークンを参照します。",
+    keywords_ja: ["カラートークン", "DTCG", "配色管理"],
+    sources: [
+      {
+        title: "W3C Design Tokens Community Group Specification 2025.10",
+        type: "community-spec",
+        url: "https://www.designtokens.org/tr/2025.10/",
+      },
+    ],
+  };
+  assert.equal(
+    validateGuardrail(validGuardrailMinimal),
+    true,
+    JSON.stringify(validateGuardrail.errors)
+  );
+
+  const validGuardrailFull = {
+    ...validGuardrailMinimal,
+    id: "enforce-wcag-contrast-floors",
+    title: "Meet WCAG 2.2 AA text and UI component contrast floors",
+    title_ja: "WCAG 2.2 AAのテキストおよびUIコンポーネントコントラスト比を満たす",
+    check_type: "a11y-audit",
+    automation: {
+      tool: "axe-core",
+      rule_id: "color-contrast",
+      wcag_sc: ["1.4.3", "1.4.11"],
+    },
+    sources: [
+      {
+        title: "W3C WCAG 2.2 / ISO/IEC 40500:2025",
+        type: "normative-standard",
+        url: "https://www.w3.org/TR/WCAG22/",
+      },
+      {
+        title: "ISO 9241-110:2020 Ergonomics of human-system interaction",
+        type: "normative-standard",
+      },
+    ],
+  };
+  assert.equal(
+    validateGuardrail(validGuardrailFull),
+    true,
+    JSON.stringify(validateGuardrail.errors)
+  );
+  console.log("PASS [4/12] Positive guardrail fixtures (minimal & full automation) pass schema validation");
+
+  // 5. Guardrail negative fixtures
+  const guardrailNegativeCases: Array<{
+    label: string;
+    mutate: (obj: Record<string, unknown>) => void;
+  }> = [
+    {
+      label: "unknown category",
+      mutate: (o) => {
+        o.category = "motion-and-3d";
+      },
+    },
+    {
+      label: "missing summary_ja",
+      mutate: (o) => {
+        delete o.summary_ja;
+      },
+    },
+    {
+      label: "leaked extra field at root (additionalProperties: false)",
+      mutate: (o) => {
+        o.source = "Colleague XLSX";
+      },
+    },
+    {
+      label: "invalid sources[].type",
+      mutate: (o) => {
+        o.sources = [{ title: "Proprietary Book", type: "commercial-book" }];
+      },
+    },
+    {
+      label: "invalid automation.tool",
+      mutate: (o) => {
+        o.automation = { tool: "figma-plugin" };
+      },
+    },
+    {
+      label: "unknown field inside automation (additionalProperties: false)",
+      mutate: (o) => {
+        o.automation = { tool: "stylelint", extra_flag: true };
+      },
+    },
+    {
+      label: "fewer than 3 keywords_ja",
+      mutate: (o) => {
+        o.keywords_ja = ["カラートークン", "DTCG"];
+      },
+    },
+    {
+      label: "empty sources array",
+      mutate: (o) => {
+        o.sources = [];
+      },
+    },
+    {
+      label: "invalid wcag_sc pattern",
+      mutate: (o) => {
+        o.automation = { tool: "axe-core", wcag_sc: ["WCAG-1.4.3"] };
+      },
+    },
+    {
+      label: "invalid id pattern (uppercase/underscore)",
+      mutate: (o) => {
+        o.id = "Invalid_Guardrail_ID";
+      },
+    },
+  ];
+
+  for (const nc of guardrailNegativeCases) {
+    const clone = structuredClone(validGuardrailMinimal) as Record<string, unknown>;
+    nc.mutate(clone);
+    const ok = validateGuardrail(clone);
+    assert.equal(ok, false, `Expected guardrail negative fixture to fail: ${nc.label}`);
+  }
+  console.log(
+    `PASS [5/12] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
+  );
+
+  // 6. Project guardrails manifest positive fixtures (+ Date normalization)
+  const validProjectMinimal = {
+    project_name: "B2B SaaS Operations Console",
+    locale_mode: "bilingual-en-ja",
+    surface_scope: "web-app",
+    empirical_sector: "tech",
+    pinned_benchmarks: ["smarthr-design-system", "aws-cloudscape"],
+    required_guardrail_categories: [
+      "hierarchy-and-layout",
+      "typography-and-cjk",
+      "accessibility-and-aria",
+    ],
+  };
+  assert.equal(
+    validateProjectManifest(validProjectMinimal),
+    true,
+    JSON.stringify(validateProjectManifest.errors)
+  );
+
+  const validProjectWithDateObj = normalizeProjectManifest({
+    ...validProjectMinimal,
+    pinned_guardrails: ["avoid-raw-color-hex"],
+    exceptions: [
+      {
+        guardrail_id: "avoid-raw-color-hex",
+        reason: "Legacy chart palette relies on fixed hex series during v1 migration.",
+        owner: "design-systems-team",
+        expires: new Date("2027-06-30T00:00:00.000Z"),
+      },
+    ],
+  });
+  assert.equal(
+    validateProjectManifest(validProjectWithDateObj),
+    true,
+    JSON.stringify(validateProjectManifest.errors)
+  );
+  console.log(
+    "PASS [6/12] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
+  );
+
+  // 7. Project guardrails manifest negative fixtures
+  const projectNegativeCases: Array<{
+    label: string;
+    mutate: (obj: Record<string, unknown>) => void;
+  }> = [
+    {
+      label: "unknown locale_mode",
+      mutate: (o) => {
+        o.locale_mode = "fr";
+      },
+    },
+    {
+      label: "unknown empirical_sector",
+      mutate: (o) => {
+        o.empirical_sector = "aerospace";
+      },
+    },
+    {
+      label: "unknown surface_scope",
+      mutate: (o) => {
+        o.surface_scope = "desktop-native";
+      },
+    },
+    {
+      label: "unknown required_guardrail_categories item",
+      mutate: (o) => {
+        o.required_guardrail_categories = ["motion-and-3d"];
+      },
+    },
+    {
+      label: "leaked extra field (additionalProperties: false)",
+      mutate: (o) => {
+        o.extra_key = true;
+      },
+    },
+    {
+      label: "exception missing reason",
+      mutate: (o) => {
+        o.exceptions = [{ guardrail_id: "avoid-raw-color-hex", owner: "platform-team" }];
+      },
+    },
+    {
+      label: "exception missing owner",
+      mutate: (o) => {
+        o.exceptions = [
+          {
+            guardrail_id: "avoid-raw-color-hex",
+            reason: "Temporary waiver for legacy data visualization widget.",
+          },
+        ];
+      },
+    },
+    {
+      label: "exception reason shorter than 10 chars",
+      mutate: (o) => {
+        o.exceptions = [
+          { guardrail_id: "avoid-raw-color-hex", reason: "too short", owner: "platform-team" },
+        ];
+      },
+    },
+    {
+      label: "invalid exception expires date format",
+      mutate: (o) => {
+        o.exceptions = [
+          {
+            guardrail_id: "avoid-raw-color-hex",
+            reason: "Temporary waiver for legacy data visualization widget.",
+            owner: "platform-team",
+            expires: "2027/06/30",
+          },
+        ];
+      },
+    },
+    {
+      label: "empty pinned_benchmarks array",
+      mutate: (o) => {
+        o.pinned_benchmarks = [];
+      },
+    },
+  ];
+
+  for (const nc of projectNegativeCases) {
+    const clone = structuredClone(validProjectMinimal) as Record<string, unknown>;
+    nc.mutate(clone);
+    const ok = validateProjectManifest(clone);
+    assert.equal(ok, false, `Expected project manifest negative fixture to fail: ${nc.label}`);
+  }
+  console.log(
+    `PASS [7/12] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
+  );
+
+  // 8. Priors file checks
   assert.ok(fs.existsSync(priorsPath), "locales/en-ja-token-priors.json must exist");
   const priorsRaw = fs.readFileSync(priorsPath, "utf8");
   const byteSize = Buffer.byteLength(priorsRaw, "utf8");
@@ -140,16 +442,210 @@ async function runTests() {
   assert.equal((priors.visual_clusters ?? []).length, 9);
   assert.equal((priors.brand_pairs ?? []).length, 3);
   console.log(
-    `PASS [4/6] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
+    `PASS [8/12] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
   );
 
-  // 5. Locale completeness check
-  const localeCheck = checkLocaleCompleteness(schema, jaLocale, priors);
+  // 9. Programmatic enum-parity assertions across schemas & empirical priors
+  assert.deepEqual(
+    guardrailSchema.properties.ui_archetypes.items.enum,
+    schema.properties.ui_archetypes.items.enum,
+    "guardrail ui_archetypes enum must match benchmark.schema.json"
+  );
+  assert.deepEqual(
+    guardrailSchema.properties.scripts.items.enum,
+    schema.properties.scripts.items.enum,
+    "guardrail scripts enum must match benchmark.schema.json"
+  );
+  assert.deepEqual(
+    projectSchema.properties.surface_scope.enum,
+    guardrailSchema.properties.surface_scope.enum,
+    "project-guardrails surface_scope enum must match guardrail.schema.json"
+  );
+  assert.deepEqual(
+    projectSchema.properties.required_guardrail_categories.items.enum,
+    guardrailSchema.properties.category.enum,
+    "project-guardrails required_guardrail_categories enum must match guardrail.schema.json"
+  );
+  assert.deepEqual(
+    [...projectSchema.properties.empirical_sector.enum].sort(),
+    Object.keys(priors.sector_medians ?? {}).sort(),
+    "project-guardrails empirical_sector enum must match locales/en-ja-token-priors.json sector_medians"
+  );
   console.log(
-    `PASS [5/6] locales/ja.json covers 100% of schema enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
+    "PASS [9/12] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
   );
 
-  // 6. Local Excel workbook cross-check (skipped gracefully in CI where raw xlsx is gitignored)
+  // 10. Locale completeness check
+  const localeCheck = checkLocaleCompleteness(schema, jaLocale, priors, guardrailSchema);
+  assert.equal(
+    localeCheck.totalSlugsChecked,
+    86,
+    `Expected 86 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
+  );
+  console.log(
+    `PASS [10/12] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
+  );
+
+  // 11. Unit tests for filterGuardrails() and collectGuardrailSourceTargets()
+  const syntheticGuardrails: GuardrailRecord[] = [
+    {
+      id: "strip-ja-negative-tracking",
+      title: "Strip negative heading letter-spacing on Japanese text",
+      title_ja: "日本語見出しの負のletter-spacingを禁止する",
+      category: "typography-and-cjk",
+      severity: "must",
+      surface_scope: "both",
+      check_type: "automated-css",
+      ui_archetypes: ["data-intensive-console", "marketing-brand-system"],
+      scripts: ["cjk-ja"],
+      cjk_override: true,
+      automation: { tool: "stylelint" },
+      summary_en: "Set letter-spacing to 0 or positive tracking on :lang(ja) headings.",
+      summary_ja: ":lang(ja)の見出しでは負の文字詰めを禁止し、0または正の値を指定します。",
+      path: "guardrails/typography-and-cjk/strip-ja-negative-tracking.md",
+    },
+    {
+      id: "single-primary-action",
+      title: "Restrict each decision region to one primary action",
+      title_ja: "判断領域ごとのプライマリアクションを1つに絞る",
+      category: "hierarchy-and-layout",
+      severity: "should",
+      surface_scope: "web-app",
+      check_type: "visual-review",
+      ui_archetypes: ["data-intensive-console", "complex-form-workflow"],
+      scripts: ["latin", "cjk-ja"],
+      cjk_override: false,
+      automation: { tool: "manual" },
+      summary_en: "Keep one high-emphasis primary button per dialog, toolbar, or form step.",
+      summary_ja: "ダイアログやフォーム手順ごとに高強調の主要ボタンを1つに限定します。",
+      path: "guardrails/hierarchy-and-layout/single-primary-action.md",
+    },
+    {
+      id: "hero-scale-marketing",
+      title: "Calibrate marketing hero scale ratio for Japanese headings",
+      title_ja: "マーケティング向け見出しスケール比を日本語向けに調整する",
+      category: "typography-and-cjk",
+      severity: "avoid",
+      surface_scope: "marketing",
+      check_type: "visual-review",
+      ui_archetypes: ["marketing-brand-system"],
+      scripts: ["cjk-ja", "latin"],
+      cjk_override: true,
+      automation: { tool: "manual" },
+      summary_en: "Compress 4.0x English hero scale jumps to 2.0x-2.5x in Japanese layouts.",
+      summary_ja: "英語の4倍見出し比率をそのまま適用せず、日本語では2.0〜2.5倍へ抑えます。",
+      path: "guardrails/typography-and-cjk/hero-scale-marketing.md",
+    },
+  ];
+
+  // Surface semantics: web-app includes web-app + both; marketing includes marketing + both; both includes all
+  assert.deepEqual(
+    filterGuardrails(syntheticGuardrails, {
+      archetype: [],
+      script: [],
+      surface: "web-app",
+      severity: [],
+      category: [],
+      cjkOnly: false,
+    }).map((g) => g.id),
+    ["single-primary-action", "strip-ja-negative-tracking"]
+  );
+  assert.deepEqual(
+    filterGuardrails(syntheticGuardrails, {
+      archetype: [],
+      script: [],
+      surface: "marketing",
+      severity: [],
+      category: [],
+      cjkOnly: false,
+    }).map((g) => g.id),
+    ["hero-scale-marketing", "strip-ja-negative-tracking"]
+  );
+  assert.equal(
+    filterGuardrails(syntheticGuardrails, {
+      archetype: [],
+      script: [],
+      surface: "both",
+      severity: [],
+      category: [],
+      cjkOnly: false,
+    }).length,
+    3
+  );
+  // Combined filter: archetype + script + severity + category + cjkOnly
+  assert.deepEqual(
+    filterGuardrails(syntheticGuardrails, {
+      archetype: ["data-intensive-console"],
+      script: ["cjk-ja"],
+      surface: "web-app",
+      severity: ["must"],
+      category: ["typography-and-cjk"],
+      cjkOnly: true,
+    }).map((g) => g.id),
+    ["strip-ja-negative-tracking"]
+  );
+
+  // Deduplication unit test for collectGuardrailSourceTargets
+  const tmpGuardrailsPath = path.join(
+    os.tmpdir(),
+    `dsb-guardrails-test-${process.pid}-${Date.now()}.json`
+  );
+  try {
+    fs.writeFileSync(
+      tmpGuardrailsPath,
+      JSON.stringify({
+        schema_version: "1.0.0",
+        guardrail_count: 2,
+        guardrails: [
+          {
+            id: "rule-b",
+            sources: [
+              {
+                title: "W3C WCAG 2.2",
+                type: "normative-standard",
+                url: "https://www.w3.org/TR/WCAG22/",
+              },
+              {
+                title: "ISO 9241-110:2020",
+                type: "normative-standard",
+              },
+            ],
+          },
+          {
+            id: "rule-a",
+            sources: [
+              {
+                title: "W3C WCAG 2.2",
+                type: "normative-standard",
+                url: "https://www.w3.org/TR/WCAG22/",
+              },
+              {
+                title: "W3C JLREQ",
+                type: "w3c-note-or-guide",
+                url: "https://www.w3.org/TR/jlreq/?lang=en",
+              },
+            ],
+          },
+        ],
+      }),
+      "utf8"
+    );
+    const dedupedTargets = collectGuardrailSourceTargets(tmpGuardrailsPath);
+    assert.equal(dedupedTargets.length, 2);
+    assert.equal(dedupedTargets[0].url, "https://www.w3.org/TR/WCAG22/");
+    assert.deepEqual(dedupedTargets[0].referenced_by, ["rule-a", "rule-b"]);
+    assert.equal(dedupedTargets[1].url, "https://www.w3.org/TR/jlreq/?lang=en");
+    assert.deepEqual(dedupedTargets[1].referenced_by, ["rule-a"]);
+  } finally {
+    if (fs.existsSync(tmpGuardrailsPath)) {
+      fs.unlinkSync(tmpGuardrailsPath);
+    }
+  }
+  console.log(
+    "PASS [11/12] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
+  );
+
+  // 12. Local Excel workbook cross-check (skipped gracefully in CI where raw xlsx is gitignored)
   const sourcesDir = path.join(ROOT, "sources");
   const hasLocalXlsx =
     fs.existsSync(sourcesDir) &&
@@ -158,10 +654,10 @@ async function runTests() {
     const parsed = await parseMasterWorkbook();
     validateAgainstSchemaAndLocales(parsed);
     console.log(
-      `PASS [6/6] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
+      `PASS [12/12] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
     );
   } else {
-    console.log("SKIP [6/6] Local Excel workbook not present (expected in CI)");
+    console.log("SKIP [12/12] Local Excel workbook not present (expected in CI)");
   }
 }
 

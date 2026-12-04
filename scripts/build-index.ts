@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import Ajv2020Module from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import matter from "gray-matter";
+import yaml from "js-yaml";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
@@ -24,10 +25,71 @@ export interface BenchmarkSchema {
   };
 }
 
+export interface GuardrailSchema {
+  properties: {
+    category: { enum: string[] };
+    severity: { enum: string[] };
+    surface_scope: { enum: string[] };
+    check_type: { enum: string[] };
+    ui_archetypes: { items: { enum: string[] } };
+    scripts: { items: { enum: string[] } };
+    automation: {
+      properties: {
+        tool: { enum: string[] };
+      };
+    };
+    sources: {
+      items: {
+        properties: {
+          type: { enum: string[] };
+        };
+      };
+    };
+  };
+}
+
+export interface GuardrailIndexEntry {
+  id: string;
+  title: string;
+  title_ja: string;
+  category: string;
+  severity: string;
+  surface_scope: string;
+  check_type: string;
+  ui_archetypes: string[];
+  scripts: string[];
+  cjk_override: boolean;
+  automation: {
+    tool: string;
+    rule_id?: string;
+    wcag_sc?: string[];
+  };
+  summary_en: string;
+  summary_ja: string;
+  keywords_ja: string[];
+  sources: Array<{
+    title: string;
+    type: string;
+    url?: string;
+  }>;
+  path: string;
+}
+
+export interface GuardrailsIndex {
+  schema_version: string;
+  guardrail_count: number;
+  guardrails: GuardrailIndexEntry[];
+}
+
+function compareAscii(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function checkLocaleCompleteness(
   schema: BenchmarkSchema,
   jaLocale: Record<string, unknown>,
-  priors: { sector_medians?: Record<string, unknown> }
+  priors: { sector_medians?: Record<string, unknown> },
+  guardrailSchema: GuardrailSchema
 ): { totalSlugsChecked: number; groups: Record<string, number> } {
   const enumGroups: Record<string, string[]> = {
     status: schema.properties.status.enum,
@@ -39,6 +101,12 @@ export function checkLocaleCompleteness(
     a11y_bar: schema.properties.a11y_bar.enum,
     sectors: Object.keys(priors.sector_medians ?? {}),
     ai_readiness: Object.keys(schema.properties.ai_readiness?.properties ?? {}),
+    guardrail_category: guardrailSchema.properties.category.enum,
+    guardrail_severity: guardrailSchema.properties.severity.enum,
+    guardrail_surface_scope: guardrailSchema.properties.surface_scope.enum,
+    guardrail_check_type: guardrailSchema.properties.check_type.enum,
+    guardrail_automation_tool: guardrailSchema.properties.automation.properties.tool.enum,
+    guardrail_source_type: guardrailSchema.properties.sources.items.properties.type.enum,
   };
 
   let totalSlugsChecked = 0;
@@ -70,16 +138,40 @@ export function normalizeFrontmatter(raw: Record<string, unknown>): Record<strin
   return out;
 }
 
+/** Normalize Date fields parsed by js-yaml in project-guardrails.yaml before Ajv validation. */
+export function normalizeProjectManifest(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...raw };
+  if (Array.isArray(raw.exceptions)) {
+    out.exceptions = raw.exceptions.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return item;
+      }
+      const ex = { ...(item as Record<string, unknown>) };
+      if (ex.expires instanceof Date) {
+        ex.expires = ex.expires.toISOString().slice(0, 10);
+      }
+      return ex;
+    });
+  }
+  return out;
+}
+
 function main() {
   const checkOnly = process.argv.includes("--check");
 
   const schemaPath = path.join(ROOT, "schemas", "benchmark.schema.json");
+  const guardrailSchemaPath = path.join(ROOT, "schemas", "guardrail.schema.json");
+  const projectManifestSchemaPath = path.join(ROOT, "schemas", "project-guardrails.schema.json");
   const jaPath = path.join(ROOT, "locales", "ja.json");
   const priorsPath = path.join(ROOT, "locales", "en-ja-token-priors.json");
   const extPath = path.join(ROOT, "data", "external-resources.json");
   const measuredPath = path.join(ROOT, "data", "measured-web-tokens.json");
 
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8")) as BenchmarkSchema;
+  const guardrailSchema = JSON.parse(fs.readFileSync(guardrailSchemaPath, "utf8")) as GuardrailSchema;
+  const projectManifestSchema = JSON.parse(
+    fs.readFileSync(projectManifestSchemaPath, "utf8")
+  ) as Record<string, unknown>;
   const jaLocale = JSON.parse(fs.readFileSync(jaPath, "utf8")) as Record<string, unknown>;
 
   if (!fs.existsSync(priorsPath)) {
@@ -93,7 +185,7 @@ function main() {
   const priors = JSON.parse(priorsRaw) as { sector_medians?: Record<string, unknown> };
   assertNoForbiddenKeys(priors, "en-ja-token-priors");
 
-  const localeSummary = checkLocaleCompleteness(schema, jaLocale, priors);
+  const localeSummary = checkLocaleCompleteness(schema, jaLocale, priors, guardrailSchema);
 
   if (!fs.existsSync(extPath)) {
     throw new Error("Missing data/external-resources.json. Run npm run import:master first.");
@@ -113,16 +205,19 @@ function main() {
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
   const validate = ajv.compile(schema);
+  const validateGuardrail = ajv.compile(guardrailSchema);
+  const validateProjectManifest = ajv.compile(projectManifestSchema);
 
   const benchmarksDir = path.join(ROOT, "benchmarks");
   const entries: Array<Record<string, unknown>> = [];
+  const benchmarkIds = new Set<string>();
 
   if (fs.existsSync(benchmarksDir)) {
     const dirs = fs
       .readdirSync(benchmarksDir, { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map((d) => d.name)
-      .sort();
+      .sort(compareAscii);
 
     for (const dirName of dirs) {
       const cardPath = path.join(benchmarksDir, dirName, "BENCHMARK.md");
@@ -143,6 +238,7 @@ function main() {
           `Directory name "${dirName}" does not match frontmatter id "${String(frontmatter.id)}"`
         );
       }
+      benchmarkIds.add(String(frontmatter.id));
 
       const jaOverridePath = path.join(benchmarksDir, dirName, "BENCHMARK.ja.md");
       const hasJaFull = fs.existsSync(jaOverridePath);
@@ -166,26 +262,153 @@ function main() {
     external_resources: externalResources,
   };
 
-  const serialized = JSON.stringify(registry, null, 2) + "\n";
+  const guardrailsDir = path.join(ROOT, "guardrails");
+  const guardrailEntries: GuardrailIndexEntry[] = [];
+  const seenGuardrailIds = new Set<string>();
+  const validCategories = new Set(guardrailSchema.properties.category.enum);
+
+  if (fs.existsSync(guardrailsDir)) {
+    const categoryDirs = fs
+      .readdirSync(guardrailsDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith("."))
+      .map((d) => d.name)
+      .sort(compareAscii);
+
+    for (const categoryDir of categoryDirs) {
+      if (!validCategories.has(categoryDir)) {
+        throw new Error(
+          `Unknown guardrail category directory "guardrails/${categoryDir}". Allowed: ${guardrailSchema.properties.category.enum.join(", ")}`
+        );
+      }
+
+      const categoryPath = path.join(guardrailsDir, categoryDir);
+      const mdFiles = fs
+        .readdirSync(categoryPath, { withFileTypes: true })
+        .filter((f) => f.isFile() && f.name.endsWith(".md"))
+        .map((f) => f.name)
+        .sort(compareAscii);
+
+      for (const fileName of mdFiles) {
+        const cardPath = path.join(categoryPath, fileName);
+        const relPath = `guardrails/${categoryDir}/${fileName}`;
+        const parsed = matter(fs.readFileSync(cardPath, "utf8"));
+        const frontmatter = normalizeFrontmatter(parsed.data as Record<string, unknown>);
+        const valid = validateGuardrail(frontmatter);
+        if (!valid) {
+          const errs = (validateGuardrail.errors ?? [])
+            .map((e) => `${e.instancePath || "/"} ${e.message}`)
+            .join("; ");
+          throw new Error(`Schema validation failed for ${relPath}: ${errs}`);
+        }
+        if (frontmatter.category !== categoryDir) {
+          throw new Error(
+            `Directory category "${categoryDir}" does not match frontmatter category "${String(frontmatter.category)}" in ${relPath}`
+          );
+        }
+        const expectedId = fileName.slice(0, -3);
+        if (frontmatter.id !== expectedId) {
+          throw new Error(
+            `Filename "${fileName}" does not match frontmatter id "${String(frontmatter.id)}" in ${relPath}`
+          );
+        }
+        const id = String(frontmatter.id);
+        if (seenGuardrailIds.has(id)) {
+          throw new Error(`Duplicate guardrail id "${id}" found at ${relPath}`);
+        }
+        seenGuardrailIds.add(id);
+
+        guardrailEntries.push({
+          ...(frontmatter as unknown as Omit<GuardrailIndexEntry, "path">),
+          path: relPath,
+        });
+      }
+    }
+  }
+
+  guardrailEntries.sort((a, b) => compareAscii(a.category, b.category) || compareAscii(a.id, b.id));
+
+  const guardrailsIndex: GuardrailsIndex = {
+    schema_version: "1.0.0",
+    guardrail_count: guardrailEntries.length,
+    guardrails: guardrailEntries,
+  };
+  assertNoForbiddenKeys(guardrailsIndex, "guardrails.json");
+
+  const projectManifestPath = path.join(ROOT, "templates", "project-guardrails.yaml");
+  if (fs.existsSync(projectManifestPath)) {
+    const rawLoaded = yaml.load(fs.readFileSync(projectManifestPath, "utf8"));
+    if (!rawLoaded || typeof rawLoaded !== "object" || Array.isArray(rawLoaded)) {
+      throw new Error("templates/project-guardrails.yaml must parse to a YAML mapping object.");
+    }
+    const normalizedManifest = normalizeProjectManifest(rawLoaded as Record<string, unknown>);
+    const manifestValid = validateProjectManifest(normalizedManifest);
+    if (!manifestValid) {
+      const errs = (validateProjectManifest.errors ?? [])
+        .map((e) => `${e.instancePath || "/"} ${e.message}`)
+        .join("; ");
+      throw new Error(`Schema validation failed for templates/project-guardrails.yaml: ${errs}`);
+    }
+
+    const pinnedBenchmarks = normalizedManifest.pinned_benchmarks as string[];
+    for (const benchmarkId of pinnedBenchmarks) {
+      if (!benchmarkIds.has(benchmarkId)) {
+        throw new Error(
+          `templates/project-guardrails.yaml references unknown benchmark id "${benchmarkId}" in pinned_benchmarks`
+        );
+      }
+    }
+
+    if (guardrailEntries.length > 0) {
+      const pinnedGuardrails = (normalizedManifest.pinned_guardrails as string[] | undefined) ?? [];
+      for (const guardrailId of pinnedGuardrails) {
+        if (!seenGuardrailIds.has(guardrailId)) {
+          throw new Error(
+            `templates/project-guardrails.yaml references unknown guardrail id "${guardrailId}" in pinned_guardrails`
+          );
+        }
+      }
+      const exceptions =
+        (normalizedManifest.exceptions as Array<{ guardrail_id: string }> | undefined) ?? [];
+      for (const ex of exceptions) {
+        if (!seenGuardrailIds.has(ex.guardrail_id)) {
+          throw new Error(
+            `templates/project-guardrails.yaml references unknown guardrail_id "${ex.guardrail_id}" in exceptions`
+          );
+        }
+      }
+    }
+  }
+
+  const serializedRegistry = JSON.stringify(registry, null, 2) + "\n";
+  const serializedGuardrails = JSON.stringify(guardrailsIndex, null, 2) + "\n";
   const registryPath = path.join(ROOT, "registry.json");
+  const guardrailsPath = path.join(ROOT, "guardrails.json");
 
   if (checkOnly) {
     if (!fs.existsSync(registryPath)) {
       throw new Error("registry.json does not exist. Run npm run build:index first.");
     }
-    const existing = fs.readFileSync(registryPath, "utf8");
-    if (existing !== serialized) {
+    if (!fs.existsSync(guardrailsPath)) {
+      throw new Error("guardrails.json does not exist. Run npm run build:index first.");
+    }
+    const existingRegistry = fs.readFileSync(registryPath, "utf8");
+    if (existingRegistry !== serializedRegistry) {
       throw new Error("registry.json is out of date with workspace files. Run npm run build:index.");
     }
+    const existingGuardrails = fs.readFileSync(guardrailsPath, "utf8");
+    if (existingGuardrails !== serializedGuardrails) {
+      throw new Error("guardrails.json is out of date with workspace files. Run npm run build:index.");
+    }
     console.log(
-      `validate:index OK — ${entries.length} benchmarks, ${externalResources.length} external resources, ${localeSummary.totalSlugsChecked} locale slugs verified.`
+      `validate:index OK — ${entries.length} benchmarks, ${guardrailEntries.length} guardrails, ${externalResources.length} external resources, ${localeSummary.totalSlugsChecked} locale slugs verified.`
     );
     return;
   }
 
-  fs.writeFileSync(registryPath, serialized, "utf8");
+  fs.writeFileSync(registryPath, serializedRegistry, "utf8");
+  fs.writeFileSync(guardrailsPath, serializedGuardrails, "utf8");
   console.log(
-    `Built registry.json — ${entries.length} benchmarks, ${externalResources.length} external resources, ${localeSummary.totalSlugsChecked} locale slugs verified.`
+    `Built registry.json & guardrails.json — ${entries.length} benchmarks, ${guardrailEntries.length} guardrails, ${externalResources.length} external resources, ${localeSummary.totalSlugsChecked} locale slugs verified.`
   );
 }
 

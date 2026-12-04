@@ -9,6 +9,7 @@
     "extract:priors": "tsx scripts/extract-en-ja-priors.ts",
     "build:index": "tsx scripts/build-index.ts",
     "validate:index": "tsx scripts/build-index.ts --check",
+    "query:guardrails": "tsx scripts/query-guardrails.ts",
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
     "typecheck": "tsc --noEmit",
