@@ -19,12 +19,16 @@ export interface Thresholds {
   jaHeadingLineHeightFloor: number;
   /** Below this JA prose line-height ratio the text reads as cramped (JA body median). */
   jaBodyLineHeightFloor: number;
+  /** Maximum JA measure in em (1em is one full-width character). */
+  jaMeasureMaxEm: number;
   /** Maximum distinct font weights on JA text. */
   jaMaxWeights: number;
   /** Allowed relative drift between paired EN and JA values. */
   parityTolerance: number;
 }
 
+/** readable-measure-and-body-line-height caps JA prose at 40em; allow a 5em tolerance before flagging. */
+const JA_MEASURE_MAX_EM = 45;
 const LH_TOLERANCE = 0.1;
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -35,6 +39,7 @@ export function thresholdsFromPriors(priors: PriorsForChecks): Thresholds {
     jaBodyLineHeightMin: t1.blh_ge16_and_body_lh.body_lh_jp_ci.mid,
     jaHeadingLineHeightFloor: round(t1.head_lh.jp_ci.mid - LH_TOLERANCE),
     jaBodyLineHeightFloor: t1.blh_ge16_and_body_lh.body_lh_jp_ci.mid,
+    jaMeasureMaxEm: JA_MEASURE_MAX_EM,
     jaMaxWeights: t1.n_weights.jp_median,
     parityTolerance: 0.05,
   };
