@@ -130,3 +130,25 @@ console.log(`PASS ${ALL_RULES.length} rules and ${ALL_PAIR_RULES.length} pair ru
   }
   console.log("PASS review-fix cases: negative tracking, feature on/off, JA family matching");
 }
+
+// --- locale-parity-drift tolerance (em-proportional and sub-pixel values) ---
+{
+  const parity = ALL_PAIR_RULES.find((r) => r.id === "locale-parity-drift")!;
+  const base = readJson("tests", "fixtures", "snapshots", "locale-parity-drift.pass.en.json") as StyleSnapshot;
+  const make = (fontSizePx: number, paint: Partial<NonNullable<StyleSnapshot["elements"][number]["paint"]>>): StyleSnapshot => ({
+    ...base,
+    elements: base.elements.map((e) => ({ ...e, fontSizePx, paint: { ...e.paint!, ...paint } })),
+  });
+  const check = (en: StyleSnapshot, ja: StyleSnapshot) => runPairRules(en, ja, { guardrails, thresholds, rules: [parity] });
+
+  // em padding: 0.5em 1em at 16px (EN) vs 15px (JA) is the same design intent.
+  assert.equal(check(make(16, { paddingPx: [8, 16, 8, 16] }), make(15, { paddingPx: [7.5, 15, 7.5, 15] })).length, 0, "em-proportional padding passes");
+  // sub-pixel rounding at identical font-size.
+  assert.equal(check(make(16, { paddingPx: [8, 16, 8, 16] }), make(16, { paddingPx: [8.2, 16, 8.2, 16] })).length, 0, "sub-pixel padding passes");
+  // genuine drift still fails.
+  assert.ok(check(make(16, { paddingPx: [8, 8, 8, 8] }), make(16, { paddingPx: [16, 16, 16, 16] })).length >= 1, "real padding drift is reported");
+  assert.ok(check(make(16, { borderRadiusPx: 8 }), make(16, { borderRadiusPx: 2 })).length >= 1, "radius drift is reported");
+  // colours stay exact.
+  assert.ok(check(make(16, { color: "rgb(17, 24, 39)" }), make(16, { color: "rgb(17, 24, 40)" })).length >= 1, "colour mismatch is reported");
+  console.log("PASS locale-parity-drift tolerance cases");
+}
