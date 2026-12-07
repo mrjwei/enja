@@ -11,6 +11,7 @@ import {
   type BenchmarkSchema,
   type GuardrailSchema,
 } from "./build-index.js";
+import { checkGolden, updateRequested, EMIT_FORMATS } from "./golden.js";
 import { collectGuardrailSourceTargets } from "./check-links.js";
 import {
   buildDesignMd,
@@ -968,6 +969,26 @@ async function runTests() {
     ["furigana", "seven-digit-postal-autofill", "wareki-seireki-dates"]
   );
   console.log("PASS [21/21] calibrateJaToEn() applies the reverse-adaptation rules and passes layer parity");
+
+  // 22. Golden-file harness: every registered emitter vs tests/golden/<fixture>/<format>/
+  const update = updateRequested();
+  const goldenTmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-golden-"));
+  try {
+    for (const format of EMIT_FORMATS) {
+      const names = checkGolden({
+        rootDir: ROOT,
+        fixture: "brand-export",
+        manifestPath: path.join("tests", "fixtures", "brands", "export", "project-guardrails.yaml"),
+        format,
+        tmpDir: goldenTmp,
+        update,
+      });
+      assert.ok(names.length > 0, `emitter ${format} wrote no files`);
+    }
+  } finally {
+    fs.rmSync(goldenTmp, { recursive: true, force: true });
+  }
+  console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 }
 
 runTests().catch((err) => {

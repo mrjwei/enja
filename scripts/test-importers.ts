@@ -254,6 +254,11 @@ function runTests() {
     assert.ok(brandRun.messages.some((m) => m.includes("fallback stack")));
     assert.ok(!brandRun.messages.includes(NO_BRAND_MESSAGE));
 
+    const onlyDtcg = exportStarter({ outDir: path.join(tmp, "only"), rootDir: ROOT, formats: ["dtcg"] });
+    assert.deepEqual(onlyDtcg.files.map((f) => path.basename(f)), ["tokens.dtcg.json"], "--format limits emitters");
+    assert.ok(!fs.existsSync(path.join(tmp, "only", "DESIGN.md")));
+    assert.throws(() => exportStarter({ outDir: path.join(tmp, "bad"), rootDir: ROOT, formats: ["nope"] }), /Unknown --format/);
+
     const plainRun = exportStarter({ outDir: path.join(tmp, "plain"), rootDir: ROOT });
     assert.ok(plainRun.messages.includes(NO_BRAND_MESSAGE), "no brand prints the placeholder message");
     assert.ok(fs.readFileSync(path.join(tmp, "plain", "tokens.dtcg.json"), "utf8").includes("1d4ed8"));

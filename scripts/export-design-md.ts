@@ -936,12 +936,51 @@ export function buildDtcgTokens(
   return tokens;
 }
 
-/** Export deterministic DESIGN.md and tokens.dtcg.json into outDir. */
+export interface EmitContext {
+  manifest: ProjectManifest;
+  benchmarks: BenchmarkIndexRecord[];
+  resolved: ResolvedGuardrails;
+  priors: EnJaPriors;
+  brand: ResolvedBrand;
+}
+
+export interface EmittedFile {
+  filename: string;
+  content: string;
+}
+
+/** Emitter registry: one entry per `--format` value. Later P3 emitters register here. */
+export const EMITTERS = {
+  "design-md-legacy": (c: EmitContext): EmittedFile => ({
+    filename: "DESIGN.md",
+    content: buildDesignMd(c.manifest, c.benchmarks, c.resolved, c.priors, c.brand),
+  }),
+  dtcg: (c: EmitContext): EmittedFile => ({
+    filename: "tokens.dtcg.json",
+    content: JSON.stringify(buildDtcgTokens(c.manifest, c.priors, c.brand), null, 2) + "\n",
+  }),
+} as const;
+
+export type EmitFormat = keyof typeof EMITTERS;
+export const EMIT_FORMATS = Object.keys(EMITTERS) as EmitFormat[];
+
+export function assertEmitFormats(formats: string[]): EmitFormat[] {
+  for (const f of formats) {
+    if (!(EMIT_FORMATS as string[]).includes(f)) {
+      throw new Error(`Unknown --format "${f}". Valid formats: ${EMIT_FORMATS.join(", ")}`);
+    }
+  }
+  return formats as EmitFormat[];
+}
+
+/** Export deterministic outputs (default: DESIGN.md and tokens.dtcg.json) into outDir. */
 export function exportStarter(options: {
   manifestPath?: string;
   outDir: string;
   rootDir?: string;
+  formats?: string[];
 }): {
+  files: string[];
   designMdPath: string;
   tokensPath: string;
   activeCount: number;
@@ -959,8 +998,9 @@ export function exportStarter(options: {
   const resolved = resolveProjectGuardrails(manifest, guardrailsIndex.guardrails);
   const resolvedManifestPath = path.isAbsolute(manifestPath) ? manifestPath : path.join(rootDir, manifestPath);
   const brand = resolveManifestBrand(manifest, path.dirname(resolvedManifestPath));
-  const designMd = buildDesignMd(manifest, benchmarks, resolved, priors, brand);
-  const dtcgTokens = buildDtcgTokens(manifest, priors, brand);
+  const formats = assertEmitFormats(options.formats?.length ? options.formats : EMIT_FORMATS);
+  const ctx: EmitContext = { manifest, benchmarks, resolved, priors, brand };
+  const emitted = [...new Set(formats)].map((f) => EMITTERS[f](ctx));
 
   const outDir = path.isAbsolute(options.outDir)
     ? options.outDir
@@ -970,10 +1010,10 @@ export function exportStarter(options: {
   const designMdPath = path.join(outDir, "DESIGN.md");
   const tokensPath = path.join(outDir, "tokens.dtcg.json");
 
-  fs.writeFileSync(designMdPath, designMd, "utf8");
-  fs.writeFileSync(tokensPath, JSON.stringify(dtcgTokens, null, 2) + "\n", "utf8");
+  for (const file of emitted) fs.writeFileSync(path.join(outDir, file.filename), file.content, "utf8");
 
   return {
+    files: emitted.map((f) => path.join(outDir, f.filename)),
     designMdPath,
     tokensPath,
     activeCount: resolved.active.length,
@@ -984,18 +1024,20 @@ export function exportStarter(options: {
 }
 
 function printHelp() {
-  console.log(`Usage: tsx scripts/export-design-md.ts --out <dir> [--manifest <path>]
+  console.log(`Usage: tsx scripts/export-design-md.ts --out <dir> [--manifest <path>] [--format <name>]...
 
 Options:
   --manifest <path>  Path to project-guardrails.yaml (default: ${DEFAULT_MANIFEST_PATH})
-  --out <dir>        Output directory for DESIGN.md and tokens.dtcg.json (required)
+  --out <dir>        Output directory (required)
+  --format <name>    Emitter to run; repeatable or comma-separated (default: all of ${EMIT_FORMATS.join(", ")})
   -h, --help         Show this help message`);
 }
 
-function parseCliArgs(argv: string[]): { help: boolean; manifestPath: string; outDir: string } {
+function parseCliArgs(argv: string[]): { help: boolean; manifestPath: string; outDir: string; formats: string[] } {
   let help = false;
   let manifestPath = DEFAULT_MANIFEST_PATH;
   let outDir = "";
+  const formats: string[] = [];
 
   const readVal = (flag: string, inlineVal: string | undefined, idx: number): [string, number] => {
     if (inlineVal !== undefined) {
@@ -1025,6 +1067,12 @@ function parseCliArgs(argv: string[]): { help: boolean; manifestPath: string; ou
       i = nextIdx;
       continue;
     }
+    if (flag === "--format") {
+      const [val, nextIdx] = readVal(flag, inlineVal, i);
+      formats.push(...val.split(",").filter(Boolean));
+      i = nextIdx;
+      continue;
+    }
     if (flag === "--out") {
       const [val, nextIdx] = readVal(flag, inlineVal, i);
       outDir = val;
@@ -1035,7 +1083,7 @@ function parseCliArgs(argv: string[]): { help: boolean; manifestPath: string; ou
     throw new Error(`Unknown flag "${token}". Run with --help for usage.`);
   }
 
-  return { help, manifestPath, outDir };
+  return { help, manifestPath, outDir, formats };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -1051,9 +1099,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const result = exportStarter({
       manifestPath: parsed.manifestPath,
       outDir: parsed.outDir,
+      formats: parsed.formats,
     });
     console.log(
-      `Exported ${result.designMdPath} and ${result.tokensPath} (${result.activeCount} active guardrails, ${result.waivedCount} waived)`
+      `Exported ${result.files.join(", ")} (${result.activeCount} active guardrails, ${result.waivedCount} waived)`
     );
     for (const message of result.messages) console.log(`note: ${message}`);
     for (const w of result.warnings) console.warn(`warning [${w.code}]${w.path ? ` ${w.path}` : ""}: ${w.message}`);
