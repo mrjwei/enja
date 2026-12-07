@@ -74,3 +74,13 @@ console.log("PASS rule-pack schema + loader");
   assert.equal(loadPack("ja-microcopy").rules.length, 2);
   assert.equal(loadPack("ja-forms").rules.length, 7);
 }
+
+// Domain packs: each rule names an existing playbook heading and a guardrail (when mapped).
+for (const id of ["fintech", "healthcare", "public-sector", "data-saas"]) {
+  for (const r of loadPack(id).rules) {
+    assert.ok(r.playbook, `${r.id} must cite a playbook section`);
+    const lines = fs.readFileSync(path.join(ROOT, "playbooks", `${r.playbook!.id}.md`), "utf8").split("\n");
+    assert.ok(lines.some((l) => l.startsWith("#") && l.includes(r.playbook!.section)), `${r.id}: heading "${r.playbook!.section}" not found in playbooks/${r.playbook!.id}.md`);
+    if (r.guardrail_id) assert.ok(ids.has(r.guardrail_id), `${r.id}: unknown guardrail ${r.guardrail_id}`);
+  }
+}
