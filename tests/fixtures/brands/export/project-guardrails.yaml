@@ -1,0 +1,15 @@
+project_name: "Kanade Console"
+locale_mode: "bilingual-en-ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+  - "color-and-contrast"
+brand:
+  tokens_path: "../design-md/DESIGN.md"
+  tokens_format: "design-md"
+  colors:
+    primary: "#2b5fd9"
+    secondary: "#6b7a99"
+  fonts:
+    latin: ["Inter", "system-ui", "sans-serif"]

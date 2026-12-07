@@ -15,6 +15,12 @@ import {
   LATIN_FONT_STACK,
 } from "../core/calibrate/en-to-ja.js";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
+import { resolveBrand, type ResolvedBrand } from "../core/brand/resolve-brand.js";
+import { importDtcgPath } from "../core/importers/dtcg.js";
+import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
+import { importCssVarsFile } from "../core/importers/css-vars.js";
+import { importDesignMdFile } from "../core/importers/design-md.js";
+import type { ImportWarning, TokenSet } from "../core/model/token-set.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
 const addFormats = addFormatsModule.default ?? addFormatsModule;
@@ -173,6 +179,38 @@ function hexToDtcgColor(hex: string) {
   };
 }
 
+/** Pick the importer from `brand.tokens_format` (or infer json/md from the extension) and read the token file. */
+export function loadBrandTokenSet(brand: ManifestBrand | undefined, baseDir: string): TokenSet | undefined {
+  if (!brand?.tokens_path) return undefined;
+  const file = path.isAbsolute(brand.tokens_path) ? brand.tokens_path : path.join(baseDir, brand.tokens_path);
+  if (!fs.existsSync(file)) {
+    throw new Error(`brand.tokens_path not found: ${file}`);
+  }
+  const ext = path.extname(file).toLowerCase();
+  const format = brand.tokens_format ?? (ext === ".json" ? "dtcg" : ext === ".md" ? "design-md" : undefined);
+  switch (format) {
+    case "dtcg":
+      return importDtcgPath(file);
+    case "tailwind-v4":
+      return importTailwindV4File(file);
+    case "css-vars":
+      return importCssVarsFile(file);
+    case "design-md":
+      return importDesignMdFile(file);
+    default:
+      throw new Error(`brand.tokens_format is required for "${brand.tokens_path}" (dtcg | tailwind-v4 | css-vars | design-md).`);
+  }
+}
+
+/** Resolve manifest brand inputs (token file + explicit colors/fonts) into exporter-ready values. */
+export function resolveManifestBrand(manifest: ProjectManifest, baseDir: string): ResolvedBrand {
+  return resolveBrand(manifest.brand, loadBrandTokenSet(manifest.brand, baseDir), {
+    locale_mode: manifest.locale_mode,
+    latin_default: LATIN_FONT_STACK,
+    ja_default: JA_FONT_STACK,
+  });
+}
+
 /** Parse, normalize, and validate a project-guardrails.yaml manifest against schema and indices. */
 export function loadAndValidateManifest(
   manifestPath: string,
@@ -316,9 +354,18 @@ export function buildDesignMd(
   manifest: ProjectManifest,
   benchmarks: BenchmarkIndexRecord[],
   resolved: ResolvedGuardrails,
-  priors: EnJaPriors
+  priors: EnJaPriors,
+  brand?: ResolvedBrand
 ): string {
   const m = computeCoreMetrics(manifest, priors);
+  const primaryHex = brand?.has_palette && brand.primary_hex ? brand.primary_hex : "#1d4ed8";
+  const fmtStack = (stack: readonly string[]) =>
+    stack.map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ");
+  const latinStackCss = fmtStack(brand?.latin_stack ?? LATIN_FONT_STACK);
+  const jaStackCss = fmtStack(brand?.ja_stack ?? JA_FONT_STACK);
+  const brandNote = brand?.has_palette
+    ? `- **Brand Palette:** Primary action and focus ring use the supplied brand color \`${primaryHex}\` (source: \`${brand.source_format}\`); neutral and status roles stay on the starter scale.\n`
+    : "";
   const clusterTarget =
     manifest.surface_scope === "marketing"
       ? "Cluster 1 (`convergent-functional`) or Cluster 4 (`pill-consumer` for consumer CTAs only)"
@@ -398,13 +445,13 @@ All UI color values must reference W3C DTCG 2025.10 tokens in \`tokens.dtcg.json
 | Subtle Surface | \`color.semantic.surface.subtle\` | \`#f8fafc\` | Secondary regions, zebra rows, sidebars |
 | Primary Text | \`color.semantic.text.primary\` | \`#0f172a\` | Body copy and headings (\`>= 15:1\` on canvas) |
 | Secondary Text | \`color.semantic.text.secondary\` | \`#475569\` | Captions, metadata, helper text (\`>= 4.5:1\` WCAG AA) |
-| Primary Action | \`color.semantic.accent.primary\` | \`#1d4ed8\` | Primary buttons, active navigation (\`>= 4.5:1\` with white text) |
+| Primary Action | \`color.semantic.accent.primary\` | \`${primaryHex}\` | Primary buttons, active navigation (\`>= 4.5:1\` with white text) |
 | Control Border | \`color.semantic.border.control\` | \`#64748b\` | Input/checkbox boundaries (\`>= 3:1\` WCAG 2.2 SC 1.4.11) |
 | Hairline Divider | \`color.semantic.border.subtle\` | \`#cbd5e1\` | Non-interactive card and table gridlines |
-| Focus Ring | \`color.semantic.border.focus\` | \`#1d4ed8\` | 2px–3px high-contrast keyboard focus outline |
+| Focus Ring | \`color.semantic.border.focus\` | \`${primaryHex}\` | 2px–3px high-contrast keyboard focus outline |
 | Status: Info / Success / Warning / Danger | \`color.semantic.status.*\` | \`#0369a1\` / \`#15803d\` / \`#b45309\` / \`#b91c1c\` | Always paired with explicit icon or text label (never color alone) |
 
-- **EN↔JA Chromaticity Calibration:** Matched empirical priors show Japanese layouts lower saturated surface fill (\`chromatic_share\`: \`${priors.tier1_invariant_shifts.chromaticity.chromatic_share.en_mean}\` EN → \`${priors.tier1_invariant_shifts.chromaticity.chromatic_share.jp_mean}\` JA) and lower mean chroma (\`${priors.tier1_invariant_shifts.chromaticity.mean_chroma.en_mean}\` EN → \`${priors.tier1_invariant_shifts.chromaticity.mean_chroma.jp_mean}\` JA). Keep functional surfaces neutral and reserve high-chroma accents for primary actions and semantic alerts.
+${brandNote}- **EN↔JA Chromaticity Calibration:** Matched empirical priors show Japanese layouts lower saturated surface fill (\`chromatic_share\`: \`${priors.tier1_invariant_shifts.chromaticity.chromatic_share.en_mean}\` EN → \`${priors.tier1_invariant_shifts.chromaticity.chromatic_share.jp_mean}\` JA) and lower mean chroma (\`${priors.tier1_invariant_shifts.chromaticity.mean_chroma.en_mean}\` EN → \`${priors.tier1_invariant_shifts.chromaticity.mean_chroma.jp_mean}\` JA). Keep functional surfaces neutral and reserve high-chroma accents for primary actions and semantic alerts.
 
 ## 3. Typography Rules
 
@@ -432,7 +479,7 @@ Never port Latin display defaults 1:1 into Japanese UI. Multi-stroke kanji lack 
 
 \`\`\`css
 :root {
-  --font-sans: ${LATIN_FONT_STACK.map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ")};
+  --font-sans: ${latinStackCss};
   --lh-heading: ${m.enHeadLh};
   --lh-body: ${m.enBodyLh};
   --lh-body-dense: ${m.jaBodyDenseLh};
@@ -441,7 +488,7 @@ Never port Latin display defaults 1:1 into Japanese UI. Multi-stroke kanji lack 
 
 /* ja mode: overrides only script-dependent custom properties. */
 :lang(ja) {
-  --font-sans: ${JA_FONT_STACK.map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ")};
+  --font-sans: ${jaStackCss};
   --lh-heading: ${m.jaHeadLh};
   --lh-body: ${m.jaBodyProseLh};
   font-family: var(--font-sans);
@@ -548,9 +595,40 @@ function withJaMode<T extends object>(
 /** Generate a W3C Design Tokens Community Group (DTCG) 2025.10 compliant tokens.dtcg.json object. */
 export function buildDtcgTokens(
   manifest: ProjectManifest,
-  priors: EnJaPriors
+  priors: EnJaPriors,
+  brand?: ResolvedBrand
 ): Record<string, unknown> {
   const m = computeCoreMetrics(manifest, priors);
+  const brandPalette = brand?.has_palette && brand.primary_hex ? brand : undefined;
+  const accentRef = brandPalette ? "{color.primitive.brand.primary}" : "{color.primitive.blue.700}";
+  const accentHoverRef = brandPalette
+    ? brandPalette.hover_hex
+      ? "{color.primitive.brand.hover}"
+      : "{color.primitive.brand.primary}"
+    : "{color.primitive.blue.800}";
+  const accentPrimitives: Record<string, unknown> = brandPalette
+    ? {
+        brand: {
+          primary: { $type: "color", $value: hexToDtcgColor(brandPalette.primary_hex!) },
+          ...(brandPalette.hover_hex
+            ? { hover: { $type: "color", $value: hexToDtcgColor(brandPalette.hover_hex) } }
+            : {}),
+          ...Object.fromEntries(
+            Object.entries(brandPalette.extra_colors).map(([name, hex]) => [
+              name,
+              { $type: "color", $value: hexToDtcgColor(hex) },
+            ])
+          ),
+        },
+      }
+    : {
+        blue: {
+          "700": { $type: "color", $value: hexToDtcgColor("#1d4ed8") },
+          "800": { $type: "color", $value: hexToDtcgColor("#1e40af") },
+        },
+      };
+  const latinStack = brand ? [...brand.latin_stack] : [...LATIN_FONT_STACK];
+  const jaStack = brand ? [...brand.ja_stack] : [...JA_FONT_STACK];
 
   const tokens: Record<string, unknown> = {
     $description:
@@ -565,6 +643,15 @@ export function buildDtcgTokens(
         empirical_sector: manifest.empirical_sector,
         priors_scope: priors.meta.scope,
         pinned_benchmarks: manifest.pinned_benchmarks ?? [],
+        ...(brand && (brandPalette || brand.ja_fallback_override)
+          ? {
+              brand: {
+                palette: brandPalette ? "supplied" : "placeholder",
+                ...(brand.source_format ? { source_format: brand.source_format } : {}),
+              },
+            }
+          : {}),
+        ...(brand?.ja_fallback_override ? { layer_overrides: [brand.ja_fallback_override] } : {}),
       },
     },
     color: {
@@ -578,10 +665,7 @@ export function buildDtcgTokens(
           "600": { $type: "color", $value: hexToDtcgColor("#475569") },
           "950": { $type: "color", $value: hexToDtcgColor("#0f172a") },
         },
-        blue: {
-          "700": { $type: "color", $value: hexToDtcgColor("#1d4ed8") },
-          "800": { $type: "color", $value: hexToDtcgColor("#1e40af") },
-        },
+        ...accentPrimitives,
         sky: {
           "700": { $type: "color", $value: hexToDtcgColor("#0369a1") },
         },
@@ -643,18 +727,18 @@ export function buildDtcgTokens(
           },
           focus: {
             $type: "color",
-            $value: "{color.primitive.blue.700}",
+            $value: accentRef,
             $description: "Keyboard focus ring color (>= 3:1 against adjacent surfaces).",
           },
         },
         accent: {
           primary: {
             $type: "color",
-            $value: "{color.primitive.blue.700}",
+            $value: accentRef,
           },
           hover: {
             $type: "color",
-            $value: "{color.primitive.blue.800}",
+            $value: accentHoverRef,
           },
         },
         status: {
@@ -670,10 +754,10 @@ export function buildDtcgTokens(
         sans: withJaMode(
           {
             $type: "fontFamily",
-            $value: [...LATIN_FONT_STACK],
+            $value: latinStack,
             $description: "Base UI family. The ja mode swaps in a cross-OS Japanese gothic fallback stack paired with Latin UI metrics.",
           },
-          [...JA_FONT_STACK]
+          jaStack
         ),
         mono: {
           $type: "fontFamily",
@@ -857,7 +941,14 @@ export function exportStarter(options: {
   manifestPath?: string;
   outDir: string;
   rootDir?: string;
-}): { designMdPath: string; tokensPath: string; activeCount: number; waivedCount: number } {
+}): {
+  designMdPath: string;
+  tokensPath: string;
+  activeCount: number;
+  waivedCount: number;
+  messages: string[];
+  warnings: ImportWarning[];
+} {
   const rootDir = options.rootDir ?? ROOT;
   const manifestPath = options.manifestPath ?? DEFAULT_MANIFEST_PATH;
   const { manifest, benchmarks, guardrailsIndex, priors } = loadAndValidateManifest(
@@ -866,8 +957,10 @@ export function exportStarter(options: {
   );
 
   const resolved = resolveProjectGuardrails(manifest, guardrailsIndex.guardrails);
-  const designMd = buildDesignMd(manifest, benchmarks, resolved, priors);
-  const dtcgTokens = buildDtcgTokens(manifest, priors);
+  const resolvedManifestPath = path.isAbsolute(manifestPath) ? manifestPath : path.join(rootDir, manifestPath);
+  const brand = resolveManifestBrand(manifest, path.dirname(resolvedManifestPath));
+  const designMd = buildDesignMd(manifest, benchmarks, resolved, priors, brand);
+  const dtcgTokens = buildDtcgTokens(manifest, priors, brand);
 
   const outDir = path.isAbsolute(options.outDir)
     ? options.outDir
@@ -885,6 +978,8 @@ export function exportStarter(options: {
     tokensPath,
     activeCount: resolved.active.length,
     waivedCount: resolved.waived.length,
+    messages: brand.messages,
+    warnings: brand.warnings,
   };
 }
 
@@ -960,6 +1055,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(
       `Exported ${result.designMdPath} and ${result.tokensPath} (${result.activeCount} active guardrails, ${result.waivedCount} waived)`
     );
+    for (const message of result.messages) console.log(`note: ${message}`);
+    for (const w of result.warnings) console.warn(`warning [${w.code}]${w.path ? ` ${w.path}` : ""}: ${w.message}`);
   } catch (err) {
     console.error("export-design-md failed:", err instanceof Error ? err.message : String(err));
     process.exit(1);
