@@ -1,3 +1,4 @@
+import type { ManualItem } from "./dispatch.js";
 import type { Finding } from "./rules/index.js";
 
 export interface GuardrailDetail {
@@ -14,6 +15,8 @@ export interface ReportInput {
   /** Data URIs keyed by locale. */
   screenshots: Partial<Record<"en" | "ja", string>>;
   guardrails: GuardrailDetail[];
+  /** Manual rules to review by hand; shown as needs-review, never as passed. */
+  manual?: ManualItem[];
   /** Prefix for guardrail links, e.g. a repo blob URL or file:// root; must end with "/". */
   guardrailBase: string;
 }
@@ -40,6 +43,15 @@ export function renderHtmlReport(input: ReportInput): string {
       return `<tr class="${esc(f.severity)}"><td>${esc(f.severity)}</td><td><code>${esc(f.ruleId)}</code></td><td><code>${esc(f.selector)}</code> <small>[${esc(f.lang || "-")}]</small></td><td>${esc(f.message)}<br><small>observed ${esc(f.observed ?? "")} / expected ${esc(f.expected ?? "")}</small></td><td>${link}</td></tr>`;
     })
     .join("\n");
+  const manualItems = new Map<string, ManualItem>();
+  for (const m of input.manual ?? []) if (!manualItems.has(m.ruleId)) manualItems.set(m.ruleId, m);
+  const manualHtml = manualItems.size
+    ? `<h2>Needs review / 要確認 (${manualItems.size})</h2>
+<p>These rules cannot be checked automatically; they are not counted as passed. / 自動判定できないため、合格には含まれません。</p>
+<ul>
+${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> <code>${esc(m.ruleId)}</code> ${esc(m.title)} <span lang="ja">/ ${esc(m.title_ja)}</span></li>`).join("\n")}
+</ul>`
+    : "";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>dsb check report</title>
 <style>
@@ -63,6 +75,7 @@ ${rows}
 </tbody></table>`
     : "<p>No findings. / 検出なし。</p>"
 }
+${manualHtml}
 </body></html>
 `;
 }

@@ -212,6 +212,7 @@ async function main() {
       summary: result.summary,
       screenshots: result.screenshots,
       guardrails: details,
+      manual: result.manual,
       guardrailBase: pathToFileURL(ROOT).href + "/",
     }),
   );

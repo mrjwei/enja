@@ -64,6 +64,7 @@ try {
   assert.ok(core.report.manual.length > 0 && !core.report.findings.some((f: { ruleId: string }) => f.ruleId.startsWith("review-")), "core manual rules are a checklist only");
   const nonAxe = (r: any) => r.report.findings.filter((f: { ruleId: string }) => !f.ruleId.startsWith("axe")).length;
   assert.equal(nonAxe(core), nonAxe(bad), "core adds only axe findings to the native set");
+  assert.ok(fs.readFileSync(path.join(tmp, "core.html"), "utf8").includes("Needs review"), "HTML report lists manual rules as needs-review");
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
