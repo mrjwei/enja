@@ -14,10 +14,12 @@
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
     "test:importers": "tsx scripts/test-importers.ts",
+    "lint:design-md": "tsx scripts/lint-design-md.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run validate:index"
+    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run lint:design-md && npm run validate:index"
   },
   "devDependencies": {
+    "@google/design.md": "0.4.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.2",
     "ajv": "^8.17.1",
