@@ -39,6 +39,7 @@ export type ImportWarningCode =
   | "alias-cycle"
   | "missing-type"
   | "invalid-value"
+  | "unsupported-value"
   | "mode-mismatch"
   | "low-contrast";
 

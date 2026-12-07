@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Synthetic brand "Kanade" for importer tests. Original values only. */
+@theme {
+  --color-*: initial;
+  --color-brand-500: #2b5fd9;
+  --color-brand-600: oklch(52% 0.19 262);
+  --color-accent: oklch(0.72 0.17 45 / 80%);
+  --color-action: var(--color-brand-500);
+  --color-ink: #1c2330;
+  --color-glow: rgb(10 20 30);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-jp: "Noto Sans JP", "Hiragino Sans", sans-serif;
+  --font-weight-heading: 700;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.02em;
+
+  --leading-snug: 1.375;
+  --tracking-tight: -0.025em;
+
+  --radius-control: 6px;
+  --radius-card: 0.75rem;
+
+  --spacing: 0.25rem;
+  --spacing-gutter: 1.5rem;
+
+  --breakpoint-md: 48rem;
+  --animate-fade: fade 1s ease;
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  --color-after-keyframes: #102030;
+}
+
+@layer base {
+  :root { --not-a-theme-var: 1; }
+}

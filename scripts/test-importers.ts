@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
 import { importDtcg, importDtcgPath } from "../core/importers/dtcg.js";
 import type { TokenSet } from "../core/model/token-set.js";
 
@@ -54,6 +55,26 @@ function runTests() {
   assert.equal(fp.get("color.text.body")?.alias_of, "color.ink");
   assert.ok(figma.warnings.some((w) => w.code === "mode-mismatch" && w.path === "color.extra"));
   console.log("PASS [2] Figma per-mode export merges into default + modes");
+
+  // 3. Tailwind v4 @theme importer
+  const twDir = path.join(BRANDS, "tailwind-v4");
+  const tw = importTailwindV4File(path.join(twDir, "theme.css"));
+  matchSnapshot(path.join(twDir, "tokenset.snapshot.json"), tw);
+  const tp = new Map(tw.tokens.map((t) => [t.path, t]));
+  assert.equal(tw.source_format, "tailwind-v4");
+  assert.equal(tp.get("color.action")?.alias_of, "color.brand.500");
+  assert.deepEqual(tp.get("color.action")?.value, tp.get("color.brand.500")?.value);
+  assert.deepEqual(tp.get("font.family.sans")?.value, ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]);
+  assert.equal(tp.get("font.weight.heading")?.value, 700);
+  assert.equal(tp.get("font.lineHeight.display")?.value, 1.2);
+  assert.deepEqual(tp.get("font.letterSpacing.display")?.value, { value: -0.02, unit: "em" });
+  assert.deepEqual(tp.get("space.base")?.value, { value: 0.25, unit: "rem" });
+  assert.equal((tp.get("color.brand.600")?.value as { colorSpace: string }).colorSpace, "oklch");
+  assert.ok(!tp.has("color.*") && !tp.has("breakpoint.md"), "resets and unmapped namespaces are not tokens");
+  assert.ok(!tw.tokens.some((t) => t.path.includes("not-a-theme-var")), "vars outside @theme are ignored");
+  assert.ok(tw.warnings.some((w) => w.code === "unsupported-value" && w.path === "color.glow"));
+  assert.ok(tw.warnings.some((w) => w.path === "--breakpoint-md"));
+  console.log(`PASS [3] Tailwind v4 importer matches snapshot (${tw.tokens.length} tokens, ${tw.warnings.length} warnings)`);
 }
 
 try {

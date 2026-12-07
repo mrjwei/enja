@@ -1,0 +1,211 @@
+{
+  "source_format": "tailwind-v4",
+  "modes": [
+    "default"
+  ],
+  "tokens": [
+    {
+      "path": "color.accent",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.72,
+          0.17,
+          45
+        ],
+        "alpha": 0.8
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.action",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color",
+      "alias_of": "color.brand.500"
+    },
+    {
+      "path": "color.after.keyframes",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.063,
+          0.125,
+          0.188
+        ],
+        "hex": "#102030"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.brand.500",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.brand.600",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.52,
+          0.19,
+          262
+        ]
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.glow",
+      "value": "rgb(10 20 30)",
+      "type": "color"
+    },
+    {
+      "path": "color.ink",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.11,
+          0.137,
+          0.188
+        ],
+        "hex": "#1c2330"
+      },
+      "type": "color"
+    },
+    {
+      "path": "font.family.jp",
+      "value": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.family.sans",
+      "value": [
+        "Inter",
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.letterSpacing.display",
+      "value": {
+        "value": -0.02,
+        "unit": "em"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.letterSpacing.tight",
+      "value": {
+        "value": -0.025,
+        "unit": "em"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.lineHeight.body",
+      "value": 1.6,
+      "type": "number"
+    },
+    {
+      "path": "font.lineHeight.display",
+      "value": 1.2,
+      "type": "number"
+    },
+    {
+      "path": "font.lineHeight.snug",
+      "value": 1.375,
+      "type": "number"
+    },
+    {
+      "path": "font.size.body",
+      "value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.size.display",
+      "value": {
+        "value": 2.5,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.weight.heading",
+      "value": 700,
+      "type": "fontWeight"
+    },
+    {
+      "path": "radius.card",
+      "value": {
+        "value": 0.75,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "radius.control",
+      "value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.base",
+      "value": {
+        "value": 0.25,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.gutter",
+      "value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "unsupported-value",
+      "path": "--breakpoint-md",
+      "message": "--breakpoint-md is outside the supported @theme namespaces and was skipped"
+    },
+    {
+      "code": "unsupported-value",
+      "path": "--animate-fade",
+      "message": "--animate-fade is outside the supported @theme namespaces and was skipped"
+    },
+    {
+      "code": "unsupported-value",
+      "path": "color.glow",
+      "message": "Could not read color \"rgb(10 20 30)\"; kept as raw string"
+    }
+  ]
+}
