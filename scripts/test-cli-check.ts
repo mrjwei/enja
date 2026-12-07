@@ -98,6 +98,19 @@ try {
     for (const r of loadPack(pack).rules) assert.ok(fired.has(r.id), `${pack}-bad.html triggers ${r.id}`);
     assert.equal(good.report.findings.length, 0, `${pack}-good.html is clean (${JSON.stringify(good.report.findings)})`);
   }
+  // Team-local pack: the manifest lists ./acme.yaml (resolved against the manifest) next to a built-in pack
+  const manifestRun = (page: string, out: string) =>
+    new Promise<{ status: number | null; report: any }>((resolve) => {
+      const reportPath = path.join(tmp, out);
+      spawn(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "check.ts"), `${base}/${page}`, "--manifest", path.join(ROOT, "tests", "fixtures", "rules", "acme-manifest.yaml"), "--no-screenshots", "--out", reportPath], { cwd: tmp, stdio: "ignore" }).on("close", (status) =>
+        resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")) }),
+      );
+    });
+  const acmeBad = await manifestRun("acme-bad.html", "acme-bad.json");
+  const acmeGood = await manifestRun("acme-good.html", "acme-good.json");
+  const acmeFired = new Set(acmeBad.report.findings.map((f: { ruleId: string }) => f.ruleId));
+  for (const id of ["acme-banned-words", "acme-glossary", "acme-primary-button-class"]) assert.ok(acmeFired.has(id), `acme-bad.html triggers local rule ${id}`);
+  assert.equal(acmeGood.report.findings.length, 0, `acme-good.html is clean (${JSON.stringify(acmeGood.report.findings)})`);
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");

@@ -17,6 +17,7 @@ import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresh
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
 import { dispatchRules, type ManualItem } from "../core/check/dispatch.js";
 import { loadPacks, type PackRule } from "../core/rules/load.js";
+import { loadManifestRuleConfig } from "../core/rules/manifest.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -37,6 +38,8 @@ export interface CheckOptions {
   a11y?: boolean;
   /** Rule packs (built-in ids or file paths) whose rules run per locale in the same session. */
   rulePacks?: string[];
+  /** project-guardrails.yaml whose `rule_packs` are added; local pack paths resolve relative to it. */
+  manifest?: string;
 }
 
 export interface CheckResult {
@@ -89,7 +92,15 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const screenshots: CheckResult["screenshots"] = {};
     const shoot = options.screenshots ?? false;
     const a11y = options.a11y ?? false;
-    const packRules: PackRule[] = options.rulePacks?.length ? loadPacks(options.rulePacks) : [];
+    const packRules: PackRule[] = [];
+    if (options.manifest) {
+      const cfg = loadManifestRuleConfig(options.manifest);
+      packRules.push(...loadPacks(cfg.rulePacks, cfg.baseDir));
+    }
+    if (options.rulePacks?.length) {
+      const have = new Set(packRules.map((r) => r.id));
+      packRules.push(...loadPacks(options.rulePacks).filter((r) => !have.has(r.id)));
+    }
     const packFindings: Finding[] = [];
     const manual: ManualItem[] = [];
     const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
@@ -154,6 +165,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   let screenshots = true;
   let a11y = false;
   const rulePacks: string[] = [];
+  let manifest: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -169,12 +181,13 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--no-screenshots") screenshots = false;
     else if (a === "--a11y") a11y = true;
     else if (a === "--rule-pack") rulePacks.push(next());
+    else if (a === "--manifest") manifest = next();
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (!url) url = a;
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode, screenshots, a11y, rulePacks }, out };
+  return { options: { url, mode, screenshots, a11y, rulePacks, manifest }, out };
 }
 
 const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -185,6 +198,7 @@ const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> 
   --out <file>         JSON report path (default: dsb-report.json); the HTML report is written beside it
   --a11y               Also run axe-core (WCAG 2.2 AA) per locale; violations join the findings as axe:<rule>
   --rule-pack <ref>    Also run a rule pack (built-in id or .yaml/.json path); repeatable. manual rules are listed, not judged
+  --manifest <file>    Use rule_packs from a project-guardrails.yaml (built-in ids or ./local.yaml paths relative to it)
   --no-screenshots     Skip screenshots (HTML report has the findings table only)
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;
