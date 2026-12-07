@@ -1,0 +1,121 @@
+/**
+ * In-page collector. `collectStyleSnapshot` is SELF-CONTAINED: it references no
+ * module-scope identifiers, so `page.evaluate(collectStyleSnapshot)` (which
+ * serialises the function source) works. Do not add imports of runtime values.
+ */
+import type { StyleSnapshot } from "./snapshot.js";
+
+export function collectStyleSnapshot(): StyleSnapshot {
+  const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "HEAD", "TITLE", "META", "LINK", "SVG", "CANVAS"]);
+  const CONTROL_TAGS = new Set(["BUTTON", "INPUT", "SELECT", "TEXTAREA", "LABEL", "SUMMARY", "OPTION"]);
+  const CONTROL_ROLES = new Set(["button", "link", "tab", "menuitem", "checkbox", "radio", "switch", "textbox", "combobox"]);
+  const ctx = document.createElement("canvas").getContext("2d");
+  const px = (v: string, fallback: number | null): number | null => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const roleOf = (el: Element): "heading" | "body" | "control" | "table-cell" => {
+    const aria = el.getAttribute("role");
+    if (/^H[1-6]$/.test(el.tagName) || aria === "heading") return "heading";
+    if (CONTROL_TAGS.has(el.tagName) || el.tagName === "A" || (aria && CONTROL_ROLES.has(aria))) return "control";
+    if (el.tagName === "TD" || el.tagName === "TH" || aria === "cell" || aria === "gridcell" || aria === "columnheader") return "table-cell";
+    return "body";
+  };
+  const selectorOf = (el: Element): string => {
+    const parts: string[] = [];
+    let cur: Element | null = el;
+    while (cur && cur !== document.documentElement && parts.length < 4) {
+      if (cur.id) {
+        parts.unshift(`#${cur.id}`);
+        break;
+      }
+      const tag = cur.tagName.toLowerCase();
+      const parent: Element | null = cur.parentElement;
+      const same = parent ? Array.from(parent.children).filter((c) => c.tagName === cur!.tagName) : [];
+      parts.unshift(same.length > 1 ? `${tag}:nth-of-type(${same.indexOf(cur) + 1})` : tag);
+      cur = parent;
+    }
+    return parts.join(" > ");
+  };
+  const ownText = (el: Element): string => {
+    let t = "";
+    el.childNodes.forEach((n) => {
+      if (n.nodeType === 3) t += n.textContent ?? "";
+    });
+    return t.replace(/\s+/g, " ").trim();
+  };
+  const families = (v: string): string[] =>
+    v
+      .split(",")
+      .map((f) => f.trim().replace(/^["']|["']$/g, ""))
+      .filter(Boolean);
+
+  const elements: StyleSnapshot["elements"] = [];
+  for (const el of Array.from(document.body.querySelectorAll("*"))) {
+    if (SKIP.has(el.tagName.toUpperCase())) continue;
+    const text = ownText(el);
+    const isField = el.tagName === "INPUT" || el.tagName === "TEXTAREA";
+    const fieldText = isField ? (el.getAttribute("placeholder") ?? "") || (el as HTMLInputElement).value : "";
+    if (!text && !fieldText) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse") continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+
+    const fontSizePx = px(cs.fontSize, 16) as number;
+    const lineHeightPx = cs.lineHeight === "normal" ? null : px(cs.lineHeight, null);
+    let chPx = fontSizePx * 0.5;
+    if (ctx) {
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const w = ctx.measureText("0").width;
+      if (w > 0) chPx = w;
+    }
+    const padX = (px(cs.paddingLeft, 0) as number) + (px(cs.paddingRight, 0) as number);
+    const borderX = (px(cs.borderLeftWidth, 0) as number) + (px(cs.borderRightWidth, 0) as number);
+    const inlinePx = Math.max(0, rect.width - padX - borderX);
+    const round = (n: number, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
+
+    elements.push({
+      selector: selectorOf(el),
+      tag: el.tagName.toLowerCase(),
+      lang: el.closest("[lang]")?.getAttribute("lang") ?? "",
+      role: roleOf(el),
+      text: (text || fieldText).slice(0, 80),
+      fontSizePx,
+      lineHeightPx: lineHeightPx === null ? null : round(lineHeightPx),
+      lineHeightRatio: lineHeightPx === null ? null : round(lineHeightPx / fontSizePx),
+      letterSpacingPx: cs.letterSpacing === "normal" ? 0 : (px(cs.letterSpacing, 0) as number),
+      fontFamily: cs.fontFamily,
+      fontFamilies: families(cs.fontFamily),
+      fontWeight: px(cs.fontWeight, 400) as number,
+      fontStyle: cs.fontStyle,
+      fontFeatureSettings: cs.fontFeatureSettings,
+      fontVariantNumeric: cs.fontVariantNumeric,
+      fontKerning: cs.fontKerning,
+      lineBreak: cs.lineBreak,
+      wordBreak: cs.wordBreak,
+      overflowWrap: cs.overflowWrap,
+      textAlign: cs.textAlign,
+      inlineSize: { px: round(inlinePx), em: round(inlinePx / fontSizePx), ch: round(inlinePx / chPx) },
+      scrollWidth: (el as HTMLElement).scrollWidth,
+      clientWidth: (el as HTMLElement).clientWidth,
+      box: { x: round(rect.x), y: round(rect.y), width: round(rect.width), height: round(rect.height) },
+    });
+  }
+  return {
+    version: 1,
+    url: location.href,
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    documentLang: document.documentElement.getAttribute("lang") ?? "",
+    elements,
+  };
+}
+
+/**
+ * Evaluate-ready source: `await page.evaluate(collectorScript())`. Transpilers
+ * (tsx/esbuild) may wrap named functions in a `__name` helper that does not
+ * exist in the page, so the script defines a no-op shim first.
+ */
+export function collectorScript(): string {
+  return `(() => { const __name = (f) => f; return (${collectStyleSnapshot.toString()})(); })()`;
+}
