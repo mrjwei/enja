@@ -1,0 +1,199 @@
+{
+  "source_format": "design-md",
+  "modes": [
+    "default"
+  ],
+  "tokens": [
+    {
+      "path": "color.action",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color",
+      "alias_of": "color.primary"
+    },
+    {
+      "path": "color.on-surface",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.11,
+          0.137,
+          0.188
+        ],
+        "hex": "#1c2330"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.primary",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.secondary",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.42,
+          0.478,
+          0.6
+        ],
+        "hex": "#6b7a99"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.surface",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      },
+      "type": "color"
+    },
+    {
+      "path": "font.family.body-md",
+      "value": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.family.headline-lg",
+      "value": [
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.family.label-sm",
+      "value": [
+        "Inter"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.letterSpacing.headline-lg",
+      "value": {
+        "value": -0.02,
+        "unit": "em"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.lineHeight.body-md",
+      "value": 1.7,
+      "type": "number"
+    },
+    {
+      "path": "font.lineHeight.headline-lg",
+      "value": 1.25,
+      "type": "number"
+    },
+    {
+      "path": "font.lineHeight.label-sm",
+      "value": 1.4,
+      "type": "number"
+    },
+    {
+      "path": "font.size.body-md",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.size.headline-lg",
+      "value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.size.label-sm",
+      "value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.weight.body-md",
+      "value": 400,
+      "type": "fontWeight"
+    },
+    {
+      "path": "font.weight.headline-lg",
+      "value": 700,
+      "type": "fontWeight"
+    },
+    {
+      "path": "font.weight.label-sm",
+      "value": 500,
+      "type": "fontWeight"
+    },
+    {
+      "path": "radius.md",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "radius.sm",
+      "value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.md",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.sm",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "type": "dimension"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "unsupported-value",
+      "path": "typography.label-sm.textTransform",
+      "message": "Typography property \"textTransform\" is not mapped and was skipped"
+    }
+  ]
+}

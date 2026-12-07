@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { importDesignMd, importDesignMdFile } from "../core/importers/design-md.js";
 import { importCssVarsFile } from "../core/importers/css-vars.js";
 import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
 import { importDtcg, importDtcgPath } from "../core/importers/dtcg.js";
@@ -97,6 +98,25 @@ function runTests() {
   assert.equal((cp.get("color.text")?.value as { hex: string }).hex, "#1c2330", "only :root is read, not .dark");
   assert.ok(css.warnings.some((w) => w.path === "--z-modal") && css.warnings.some((w) => w.path === "--shadow-card"));
   console.log(`PASS [4] CSS custom-properties importer matches snapshot (${css.tokens.length} tokens, ${css.warnings.length} warnings)`);
+
+  // 5. Google-spec DESIGN.md front-matter importer
+  const mdDir = path.join(BRANDS, "design-md");
+  const md = importDesignMdFile(path.join(mdDir, "DESIGN.md"));
+  matchSnapshot(path.join(mdDir, "tokenset.snapshot.json"), md);
+  const mp = new Map(md.tokens.map((t) => [t.path, t]));
+  assert.equal(md.source_format, "design-md");
+  assert.equal(mp.get("color.action")?.alias_of, "color.primary");
+  assert.deepEqual(mp.get("radius.md")?.value, { value: 8, unit: "px" });
+  assert.deepEqual(mp.get("space.sm")?.value, { value: 8, unit: "px" });
+  assert.equal(mp.get("font.lineHeight.headline-lg")?.value, 1.25, "px line height becomes a ratio");
+  assert.equal(mp.get("font.lineHeight.label-sm")?.value, 1.4, "percentage line height becomes a ratio");
+  assert.equal(mp.get("font.weight.body-md")?.value, 400, "string weight becomes a number");
+  assert.deepEqual(mp.get("font.family.headline-lg")?.value, ["Inter", "system-ui", "sans-serif"]);
+  assert.deepEqual(mp.get("font.letterSpacing.headline-lg")?.value, { value: -0.02, unit: "em" });
+  assert.ok(md.warnings.some((w) => w.path === "typography.label-sm.textTransform"));
+  assert.ok(!md.tokens.some((t) => t.path.startsWith("components")), "components are not tokens");
+  assert.throws(() => importDesignMd("# Just prose, no front matter"), /YAML mapping/, "prose-only input is rejected");
+  console.log(`PASS [5] DESIGN.md importer matches snapshot (${md.tokens.length} tokens, ${md.warnings.length} warnings)`);
 }
 
 try {
