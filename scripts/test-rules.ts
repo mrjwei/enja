@@ -4,7 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStyleSnapshot, type StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
-import { RULES, isJa, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
+import { ALL_RULES } from "../core/check/rules/all.js";
+import { isJa, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
@@ -17,7 +18,7 @@ const thresholds = thresholdsFromPriors(priors);
 assert.equal(thresholds.jaHeadingLineHeightMin, 1.4);
 
 // Registered rules must map to real guardrails.
-assert.deepEqual(unmappedRules(RULES, guardrails), [], "every registered rule maps to an existing guardrail id");
+assert.deepEqual(unmappedRules(ALL_RULES, guardrails), [], "every registered rule maps to an existing guardrail id");
 
 // Trivial rule: JA heading line-height below the prior median.
 const trivial: Rule = {
@@ -43,6 +44,18 @@ for (const f of files) {
   assert.deepEqual(validateStyleSnapshot(snap), [], `${f} validates`);
 }
 
+// Every shipped rule: <rule-id>.pass.json yields no finding for it, <rule-id>.fail.json yields at least one.
+for (const rule of ALL_RULES) {
+  for (const kind of ["pass", "fail"] as const) {
+    const file = `${rule.id}.${kind}.json`;
+    assert.ok(files.includes(file), `missing fixture ${file}`);
+    const s = readJson("tests", "fixtures", "snapshots", file) as StyleSnapshot;
+    const found = runRules(s, { guardrails, thresholds, rules: [rule] });
+    if (kind === "pass") assert.equal(found.length, 0, `${file}: ${JSON.stringify(found)}`);
+    else assert.ok(found.length >= 1 && found.every((f) => f.ruleId === rule.id), `${file} must trigger ${rule.id}`);
+  }
+}
+
 const snap = readJson("tests", "fixtures", "snapshots", "trivial-ja-heading.json") as StyleSnapshot;
 const findings = runRules(snap, { guardrails, thresholds, rules: [trivial] });
 assert.equal(findings.length, 1, "only the JA heading is flagged");
@@ -54,4 +67,4 @@ assert.throws(
   () => runRules(snap, { guardrails, thresholds, rules: [{ ...trivial, guardrailId: "does-not-exist" }] }),
   /unknown guardrails/,
 );
-console.log(`PASS rule engine runs on ${files.length} stored snapshot(s) without a browser`);
+console.log(`PASS ${ALL_RULES.length} rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);

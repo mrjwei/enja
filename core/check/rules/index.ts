@@ -41,19 +41,10 @@ export interface Rule {
 /** True for elements whose effective language is Japanese. */
 export const isJa = (el: TextElementSnapshot): boolean => el.lang.toLowerCase().split("-")[0] === "ja";
 
-/** Rules register themselves here via `registerRule`; P4-3 onward add entries. */
-export const RULES: Rule[] = [];
-
-export function registerRule(rule: Rule): Rule {
-  if (RULES.some((r) => r.id === rule.id)) throw new Error(`Duplicate rule id: ${rule.id}`);
-  RULES.push(rule);
-  return rule;
-}
-
 export interface RunOptions {
   guardrails: GuardrailRef[];
   thresholds: Thresholds;
-  rules?: Rule[];
+  rules: Rule[];
 }
 
 /** Rules whose guardrail is missing from the index; empty when the map is sound. */
@@ -63,7 +54,7 @@ export function unmappedRules(rules: Rule[], guardrails: GuardrailRef[]): Rule[]
 }
 
 export function runRules(snapshot: StyleSnapshot, options: RunOptions): Finding[] {
-  const rules = options.rules ?? RULES;
+  const rules = options.rules;
   const missing = unmappedRules(rules, options.guardrails);
   if (missing.length) {
     throw new Error(`Rules map to unknown guardrails: ${missing.map((r) => `${r.id} -> ${r.guardrailId}`).join(", ")}`);
