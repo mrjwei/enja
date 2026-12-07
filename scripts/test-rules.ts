@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStyleSnapshot, type StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
+import { axeFindings } from "../core/check/axe.js";
 import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
 import { isJa, pairElements, runPairRules, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
@@ -95,6 +96,19 @@ const html = renderHtmlReport({
 assert.ok(badFindings.every((f) => html.includes(f.ruleId)), "report lists every finding rule id");
 assert.ok(html.includes("https://example.test/guardrails/") && html.includes('lang="ja"'));
 assert.ok(html.includes("fixture://&lt;bad&gt;") && !html.includes("<bad>"), "url is HTML-escaped");
+
+// axe violations map onto existing guardrails and inherit their severity.
+const axe = axeFindings(
+  [
+    { id: "color-contrast", impact: "serious", help: "Elements must meet minimum color contrast", nodes: [{ target: [".btn"] }] },
+    { id: "some-new-axe-rule", impact: "minor", help: "Unmapped rule", nodes: [{ target: ["main", "p"] }] },
+  ],
+  "ja",
+  guardrails,
+);
+assert.deepEqual(axe.map((f) => [f.ruleId, f.guardrailId]), [["axe:color-contrast", "enforce-wcag-contrast-floors"], ["axe:some-new-axe-rule", "semantic-landmarks-and-native-html-first"]]);
+assert.ok(axe.every((f) => f.severity === guardrails.find((g) => g.id === f.guardrailId)!.severity));
+assert.equal(axe[1].selector, "main p");
 
 const snap = readJson("tests", "fixtures", "snapshots", "trivial-ja-heading.json") as StyleSnapshot;
 const findings = runRules(snap, { guardrails, thresholds, rules: [trivial] });

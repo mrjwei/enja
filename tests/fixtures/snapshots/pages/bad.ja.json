@@ -459,6 +459,57 @@
       }
     },
     {
+      "selector": "body > main > p:nth-of-type(3)",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "testId": "page",
+      "paint": {
+        "color": "rgb(204, 204, 204)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "薄いヒントテキスト",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 960,
+        "em": 60,
+        "ch": 107.884
+      },
+      "scrollWidth": 960,
+      "clientWidth": 960,
+      "box": {
+        "x": 24,
+        "y": 264.859,
+        "width": 960,
+        "height": 24
+      }
+    },
+    {
       "selector": "body > main > div",
       "tag": "div",
       "lang": "ja",
@@ -504,7 +555,7 @@
       "clientWidth": 112,
       "box": {
         "x": 24,
-        "y": 248.859,
+        "y": 304.859,
         "width": 112,
         "height": 40
       }

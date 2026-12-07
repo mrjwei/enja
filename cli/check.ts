@@ -8,6 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, type Page } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+import { axeFindings, WCAG_TAGS } from "../core/check/axe.js";
 import { collectorScript } from "../core/check/collect.js";
 import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
 import type { StyleSnapshot } from "../core/check/snapshot.js";
@@ -29,6 +31,8 @@ export interface CheckOptions {
   viewport?: { width: number; height: number };
   /** Capture full-page PNG screenshots per locale (data URIs). */
   screenshots?: boolean;
+  /** Run axe-core (WCAG 2.2 AA) in the same session and merge its violations. */
+  a11y?: boolean;
 }
 
 export interface CheckResult {
@@ -55,12 +59,13 @@ function withParam(url: string, name: string, value: string): string {
   return u.href;
 }
 
-async function snapshotAt(page: Page, url: string, shoot: boolean, forceLang?: string) {
+async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, forceLang?: string) {
   await page.goto(url, { waitUntil: "load" });
   if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
   const snapshot = (await page.evaluate(collectorScript())) as StyleSnapshot;
   const screenshot = shoot ? `data:image/png;base64,${(await page.screenshot({ fullPage: true })).toString("base64")}` : undefined;
-  return { snapshot, screenshot };
+  const axe = a11y ? (await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()).violations : undefined;
+  return { snapshot, screenshot, axe };
 }
 
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
@@ -71,15 +76,20 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
 
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: options.viewport ?? { width: 1280, height: 800 } });
+    // axe-core requires a page created from an explicit context
+    const context = await browser.newContext({ viewport: options.viewport ?? { width: 1280, height: 800 } });
+    const page = await context.newPage();
     const snapshots: CheckResult["snapshots"] = {};
     const screenshots: CheckResult["screenshots"] = {};
     const shoot = options.screenshots ?? false;
+    const a11y = options.a11y ?? false;
+    const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
     const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
-      const r = await snapshotAt(page, u, shoot, forceLang);
+      const r = await snapshotAt(page, u, shoot, a11y, forceLang);
       const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
+      if (r.axe) axeByLocale[locale] = axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails);
     };
     const mode = options.mode;
     if (mode.kind === "single") {
@@ -102,6 +112,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     if (snapshots.en && snapshots.ja) {
       findings.push(...runPairRules(snapshots.en, snapshots.ja, { guardrails, thresholds, rules: ALL_PAIR_RULES }));
     }
+    for (const f of Object.values(axeByLocale)) if (f) findings.push(...f);
     const count = (s: string) => findings.filter((f) => f.severity === s).length;
     return {
       url,
@@ -122,6 +133,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   let mode: LocaleMode = { kind: "single" };
   let out = "dsb-report.json";
   let screenshots = true;
+  let a11y = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -135,12 +147,13 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--set-lang") mode = { kind: "set-lang" };
     else if (a === "--out") out = next();
     else if (a === "--no-screenshots") screenshots = false;
+    else if (a === "--a11y") a11y = true;
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (!url) url = a;
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode, screenshots }, out };
+  return { options: { url, mode, screenshots, a11y }, out };
 }
 
 const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -149,6 +162,7 @@ const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> 
   --lang-param <name>  Load <url> with ?<name>=en and ?<name>=ja
   --set-lang           Load <url> twice and force <html lang> to en / ja
   --out <file>         JSON report path (default: dsb-report.json); the HTML report is written beside it
+  --a11y               Also run axe-core (WCAG 2.2 AA) per locale; violations join the findings as axe:<rule>
   --no-screenshots     Skip screenshots (HTML report has the findings table only)
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;

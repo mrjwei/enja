@@ -21,11 +21,11 @@ await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-check-"));
 
-const run = (page: string, out: string) =>
+const run = (page: string, out: string, extra: string[] = []) =>
   new Promise<{ status: number | null; report: any }>((resolve) => {
     const reportPath = path.join(tmp, out);
     // async spawn: the in-process server must keep serving while the CLI runs
-    const p = spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--lang-param", "lang", "--out", reportPath], { cwd: ROOT, stdio: "ignore" });
+    const p = spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--lang-param", "lang", "--out", reportPath, ...extra], { cwd: ROOT, stdio: "ignore" });
     p.on("close", (status) => resolve({ status, report: fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, "utf8")) : null }));
   });
 
@@ -36,6 +36,12 @@ try {
   const good = await run("good.html", "good.json");
   const html = fs.readFileSync(path.join(tmp, "bad.html"), "utf8");
   assert.ok(html.includes("data:image/png;base64,") && html.includes("ja-heading-negative-tracking") && html.includes("日本語見出しの行間"), "HTML report has screenshots, rule ids and JA guardrail titles");
+  // --a11y adds axe findings (ruleId axe:*) to the JSON and HTML reports when axe reports violations.
+  const a11y = await run("bad.html", "a11y.json", ["--a11y"]);
+  const axeIds = a11y.report.findings.filter((f: { ruleId: string }) => f.ruleId.startsWith("axe:")).map((f: { ruleId: string }) => f.ruleId);
+  assert.ok(axeIds.length > 0, "--a11y on bad.html reports axe findings");
+  assert.ok(fs.readFileSync(path.join(tmp, "a11y.html"), "utf8").includes(axeIds[0]), "HTML report lists axe findings");
+  assert.equal(bad.report.findings.filter((f: { ruleId: string }) => f.ruleId.startsWith("axe:")).length, 0, "no axe without --a11y");
   assert.equal(good.status, 0, `good.html exits 0 (${JSON.stringify(good.report?.findings)})`);
   assert.equal(good.report.summary.total, 0);
   // single-locale mode must load the page exactly once
