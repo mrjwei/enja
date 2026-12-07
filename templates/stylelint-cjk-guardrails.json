@@ -8,17 +8,12 @@
     ],
     "declaration-property-value-disallowed-list": [
       {
-        "letter-spacing": "/^-/",
-        "font-style": [
-          "italic",
-          "oblique"
-        ],
         "word-break": [
           "break-all"
         ]
       },
       {
-        "message": "Forbidden CJK / :lang(ja) typography pattern: disallow negative letter-spacing, faux italic/oblique on CJK glyphs, and word-break: break-all (use line-break: strict + overflow-wrap: break-word). Scope Latin-only exceptions to *.en.css or an explicit justified stylelint-disable-next-line comment."
+        "message": "Disallow word-break: break-all (guardrail: cjk-kinsoku-line-breaking-and-scoped-palt); use line-break: strict + overflow-wrap: break-word. Locale-aware typography checks (tracking, leading, italic, weights) run in `dsb check`, which sees computed styles per language."
       }
     ]
   },
@@ -33,24 +28,6 @@
       ],
       "rules": {
         "color-no-hex": null
-      }
-    },
-    {
-      "files": [
-        "**/*.en.css",
-        "**/en/**/*.css"
-      ],
-      "rules": {
-        "declaration-property-value-disallowed-list": [
-          {
-            "word-break": [
-              "break-all"
-            ]
-          },
-          {
-            "message": "Disallow word-break: break-all even in Latin-only stylesheets to avoid mid-word syllable splits; use overflow-wrap: break-word."
-          }
-        ]
       }
     }
   ]
