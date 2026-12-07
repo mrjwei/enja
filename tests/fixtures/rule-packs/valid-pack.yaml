@@ -1,0 +1,28 @@
+name: example
+rules:
+  - id: ja-postal-code-autocomplete
+    title: Postal code fields declare autocomplete
+    title_ja: 郵便番号欄に autocomplete を指定する
+    severity: should
+    locales: [ja]
+    surface_scope: web-app
+    check:
+      kind: dom
+      params:
+        selector: "input[name*=postal]"
+    sources:
+      - title: WCAG 2.2 SC 1.3.5 Identify Input Purpose
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#identify-input-purpose
+  - id: review-single-primary-action
+    title: Each view has one primary action
+    title_ja: 画面ごとに主要アクションは一つにする
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: single-primary-action-per-region
+    check:
+      kind: manual
+    sources:
+      - title: Team review checklist
+        type: community-spec

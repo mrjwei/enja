@@ -1,0 +1,9 @@
+rules:
+  - id: Bad_ID
+    title: Missing Japanese title and bad enums
+    severity: critical
+    locales: [fr]
+    surface_scope: web-app
+    check:
+      kind: lint
+    sources: []
