@@ -19,14 +19,17 @@ const kebab = (s: string): string => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").to
 
 export const cssName = (dotted: string): string => dotted.split(".").map(kebab).join("-");
 
+/** Maps a dotted DTCG path to a CSS custom property name (no `--`), or undefined to skip the token. */
+export type NameFor = (dotted: string) => string | undefined;
+
 function formatFamily(families: string[]): string {
   return families.map((f) => (/[\s]/.test(f) ? `"${f}"` : f)).join(", ");
 }
 
 /** Format one DTCG $value as CSS; `{a.b}` references become `var(--a-b)`. Returns undefined for composites we skip. */
-export function formatValue(type: string | undefined, value: any): string | undefined {
+export function formatValue(type: string | undefined, value: any, nameFor: NameFor = cssName): string | undefined {
   if (typeof value === "string") {
-    return value.replace(/\{([^}]+)\}/g, (_m, p: string) => `var(--${cssName(p)})`);
+    return value.replace(/\{([^}]+)\}/g, (_m, p: string) => `var(--${nameFor(p) ?? cssName(p)})`);
   }
   switch (type) {
     case "color":
@@ -50,18 +53,19 @@ export function formatValue(type: string | undefined, value: any): string | unde
 }
 
 /** Flatten a DTCG object into tokens in document order (insertion order of the source object). */
-export function flattenTokens(tokens: Json): FlatToken[] {
+export function flattenTokens(tokens: Json, nameFor: NameFor = cssName): FlatToken[] {
   const out: FlatToken[] = [];
   const walk = (node: Json, prefix: string) => {
     for (const [key, child] of Object.entries(node)) {
       if (key.startsWith("$") || !child || typeof child !== "object") continue;
       const path = prefix ? `${prefix}.${key}` : key;
       if ("$value" in child) {
-        const base = formatValue(child.$type, child.$value);
-        if (base === undefined) continue;
+        const name = nameFor(path);
+        const base = name === undefined ? undefined : formatValue(child.$type, child.$value, nameFor);
+        if (name === undefined || base === undefined) continue;
         const jaRaw = child.$extensions?.[MODES_KEY]?.ja;
-        const ja = jaRaw === undefined ? undefined : formatValue(child.$type, jaRaw);
-        out.push({ path, name: cssName(path), base, ...(ja !== undefined && ja !== base ? { ja } : {}) });
+        const ja = jaRaw === undefined ? undefined : formatValue(child.$type, jaRaw, nameFor);
+        out.push({ path, name, base, ...(ja !== undefined && ja !== base ? { ja } : {}) });
       } else {
         walk(child, path);
       }

@@ -259,6 +259,18 @@ function runTests() {
     assert.ok(!fs.existsSync(path.join(tmp, "only", "DESIGN.md")));
     assert.throws(() => exportStarter({ outDir: path.join(tmp, "bad"), rootDir: ROOT, formats: ["nope"] }), /Unknown --format/);
 
+    // Round trip: the emitted Tailwind v4 theme is readable by our own importer.
+    const twRun = exportStarter({
+      manifestPath: path.join(BRANDS, "export", "project-guardrails.yaml"),
+      outDir: path.join(tmp, "tw"),
+      rootDir: ROOT,
+      formats: ["tailwind-v4"],
+    });
+    const twSet = importTailwindV4File(twRun.files[0]);
+    const twBrand = twSet.tokens.find((t) => t.path === "color.brand.primary");
+    assert.ok(twBrand, "tailwind-v4 emitter output round-trips the brand primary through the importer");
+    assert.ok(twSet.tokens.some((t) => t.path === "font.lineHeight.body"));
+
     const plainRun = exportStarter({ outDir: path.join(tmp, "plain"), rootDir: ROOT });
     assert.ok(plainRun.messages.includes(NO_BRAND_MESSAGE), "no brand prints the placeholder message");
     assert.ok(fs.readFileSync(path.join(tmp, "plain", "tokens.dtcg.json"), "utf8").includes("1d4ed8"));

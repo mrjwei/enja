@@ -23,6 +23,7 @@ import { importDesignMdFile } from "../core/importers/design-md.js";
 import { BASE_CONTROL_RADIUS_PX, buildDesignMd, round3 } from "../core/emitters/design-md-legacy.js";
 export { buildDesignMd };
 import { emitCssLang } from "../core/emitters/css-lang.js";
+import { emitTailwindV4 } from "../core/emitters/tailwind-v4.js";
 import type { ImportWarning, TokenSet } from "../core/model/token-set.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
@@ -729,6 +730,10 @@ export const EMITTERS = {
   "css-lang": (c: EmitContext): EmittedFile => ({
     filename: "tokens.css",
     content: emitCssLang(buildDtcgTokens(c.manifest, c.priors, c.brand)),
+  }),
+  "tailwind-v4": (c: EmitContext): EmittedFile => ({
+    filename: "theme.css",
+    content: emitTailwindV4(buildDtcgTokens(c.manifest, c.priors, c.brand)),
   }),
   dtcg: (c: EmitContext): EmittedFile => ({
     filename: "tokens.dtcg.json",
