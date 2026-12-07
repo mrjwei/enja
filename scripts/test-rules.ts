@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStyleSnapshot, type StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
+import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
 import { isJa, pairElements, runPairRules, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
 
@@ -79,6 +80,21 @@ assert.deepEqual(pageFindings("good"), [], "good page triggers no rule");
 const badIds = new Set(pageFindings("bad").map((f) => f.ruleId));
 const missingIds = [...ALL_RULES, ...ALL_PAIR_RULES].map((r) => r.id).filter((id) => !badIds.has(id));
 assert.deepEqual(missingIds, [], `bad page must trigger every rule; missing: ${missingIds.join(", ")}`);
+
+// HTML report renders findings with bilingual guardrail links and escapes content.
+const badFindings = pageFindings("bad");
+const details = readJson("guardrails.json").guardrails as GuardrailDetail[];
+const html = renderHtmlReport({
+  url: "fixture://<bad>",
+  findings: badFindings,
+  summary: { must: 1, should: 0, may: 0, total: badFindings.length },
+  screenshots: {},
+  guardrails: details,
+  guardrailBase: "https://example.test/",
+});
+assert.ok(badFindings.every((f) => html.includes(f.ruleId)), "report lists every finding rule id");
+assert.ok(html.includes("https://example.test/guardrails/") && html.includes('lang="ja"'));
+assert.ok(html.includes("fixture://&lt;bad&gt;") && !html.includes("<bad>"), "url is HTML-escaped");
 
 const snap = readJson("tests", "fixtures", "snapshots", "trivial-ja-heading.json") as StyleSnapshot;
 const findings = runRules(snap, { guardrails, thresholds, rules: [trivial] });
