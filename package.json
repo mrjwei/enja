@@ -15,9 +15,10 @@
     "test:schema": "tsx scripts/test-schema.ts",
     "test:importers": "tsx scripts/test-importers.ts",
     "test:check": "tsx scripts/test-check.ts",
+    "test:rules": "tsx scripts/test-rules.ts",
     "lint:design-md": "tsx scripts/lint-design-md.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run lint:design-md && npm run validate:index"
+    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:rules && npm run lint:design-md && npm run validate:index"
   },
   "devDependencies": {
     "@google/design.md": "0.4.0",
