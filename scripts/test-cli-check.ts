@@ -44,6 +44,16 @@ try {
   assert.equal(bad.report.findings.filter((f: { ruleId: string }) => f.ruleId.startsWith("axe:")).length, 0, "no axe without --a11y");
   assert.equal(good.status, 0, `good.html exits 0 (${JSON.stringify(good.report?.findings)})`);
   assert.equal(good.report.summary.total, 0);
+  // --rule-pack dispatches one rule of every kind, per locale, in the same session
+  const pk = await run("bad.html", "pack.json", ["--rule-pack", path.join(ROOT, "tests", "fixtures", "rule-packs", "all-kinds.yaml")]);
+  const hit = (id: string, lang?: string) => pk.report.findings.some((f: { ruleId: string; lang: string }) => f.ruleId === id && (!lang || f.lang === lang));
+  assert.ok(hit("pk-dom-heading-marker", "en") && hit("pk-dom-heading-marker", "ja"), "dom rule runs per locale");
+  assert.ok(hit("pk-text-ascii-colon", "ja") && !hit("pk-text-ascii-colon", "en"), "text rule runs on ja text only");
+  assert.ok(hit("pk-interaction-focus-reveals", "en"), "interaction rule fails when expectation is not met");
+  assert.ok(hit("pk-axe-contrast"), "axe rule reports contrast");
+  assert.ok(hit("pk-snapshot-break-all", "ja"), "snapshot rule maps to a built-in rule");
+  assert.ok(!pk.report.findings.some((f: { ruleId: string }) => f.ruleId === "pk-manual-review"), "manual rules are never findings");
+  assert.ok(pk.report.manual.some((m: { ruleId: string }) => m.ruleId === "pk-manual-review"), "manual rules are listed for review");
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
