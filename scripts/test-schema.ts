@@ -328,6 +328,34 @@ async function runTests() {
     JSON.stringify(validateProjectManifest.errors)
   );
 
+  // pinned_benchmarks is optional (and may be empty); brand is optional
+  const { pinned_benchmarks: _omit, ...withoutPinned } = validProjectMinimal;
+  assert.equal(validateProjectManifest(withoutPinned), true, "manifest without pinned_benchmarks must validate");
+  assert.equal(
+    validateProjectManifest({ ...validProjectMinimal, pinned_benchmarks: [] }),
+    true,
+    "manifest with empty pinned_benchmarks must validate"
+  );
+  const withBrand = normalizeProjectManifest({
+    ...withoutPinned,
+    brand: {
+      tokens_path: "design/tokens.json",
+      tokens_format: "dtcg",
+      colors: { primary: "#0055FF", accent: "#FF6600" },
+      fonts: { latin: ["Inter"], ja: ["Noto Sans JP"] },
+    },
+  });
+  assert.equal(
+    validateProjectManifest(withBrand),
+    true,
+    JSON.stringify(validateProjectManifest.errors)
+  );
+  assert.equal(
+    (withBrand.brand as { colors: { primary: string } }).colors.primary,
+    "#0055ff",
+    "brand colors normalize to lowercase hex"
+  );
+
   const validProjectWithDateObj = normalizeProjectManifest({
     ...validProjectMinimal,
     pinned_guardrails: ["avoid-raw-color-hex"],
@@ -423,9 +451,27 @@ async function runTests() {
       },
     },
     {
-      label: "empty pinned_benchmarks array",
+      label: "brand.colors without primary",
       mutate: (o) => {
-        o.pinned_benchmarks = [];
+        o.brand = { colors: { secondary: "#112233" } };
+      },
+    },
+    {
+      label: "brand.colors non-hex value",
+      mutate: (o) => {
+        o.brand = { colors: { primary: "blue" } };
+      },
+    },
+    {
+      label: "brand.tokens_format outside enum",
+      mutate: (o) => {
+        o.brand = { tokens_path: "tokens.json", tokens_format: "sass" };
+      },
+    },
+    {
+      label: "brand with unknown key",
+      mutate: (o) => {
+        o.brand = { logo: "logo.svg" };
       },
     },
   ];
@@ -489,11 +535,17 @@ async function runTests() {
   );
 
   // 10. Locale completeness check
-  const localeCheck = checkLocaleCompleteness(schema, jaLocale, priors, guardrailSchema);
+  const localeCheck = checkLocaleCompleteness(
+    schema,
+    jaLocale,
+    priors,
+    guardrailSchema,
+    projectSchema as unknown as Record<string, unknown>
+  );
   assert.equal(
     localeCheck.totalSlugsChecked,
-    86,
-    `Expected 86 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
+    90,
+    `Expected 90 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
   );
   console.log(
     `PASS [10/21] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`

@@ -86,6 +86,12 @@
     "has_design_md": "公式DESIGN.md公開済み",
     "ai_docs_url": "AI・エージェント向け公式ドキュメント"
   },
+  "tokens_format": {
+    "dtcg": "W3C DTCG（JSONトークン）",
+    "tailwind-v4": "Tailwind CSS v4（@theme）",
+    "css-vars": "CSSカスタムプロパティ",
+    "design-md": "DESIGN.md（Google仕様フロントマター）"
+  },
   "guardrail_category": {
     "hierarchy-and-layout": "視覚階層・レイアウト",
     "typography-and-cjk": "タイポグラフィ・日本語組版",

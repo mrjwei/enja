@@ -89,7 +89,8 @@ export function checkLocaleCompleteness(
   schema: BenchmarkSchema,
   jaLocale: Record<string, unknown>,
   priors: { sector_medians?: Record<string, unknown> },
-  guardrailSchema: GuardrailSchema
+  guardrailSchema: GuardrailSchema,
+  projectSchema?: Record<string, unknown>
 ): { totalSlugsChecked: number; groups: Record<string, number> } {
   const enumGroups: Record<string, string[]> = {
     status: schema.properties.status.enum,
@@ -108,6 +109,15 @@ export function checkLocaleCompleteness(
     guardrail_automation_tool: guardrailSchema.properties.automation.properties.tool.enum,
     guardrail_source_type: guardrailSchema.properties.sources.items.properties.type.enum,
   };
+
+  const tokensFormat = (
+    projectSchema?.properties as
+      | { brand?: { properties?: { tokens_format?: { enum?: string[] } } } }
+      | undefined
+  )?.brand?.properties?.tokens_format?.enum;
+  if (tokensFormat) {
+    enumGroups.tokens_format = tokensFormat;
+  }
 
   let totalSlugsChecked = 0;
   const groups: Record<string, number> = {};
@@ -141,6 +151,20 @@ export function normalizeFrontmatter(raw: Record<string, unknown>): Record<strin
 /** Normalize Date fields parsed by js-yaml in project-guardrails.yaml before Ajv validation. */
 export function normalizeProjectManifest(raw: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = { ...raw };
+  const brand = raw.brand;
+  if (brand && typeof brand === "object" && !Array.isArray(brand)) {
+    const b = { ...(brand as Record<string, unknown>) };
+    const colors = b.colors;
+    if (colors && typeof colors === "object" && !Array.isArray(colors)) {
+      b.colors = Object.fromEntries(
+        Object.entries(colors as Record<string, unknown>).map(([k, v]) => [
+          k,
+          typeof v === "string" ? v.trim().toLowerCase() : v,
+        ])
+      );
+    }
+    out.brand = b;
+  }
   if (Array.isArray(raw.exceptions)) {
     out.exceptions = raw.exceptions.map((item) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
@@ -185,7 +209,13 @@ function main() {
   const priors = JSON.parse(priorsRaw) as { sector_medians?: Record<string, unknown> };
   assertNoForbiddenKeys(priors, "en-ja-token-priors");
 
-  const localeSummary = checkLocaleCompleteness(schema, jaLocale, priors, guardrailSchema);
+  const localeSummary = checkLocaleCompleteness(
+    schema,
+    jaLocale,
+    priors,
+    guardrailSchema,
+    projectManifestSchema
+  );
 
   if (!fs.existsSync(extPath)) {
     throw new Error("Missing data/external-resources.json. Run npm run import:master first.");
@@ -349,7 +379,7 @@ function main() {
       throw new Error(`Schema validation failed for templates/project-guardrails.yaml: ${errs}`);
     }
 
-    const pinnedBenchmarks = normalizedManifest.pinned_benchmarks as string[];
+    const pinnedBenchmarks = (normalizedManifest.pinned_benchmarks as string[] | undefined) ?? [];
     for (const benchmarkId of pinnedBenchmarks) {
       if (!benchmarkIds.has(benchmarkId)) {
         throw new Error(

@@ -10,7 +10,6 @@
     "locale_mode",
     "surface_scope",
     "empirical_sector",
-    "pinned_benchmarks",
     "required_guardrail_categories"
   ],
   "properties": {
@@ -46,13 +45,64 @@
     },
     "pinned_benchmarks": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "uniqueItems": true,
       "items": {
         "type": "string",
         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
       },
-      "description": "Benchmark IDs from registry.json pinned as visual and UX references."
+      "description": "Optional benchmark IDs from registry.json pinned as visual and UX references."
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional project brand inputs: a token source file, explicit brand colors, and font stacks.",
+      "properties": {
+        "tokens_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to the project's own token source file, relative to the manifest."
+        },
+        "tokens_format": {
+          "type": "string",
+          "enum": ["dtcg", "tailwind-v4", "css-vars", "design-md"],
+          "description": "Format of the file at tokens_path."
+        },
+        "colors": {
+          "type": "object",
+          "required": ["primary"],
+          "properties": {
+            "primary": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "description": "Named brand colors as hex values; primary is required, others (secondary, accent, ...) are free-form."
+        },
+        "fonts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "latin": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Latin font family names in fallback order."
+            },
+            "ja": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "description": "Japanese font family names in fallback order."
+            }
+          }
+        }
+      }
     },
     "required_guardrail_categories": {
       "type": "array",

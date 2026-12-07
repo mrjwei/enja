@@ -4,7 +4,7 @@ This repository is an open-source, Git-backed knowledge base of design system be
 
 ## 1. Language Architecture (English Canonical Core + Bilingual Surface)
 - **Canonical Core (English):** All YAML frontmatter keys, controlled enum slugs, JSON Schemas (`schemas/benchmark.schema.json`, `schemas/guardrail.schema.json`, `schemas/project-guardrails.schema.json`), build/validation/export scripts (`scripts/*.ts`), `AGENTS.md`, base `benchmarks/<id>/BENCHMARK.md` files, and `guardrails/<category>/<id>.md` cards use English as the single source of truth.
-- **Bilingual Metadata & Retrieval Layer:** Every `BENCHMARK.md` card MUST include Japanese retrieval fields (`name_ja`, `organization_ja`, `summary_ja`, `keywords_ja`), every guardrail card MUST include `title_ja`, `summary_ja`, and `keywords_ja`, and 100% of controlled enum slugs (86 total across benchmarks, guardrails, `ai_readiness`, and sectors) MUST exist in `locales/ja.json`.
+- **Bilingual Metadata & Retrieval Layer:** Every `BENCHMARK.md` card MUST include Japanese retrieval fields (`name_ja`, `organization_ja`, `summary_ja`, `keywords_ja`), every guardrail card MUST include `title_ja`, `summary_ja`, and `keywords_ja`, and 100% of controlled enum slugs (90 total across benchmarks, guardrails, `ai_readiness`, sectors, and manifest `tokens_format`) MUST exist in `locales/ja.json`.
 - **Native Japanese Domain Terms:** Preserve native Japanese UX and typography terms inline alongside English in relevant cards, guardrails, and playbooks (`禁則処理`, `palt`, `ふりがな`, `全角/半角変換`, `郵便番号自動入力`, `和暦/西暦`, `です・ます調`, `表記ゆれ`).
 - **Opt-In Full Translations:** Optional `benchmarks/<id>/BENCHMARK.ja.md` overrides are supported and flagged automatically as `has_ja_full: true` in `registry.json`.
 
