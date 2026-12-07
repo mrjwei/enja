@@ -1,0 +1,69 @@
+# Static DOM checks for Japanese forms. Behavioural checks (IME Enter, normalisation) arrive in a later pack revision.
+name: ja-forms
+rules:
+  - id: ja-form-name-needs-furigana
+    title: A name field has a paired furigana field
+    title_ja: 氏名欄にはふりがな欄を組みにする
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: dom
+      params:
+        selector: 'input[autocomplete="name"], input[name*="name" i]:not([name*="kana" i]):not([name*="furigana" i])'
+        requires: 'input[name*="kana" i], input[name*="furigana" i], input[data-furigana-for]'
+    sources:
+      - title: Digital Agency Design System (DADS)
+        type: government-guideline
+        url: https://design.digital.go.jp/dads/
+  - id: ja-form-postal-autocomplete
+    title: A postal-code field sets autocomplete="postal-code"
+    title_ja: 郵便番号欄にautocomplete="postal-code"を指定する
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: dom
+      params:
+        selector: 'input[name*="postal" i], input[name*="zip" i], input[autocomplete="postal-code"]'
+        attribute: autocomplete
+        attribute_equals: postal-code
+    sources:
+      - title: WCAG 2.2 SC 1.3.5 Identify Input Purpose
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#identify-input-purpose
+  - id: ja-form-postal-pattern
+    title: A postal-code pattern accepts 7 digits in full-width and half-width, with or without a hyphen
+    title_ja: 郵便番号のpatternは全角・半角の7桁（ハイフン有無）を受け付ける
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: dom
+      params:
+        selector: 'input[name*="postal" i], input[name*="zip" i], input[autocomplete="postal-code"]'
+        pattern_accepts: ["1500011", "150-0011", "１５０００１１", "１５０ー００１１"]
+    sources:
+      - title: Digital Agency Design System (DADS)
+        type: government-guideline
+        url: https://design.digital.go.jp/dads/
+  - id: ja-form-birthdate-era
+    title: A date-of-birth field states or offers 和暦/西暦
+    title_ja: 生年月日欄は和暦/西暦を明示または選択できるようにする
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: dom
+      params:
+        selector: 'input[name*="birth" i], input[autocomplete^="bday"]'
+        requires: 'select[name*="era" i], [data-era]'
+        or_text: '和暦|西暦'
+    sources:
+      - title: Digital Agency Design System (DADS)
+        type: government-guideline
+        url: https://design.digital.go.jp/dads/

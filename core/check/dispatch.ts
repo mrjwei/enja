@@ -92,23 +92,64 @@ const langMatches = (chunkLang: string, locale: "en" | "ja") => {
   return l === "" ? true : l === locale;
 };
 
+interface DomProblem {
+  selector: string;
+  problem: string;
+}
+
+/**
+ * dom params: selector (required) plus any of
+ *  - attribute: each match must have it non-empty (attribute_equals: and it must equal this value)
+ *  - pattern_accepts: each match's `pattern` attribute must fully match every sample string
+ *  - requires: when something matches, this selector must also exist in the document
+ *    (or_text: regex alternatively satisfied by the text of the match's fieldset/form)
+ *  - forbidden: any match is a finding
+ * With none of these, at least one element must match.
+ */
 async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
-  const selector = requireParam<string>(rule, "selector");
-  const attribute = param<string>(rule, "attribute");
-  const forbidden = param<boolean>(rule, "forbidden") ?? false;
-  const matches = await ctx.page.evaluate(
-    ({ selector, attribute }) =>
-      Array.from(document.querySelectorAll(selector)).map((el, i) => ({
-        selector: `${selector} [${i}]`,
-        value: attribute ? (el.getAttribute(attribute) ?? "").trim() : "",
-      })),
-    { selector, attribute },
-  );
-  if (forbidden) return matches.map((m) => finding(rule, ctx, m.selector, `${rule.title}: "${selector}" must not appear`));
-  if (attribute) {
-    return matches.filter((m) => m.value === "").map((m) => finding(rule, ctx, m.selector, `${rule.title}: missing ${attribute}`, { expected: `${attribute} set` }));
-  }
-  return matches.length ? [] : [finding(rule, ctx, selector, `${rule.title}: no element matches "${selector}"`)];
+  const args = {
+    selector: requireParam<string>(rule, "selector"),
+    attribute: param<string>(rule, "attribute"),
+    equals: param<string>(rule, "attribute_equals"),
+    samples: param<string[]>(rule, "pattern_accepts"),
+    requires: param<string>(rule, "requires"),
+    orText: param<string>(rule, "or_text"),
+    forbidden: param<boolean>(rule, "forbidden") ?? false,
+  };
+  const problems = await ctx.page.evaluate((a) => {
+    const out: Array<{ selector: string; problem: string }> = [];
+    const els = Array.from(document.querySelectorAll(a.selector));
+    if (!els.length) {
+      const bare = !a.attribute && !a.samples && !a.requires && !a.forbidden;
+      return bare ? [{ selector: a.selector, problem: 'no element matches "' + a.selector + '"' }] : out;
+    }
+    const required = a.requires ? document.querySelector(a.requires) : null;
+    for (const el of els) {
+      const name = el.tagName.toLowerCase() + (el.id ? "#" + el.id : el.getAttribute("name") ? '[name="' + el.getAttribute("name") + '"]' : "");
+      if (a.forbidden) out.push({ selector: name, problem: 'must not appear' });
+      if (a.attribute) {
+        const v = (el.getAttribute(a.attribute) ?? "").trim();
+        if (v === "") out.push({ selector: name, problem: "missing " + a.attribute });
+        else if (a.equals !== undefined && v !== a.equals) out.push({ selector: name, problem: a.attribute + '="' + v + '", expected "' + a.equals + '"' });
+      }
+      if (a.samples) {
+        const pat = el.getAttribute("pattern");
+        if (!pat) out.push({ selector: name, problem: "missing pattern" });
+        else {
+          const re = new RegExp("^(?:" + pat + ")$", "u");
+          const rejected = a.samples.filter((x) => !re.test(x));
+          if (rejected.length) out.push({ selector: name, problem: "pattern rejects " + rejected.join(", ") });
+        }
+      }
+      if (a.requires && !required) {
+        const scope = el.closest("fieldset") ?? el.closest("form") ?? document.body;
+        const textOk = a.orText ? new RegExp(a.orText, "u").test(scope.textContent ?? "") : false;
+        if (!textOk) out.push({ selector: name, problem: 'needs "' + a.requires + '"' + (a.orText ? " or text /" + a.orText + "/" : "") });
+      }
+    }
+    return out;
+  }, args);
+  return (problems as DomProblem[]).map((p) => finding(rule, ctx, p.selector, `${rule.title}: ${p.problem}`));
 }
 
 async function runText(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
