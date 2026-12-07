@@ -14,6 +14,7 @@
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
     "test:importers": "tsx scripts/test-importers.ts",
+    "test:check": "tsx scripts/test-check.ts",
     "lint:design-md": "tsx scripts/lint-design-md.ts",
     "typecheck": "tsc --noEmit",
     "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run lint:design-md && npm run validate:index"
@@ -27,6 +28,7 @@
     "exceljs": "^4.4.0",
     "gray-matter": "^4.0.3",
     "js-yaml": "^4.1.0",
+    "playwright": "^1.65.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

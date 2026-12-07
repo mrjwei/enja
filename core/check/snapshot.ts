@@ -1,0 +1,106 @@
+/**
+ * StyleSnapshot: the computed-style data every `dsb check` rule runs on.
+ * Pure types + a runtime validator; no DOM dependency, so rules and tests can
+ * consume snapshots captured elsewhere (page.evaluate, saved JSON fixtures).
+ */
+
+export const TEXT_ROLES = ["heading", "body", "control", "table-cell"] as const;
+export type TextRole = (typeof TEXT_ROLES)[number];
+
+export interface SnapshotBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface TextElementSnapshot {
+  /** Short CSS-like locator, e.g. `main > p:nth-of-type(2)`. */
+  selector: string;
+  tag: string;
+  /** Closest `[lang]` ancestor value, or "" when the document declares none. */
+  lang: string;
+  role: TextRole;
+  /** First 80 characters of the element's own text. */
+  text: string;
+  fontSizePx: number;
+  /** Computed line-height in px; null when the computed value is `normal`. */
+  lineHeightPx: number | null;
+  /** line-height / font-size; null when `normal`. */
+  lineHeightRatio: number | null;
+  /** Computed letter-spacing in px; 0 when `normal`. */
+  letterSpacingPx: number;
+  /** Computed `font-family` string. */
+  fontFamily: string;
+  /** Parsed, unquoted entries of `fontFamily`, in cascade order. */
+  fontFamilies: string[];
+  fontWeight: number;
+  fontStyle: string;
+  fontFeatureSettings: string;
+  fontVariantNumeric: string;
+  fontKerning: string;
+  lineBreak: string;
+  wordBreak: string;
+  overflowWrap: string;
+  textAlign: string;
+  /** Content-box inline size expressed in em and in ch of the element's font. */
+  inlineSize: { px: number; em: number; ch: number };
+  scrollWidth: number;
+  clientWidth: number;
+  box: SnapshotBox;
+}
+
+export interface StyleSnapshot {
+  version: 1;
+  url: string;
+  viewport: { width: number; height: number };
+  /** `<html lang>` value, or "". */
+  documentLang: string;
+  elements: TextElementSnapshot[];
+}
+
+const NUMBER_FIELDS = ["fontSizePx", "letterSpacingPx", "fontWeight", "scrollWidth", "clientWidth"] as const;
+const STRING_FIELDS = [
+  "selector",
+  "tag",
+  "lang",
+  "text",
+  "fontFamily",
+  "fontStyle",
+  "fontFeatureSettings",
+  "fontVariantNumeric",
+  "fontKerning",
+  "lineBreak",
+  "wordBreak",
+  "overflowWrap",
+  "textAlign",
+] as const;
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** Returns a list of problems; empty means the value matches `StyleSnapshot`. */
+export function validateStyleSnapshot(value: unknown): string[] {
+  const errors: string[] = [];
+  const s = value as Partial<StyleSnapshot> | null;
+  if (!s || typeof s !== "object") return ["snapshot must be an object"];
+  if (s.version !== 1) errors.push("version must be 1");
+  if (typeof s.url !== "string") errors.push("url must be a string");
+  if (typeof s.documentLang !== "string") errors.push("documentLang must be a string");
+  if (!s.viewport || !isNum(s.viewport.width) || !isNum(s.viewport.height)) errors.push("viewport must be {width,height}");
+  if (!Array.isArray(s.elements)) return [...errors, "elements must be an array"];
+  s.elements.forEach((el, i) => {
+    const at = `elements[${i}]`;
+    const e = el as unknown as Record<string, unknown>;
+    if (!e || typeof e !== "object") return void errors.push(`${at} must be an object`);
+    for (const f of STRING_FIELDS) if (typeof e[f] !== "string") errors.push(`${at}.${f} must be a string`);
+    for (const f of NUMBER_FIELDS) if (!isNum(e[f])) errors.push(`${at}.${f} must be a finite number`);
+    if (!(TEXT_ROLES as readonly unknown[]).includes(e.role)) errors.push(`${at}.role must be one of ${TEXT_ROLES.join(", ")}`);
+    for (const f of ["lineHeightPx", "lineHeightRatio"]) if (e[f] !== null && !isNum(e[f])) errors.push(`${at}.${f} must be number|null`);
+    if (!Array.isArray(e.fontFamilies) || e.fontFamilies.some((x) => typeof x !== "string")) errors.push(`${at}.fontFamilies must be string[]`);
+    const inl = e.inlineSize as Record<string, unknown> | undefined;
+    if (!inl || !isNum(inl.px) || !isNum(inl.em) || !isNum(inl.ch)) errors.push(`${at}.inlineSize must be {px,em,ch}`);
+    const b = e.box as Record<string, unknown> | undefined;
+    if (!b || !["x", "y", "width", "height"].every((k) => isNum(b[k]))) errors.push(`${at}.box must be {x,y,width,height}`);
+  });
+  return errors;
+}
