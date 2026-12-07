@@ -995,6 +995,29 @@ async function runTests() {
   for (const [, decl] of jaBlocks) {
     assert.ok(!/letter-spacing[\w-]*\s*:\s*-/i.test(decl), "negative letter-spacing under :lang(ja) in tokens.css");
   }
+  // dtcg-modes: identical paths in both files; only script-dependent paths differ in value.
+  const modesDir = path.join(ROOT, "tests", "golden", "brand-export", "dtcg-modes");
+  const leaves = (file: string) => {
+    const out = new Map<string, string>();
+    const walk = (node: Record<string, any>, prefix: string) => {
+      for (const [k, v] of Object.entries(node)) {
+        if (k.startsWith("$") || !v || typeof v !== "object") continue;
+        const p = prefix ? `${prefix}.${k}` : k;
+        if ("$value" in v) out.set(p, JSON.stringify(v.$value));
+        else walk(v, p);
+      }
+    };
+    walk(JSON.parse(fs.readFileSync(path.join(modesDir, file), "utf8")), "");
+    return out;
+  };
+  const baseLeaves = leaves("tokens.base.json");
+  const jaLeaves = leaves("tokens.ja.json");
+  assert.deepEqual([...jaLeaves.keys()], [...baseLeaves.keys()], "mode files must have identical paths");
+  const differing = [...baseLeaves.keys()].filter((p) => baseLeaves.get(p) !== jaLeaves.get(p));
+  assert.ok(differing.length > 0, "ja mode must override at least one token");
+  for (const p of differing) {
+    assert.equal(classifyTokenPath(p), "script-dependent", `mode diff on non script-dependent path: ${p}`);
+  }
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 }
 
