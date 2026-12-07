@@ -24,6 +24,7 @@ import { BASE_CONTROL_RADIUS_PX, buildDesignMd, round3 } from "../core/emitters/
 export { buildDesignMd };
 import { emitCssLang } from "../core/emitters/css-lang.js";
 import { emitTailwindV4 } from "../core/emitters/tailwind-v4.js";
+import { emitDtcgModes } from "../core/emitters/dtcg-modes.js";
 import type { ImportWarning, TokenSet } from "../core/model/token-set.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
@@ -721,6 +722,7 @@ export interface EmittedFile {
   content: string;
 }
 
+
 /** Emitter registry: one entry per `--format` value. Later P3 emitters register here. */
 export const EMITTERS = {
   "design-md-legacy": (c: EmitContext): EmittedFile => ({
@@ -735,6 +737,13 @@ export const EMITTERS = {
     filename: "theme.css",
     content: emitTailwindV4(buildDtcgTokens(c.manifest, c.priors, c.brand)),
   }),
+  "dtcg-modes": (c: EmitContext): EmittedFile[] => {
+    const { base, ja } = emitDtcgModes(buildDtcgTokens(c.manifest, c.priors, c.brand));
+    return [
+      { filename: "tokens.base.json", content: JSON.stringify(base, null, 2) + "\n" },
+      { filename: "tokens.ja.json", content: JSON.stringify(ja, null, 2) + "\n" },
+    ];
+  },
   dtcg: (c: EmitContext): EmittedFile => ({
     filename: "tokens.dtcg.json",
     content: JSON.stringify(buildDtcgTokens(c.manifest, c.priors, c.brand), null, 2) + "\n",
@@ -780,7 +789,7 @@ export function exportStarter(options: {
   const brand = resolveManifestBrand(manifest, path.dirname(resolvedManifestPath));
   const formats = assertEmitFormats(options.formats?.length ? options.formats : EMIT_FORMATS);
   const ctx: EmitContext = { manifest, benchmarks, resolved, priors, brand };
-  const emitted = [...new Set(formats)].map((f) => EMITTERS[f](ctx));
+  const emitted = [...new Set(formats)].flatMap((f) => EMITTERS[f](ctx));
 
   const outDir = path.isAbsolute(options.outDir)
     ? options.outDir
