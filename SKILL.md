@@ -91,7 +91,7 @@ Output (1) Benchmark shortlist and borrowed layers, (2) Calibrated CSS/DTCG toke
 
 ### Step 6: Executable Guardrail Audit Gate
 Before shipping generated UI or completing a review:
-1. **CSS & CJK Lint:** Apply [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) to block raw hex literals outside token files, negative `:lang(ja)` tracking, faux italic, and `word-break: break-all`.
+1. **CSS Lint & Rendered-Page Check:** Apply [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) to block raw hex literals outside token files and `word-break: break-all`. Check JA heading/body leading, tracking, italic, weights, line breaking, measure, tabular numerals and EN↔JA parity on the rendered page with `npm run check -- <url> --lang-param lang` (`--a11y` adds axe-core); these depend on the computed `lang`, so a stylesheet linter cannot decide them.
 2. **Playwright + axe-core WCAG 2.2 AA Audit:** Run [`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])`) across initial render, `:lang(ja)` routes, open dialogs (Escape + focus restore), and form error states.
 3. **Mandatory Manual Verification:** Automated scans catch only a subset of accessibility defects (~57% by volume in a Deque Systems study); pair with manual keyboard traversal, Japanese IME testing, 320px/200% zoom reflow, and screen-reader checks.
 4. **Explicit Waivers Only:** Any unavoidable rule exception must be recorded in `project-guardrails.yaml` under `exceptions[]` (`guardrail_id`, `reason`, `owner`, optional `expires`)—never silently ignored.
