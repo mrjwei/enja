@@ -59,7 +59,7 @@ async function runTests() {
   const validateGuardrail = ajv.compile(guardrailSchema);
   const validateProjectManifest = ajv.compile(projectSchema);
   console.log(
-    "PASS [1/17] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
+    "PASS [1/18] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
   );
 
   // 2. Benchmark positive fixtures
@@ -100,7 +100,7 @@ async function runTests() {
   };
   assert.equal(validate(validWithAiReadiness), true, JSON.stringify(validate.errors));
   console.log(
-    "PASS [2/17] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
+    "PASS [2/18] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
   );
 
   // 3. Benchmark negative fixtures
@@ -161,7 +161,7 @@ async function runTests() {
     const ok = validate(clone);
     assert.equal(ok, false, `Expected benchmark negative fixture to fail: ${nc.label}`);
   }
-  console.log(`PASS [3/17] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
+  console.log(`PASS [3/18] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
 
   // 4. Guardrail positive fixtures
   const validGuardrailMinimal = {
@@ -225,7 +225,7 @@ async function runTests() {
     true,
     JSON.stringify(validateGuardrail.errors)
   );
-  console.log("PASS [4/17] Positive guardrail fixtures (minimal & full automation) pass schema validation");
+  console.log("PASS [4/18] Positive guardrail fixtures (minimal & full automation) pass schema validation");
 
   // 5. Guardrail negative fixtures
   const guardrailNegativeCases: Array<{
@@ -301,7 +301,7 @@ async function runTests() {
     assert.equal(ok, false, `Expected guardrail negative fixture to fail: ${nc.label}`);
   }
   console.log(
-    `PASS [5/17] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
+    `PASS [5/18] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
   );
 
   // 6. Project guardrails manifest positive fixtures (+ Date normalization)
@@ -341,7 +341,7 @@ async function runTests() {
     JSON.stringify(validateProjectManifest.errors)
   );
   console.log(
-    "PASS [6/17] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
+    "PASS [6/18] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
   );
 
   // 7. Project guardrails manifest negative fixtures
@@ -432,7 +432,7 @@ async function runTests() {
     assert.equal(ok, false, `Expected project manifest negative fixture to fail: ${nc.label}`);
   }
   console.log(
-    `PASS [7/17] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
+    `PASS [7/18] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
   );
 
   // 8. Priors file checks
@@ -450,7 +450,7 @@ async function runTests() {
   assert.equal((priors.visual_clusters ?? []).length, 9);
   assert.equal((priors.brand_pairs ?? []).length, 3);
   console.log(
-    `PASS [8/17] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
+    `PASS [8/18] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
   );
 
   // 9. Programmatic enum-parity assertions across schemas & empirical priors
@@ -480,7 +480,7 @@ async function runTests() {
     "project-guardrails empirical_sector enum must match locales/en-ja-token-priors.json sector_medians"
   );
   console.log(
-    "PASS [9/17] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
+    "PASS [9/18] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
   );
 
   // 10. Locale completeness check
@@ -491,7 +491,7 @@ async function runTests() {
     `Expected 86 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
   );
   console.log(
-    `PASS [10/17] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
+    `PASS [10/18] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
   );
 
   // 11. Unit tests for filterGuardrails() and collectGuardrailSourceTargets()
@@ -650,7 +650,7 @@ async function runTests() {
     }
   }
   console.log(
-    "PASS [11/17] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
+    "PASS [11/18] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
   );
 
   // 12. Stylelint CJK guardrails template validation
@@ -672,7 +672,7 @@ async function runTests() {
     Array.isArray(stylelintConfig.overrides) && stylelintConfig.overrides.length >= 2,
     "stylelint config must include token and *.en.css overrides"
   );
-  console.log("PASS [12/17] templates/stylelint-cjk-guardrails.json structure and rules verified");
+  console.log("PASS [12/18] templates/stylelint-cjk-guardrails.json structure and rules verified");
 
   // 13. SKILL.md frontmatter & routing description length check
   const skillPath = path.join(ROOT, "SKILL.md");
@@ -684,7 +684,7 @@ async function runTests() {
     descLen > 0 && descLen <= 200,
     `SKILL.md frontmatter description must be 1..200 chars, got ${descLen}`
   );
-  console.log(`PASS [13/17] SKILL.md frontmatter verified (description ${descLen} chars <= 200)`);
+  console.log(`PASS [13/18] SKILL.md frontmatter verified (description ${descLen} chars <= 200)`);
 
   // 14. Deterministic DESIGN.md + W3C DTCG 2025.10 exporter tests
   const loaded = loadAndValidateManifest(path.join("templates", "project-guardrails.yaml"), ROOT);
@@ -715,7 +715,7 @@ async function runTests() {
   assert.equal(dtcgFont.lineHeight.ja.bodyProse.$value, 1.7);
   assert.equal(dtcgFont.lineHeight.ja.bodyDense.$value, 1.5);
   console.log(
-    `PASS [14/17] export-design-md deterministic DESIGN.md (9 sections) + W3C DTCG 2025.10 tokens verified (${resolved.active.length} active, ${resolved.waived.length} waived)`
+    `PASS [14/18] export-design-md deterministic DESIGN.md (9 sections) + W3C DTCG 2025.10 tokens verified (${resolved.active.length} active, ${resolved.waived.length} waived)`
   );
 
   // 15. Dogfooded web/src/app/globals.css :lang(ja) guardrail check
@@ -740,7 +740,7 @@ async function runTests() {
     );
   }
   console.log(
-    `PASS [15/17] web/src/app/globals.css :lang(ja) dogfood check passed (${jaRuleMatches.length} rules verified)`
+    `PASS [15/18] web/src/app/globals.css :lang(ja) dogfood check passed (${jaRuleMatches.length} rules verified)`
   );
 
   // 16. Local Excel workbook cross-check (skipped gracefully in CI where raw xlsx is gitignored)
@@ -752,10 +752,10 @@ async function runTests() {
     const parsed = await parseMasterWorkbook();
     validateAgainstSchemaAndLocales(parsed);
     console.log(
-      `PASS [16/17] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
+      `PASS [16/18] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
     );
   } else {
-    console.log("SKIP [16/17] Local Excel workbook not present (expected in CI)");
+    console.log("SKIP [16/18] Local Excel workbook not present (expected in CI)");
   }
 
   // 17. Token classification (core/model/token-classes.ts)
@@ -803,7 +803,24 @@ async function runTests() {
     "script-dependent",
     "longest prefix wins"
   );
-  console.log("PASS [17/17] classifyTokenPath covers script-dependent, invariant, review and unknown paths");
+  console.log("PASS [17/18] classifyTokenPath covers script-dependent, invariant, review and unknown paths");
+
+  // 18. Locale layer schema (schemas/locale-layer.schema.json)
+  const layerSchema = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "schemas", "locale-layer.schema.json"), "utf8")
+  ) as { properties: { surface_scope: { enum: string[] }; sector: { enum: string[] } } };
+  const validateLayer = ajv.compile(layerSchema);
+  const layerDir = path.join(ROOT, "tests", "fixtures", "layers");
+  const validLayer = JSON.parse(fs.readFileSync(path.join(layerDir, "valid-layer.json"), "utf8"));
+  const invalidLayer = JSON.parse(fs.readFileSync(path.join(layerDir, "invalid-layer.json"), "utf8"));
+  assert.ok(
+    validateLayer(validLayer),
+    `valid layer fixture rejected: ${JSON.stringify(validateLayer.errors)}`
+  );
+  assert.ok(!validateLayer(invalidLayer), "invalid layer fixture must be rejected");
+  assert.deepEqual(layerSchema.properties.surface_scope.enum, projectSchema.properties.surface_scope.enum);
+  assert.deepEqual(layerSchema.properties.sector.enum, projectSchema.properties.empirical_sector.enum);
+  console.log("PASS [18/18] locale-layer.schema.json accepts the valid fixture, rejects the invalid one, and enums match project-guardrails");
 }
 
 runTests().catch((err) => {
