@@ -988,6 +988,13 @@ async function runTests() {
   } finally {
     fs.rmSync(goldenTmp, { recursive: true, force: true });
   }
+  // css-lang: no negative letter-spacing (declaration or custom property) inside any :lang(ja) block.
+  const css = fs.readFileSync(path.join(ROOT, "tests", "golden", "brand-export", "css-lang", "tokens.css"), "utf8");
+  const jaBlocks = [...css.matchAll(/:lang\(ja\)[^{]*\{([^}]*)\}/g)];
+  assert.ok(jaBlocks.length >= 2, "tokens.css must contain :lang(ja) blocks");
+  for (const [, decl] of jaBlocks) {
+    assert.ok(!/letter-spacing[\w-]*\s*:\s*-/i.test(decl), "negative letter-spacing under :lang(ja) in tokens.css");
+  }
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 }
 
