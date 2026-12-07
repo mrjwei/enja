@@ -117,6 +117,56 @@ function runTests() {
   assert.ok(!md.tokens.some((t) => t.path.startsWith("components")), "components are not tokens");
   assert.throws(() => importDesignMd("# Just prose, no front matter"), /YAML mapping/, "prose-only input is rejected");
   console.log(`PASS [5] DESIGN.md importer matches snapshot (${md.tokens.length} tokens, ${md.warnings.length} warnings)`);
+
+  // 6. Cross-importer shape: all four importers converge on the same normalized TokenSet shape
+  const sets: Array<[string, TokenSet]> = [
+    ["dtcg", set],
+    ["tailwind-v4", tw],
+    ["css-vars", css],
+    ["design-md", md],
+  ];
+  const TOKEN_KEYS = new Set(["path", "type", "value", "alias_of", "description", "extensions", "modes"]);
+  const shapeOf = (v: unknown): string => {
+    if (Array.isArray(v)) return `[${[...new Set(v.map(shapeOf))].join("|")}]`;
+    if (v && typeof v === "object") {
+      return `{${Object.keys(v as object)
+        .filter((k) => k !== "hex" && k !== "alpha") // optional parts of a color
+        .sort()
+        .join(",")}}`;
+    }
+    return typeof v;
+  };
+  const shapeByType = new Map<string, Map<string, string[]>>();
+  for (const [name, ts] of sets) {
+    assert.deepEqual(Object.keys(ts).sort(), ["modes", "source_format", "tokens", "warnings"], `${name}: TokenSet keys`);
+    assert.equal(ts.source_format, name);
+    assert.deepEqual(ts.modes, ["default"], `${name}: single-mode sources use ["default"]`);
+    for (const t of ts.tokens) {
+      for (const k of Object.keys(t)) assert.ok(TOKEN_KEYS.has(k), `${name}: unexpected token key "${k}" on ${t.path}`);
+      assert.match(t.path, /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/, `${name}: dot-joined path ${t.path}`);
+      if (typeof t.value === "string" && t.type && t.type !== "string") continue; // raw value kept with a warning
+      const key = t.type ?? "untyped";
+      const bySrc = shapeByType.get(key) ?? new Map<string, string[]>();
+      bySrc.set(name, [...new Set([...(bySrc.get(name) ?? []), shapeOf(t.value)])]);
+      shapeByType.set(key, bySrc);
+    }
+  }
+  // Every value type that appears in more than one source has one shape (colors may be srgb or oklch).
+  for (const type of ["color", "dimension", "fontFamily", "fontWeight", "number"]) {
+    const bySrc = shapeByType.get(type);
+    assert.ok(bySrc && bySrc.size === 4, `${type} should be produced by all four importers`);
+    const shapes = new Set([...bySrc.values()].flat());
+    assert.equal(shapes.size, 1, `${type} shapes diverge: ${JSON.stringify([...bySrc])}`);
+  }
+  // The shared token vocabulary lines up across importers.
+  const roots = (ts: TokenSet) => new Set(ts.tokens.map((t) => t.path.split(".").slice(0, 2).join(".")));
+  for (const [name, ts] of sets.slice(1)) {
+    const r = roots(ts);
+    for (const group of ["font.family", "font.size", "font.lineHeight"]) {
+      assert.ok(r.has(group), `${name} should emit ${group}.*`);
+    }
+  }
+  console.log("PASS [6] all four importers converge on one normalized TokenSet shape");
 }
 
 try {
