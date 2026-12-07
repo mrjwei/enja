@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { validateStyleSnapshot, type StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
-import { isJa, runPairRules, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
+import { isJa, pairElements, runPairRules, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
@@ -77,6 +77,20 @@ assert.throws(
   () => runRules(snap, { guardrails, thresholds, rules: [{ ...trivial, guardrailId: "does-not-exist" }] }),
   /unknown guardrails/,
 );
+// --- P4-5 pairing review fixes: duplicate keys pair by document order ---
+{
+  const mk = (selector: string, text: string, testId?: string) =>
+    ({ ...snap.elements[0], selector, text, testId, role: "body" }) as StyleSnapshot["elements"][number];
+  const wrap = (elements: StyleSnapshot["elements"]) => ({ ...snap, elements }) as StyleSnapshot;
+  const same = "div > ul > li:nth-of-type(2) > a";
+  const en = wrap([mk(same, "Home"), mk(same, "Terms"), mk("p", "Hi", "greet")]);
+  const ja = wrap([mk(same, "ホーム"), mk(same, "規約"), mk("p", "やあ", "greet")]);
+  assert.deepEqual(
+    pairElements(en, ja).map(([e, j]) => [e.text, j.text]),
+    [["Home", "ホーム"], ["Terms", "規約"], ["Hi", "やあ"]],
+    "shared keys pair by document order",
+  );
+}
 console.log(`PASS ${ALL_RULES.length} rules and ${ALL_PAIR_RULES.length} pair rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
 
 

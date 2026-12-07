@@ -94,15 +94,28 @@ export function runPairRules(en: StyleSnapshot, ja: StyleSnapshot, options: Pair
   return options.rules.flatMap((rule) => toFindings(rule, rule.run(en, ja, ctx), options.guardrails));
 }
 
-/** Pair EN and JA elements: `data-testid` first, then role + selector path. */
+/**
+ * Pair EN and JA elements by key (own `data-testid`, else role + selector path).
+ * Elements sharing a key pair by document order: 1st EN with 1st JA, and so on.
+ */
 export function pairElements(en: StyleSnapshot, ja: StyleSnapshot): Array<[TextElementSnapshot, TextElementSnapshot]> {
   const keyOf = (e: TextElementSnapshot) => (e.testId ? `t:${e.testId}` : `r:${e.role}|${e.selector}`);
-  const index = new Map<string, TextElementSnapshot>();
-  for (const e of en.elements) if (!index.has(keyOf(e))) index.set(keyOf(e), e);
+  const index = new Map<string, TextElementSnapshot[]>();
+  for (const e of en.elements) {
+    const list = index.get(keyOf(e));
+    if (list) list.push(e);
+    else index.set(keyOf(e), [e]);
+  }
+  const used = new Map<string, number>();
   const pairs: Array<[TextElementSnapshot, TextElementSnapshot]> = [];
   for (const j of ja.elements) {
-    const e = index.get(keyOf(j));
-    if (e) pairs.push([e, j]);
+    const k = keyOf(j);
+    const n = used.get(k) ?? 0;
+    const e = index.get(k)?.[n];
+    if (e) {
+      used.set(k, n + 1);
+      pairs.push([e, j]);
+    }
   }
   return pairs;
 }

@@ -30,7 +30,7 @@ export interface TextElementSnapshot {
   /** Closest `[lang]` ancestor value, or "" when the document declares none. */
   lang: string;
   role: TextRole;
-  /** `data-testid` of the element or its closest ancestor that has one; used to pair locales. */
+  /** The element's own `data-testid`; used to pair locales. */
   testId?: string;
   /** Computed non-type values; optional so older snapshots stay valid. */
   paint?: PaintSnapshot;

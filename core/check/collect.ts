@@ -14,19 +14,29 @@ export function collectStyleSnapshot(): StyleSnapshot {
     const n = parseFloat(v);
     return Number.isFinite(n) ? n : fallback;
   };
+  const roleSelector = [
+    "h1,h2,h3,h4,h5,h6,[role=heading]",
+    ...Array.from(CONTROL_TAGS).map((t) => t.toLowerCase()),
+    "a",
+    ...Array.from(CONTROL_ROLES).map((r) => `[role=${r}]`),
+    "td,th,[role=cell],[role=gridcell],[role=columnheader]",
+  ].join(",");
+  /** Role of the closest heading / control / cell (self or ancestor), else "body". */
   const roleOf = (el: Element): "heading" | "body" | "control" | "table-cell" => {
-    const aria = el.getAttribute("role");
-    if (/^H[1-6]$/.test(el.tagName) || aria === "heading") return "heading";
-    if (CONTROL_TAGS.has(el.tagName) || el.tagName === "A" || (aria && CONTROL_ROLES.has(aria))) return "control";
-    if (el.tagName === "TD" || el.tagName === "TH" || aria === "cell" || aria === "gridcell" || aria === "columnheader") return "table-cell";
-    return "body";
+    const host = el.closest(roleSelector);
+    if (!host) return "body";
+    const aria = host.getAttribute("role");
+    if (/^H[1-6]$/.test(host.tagName) || aria === "heading") return "heading";
+    if (host.tagName === "TD" || host.tagName === "TH" || aria === "cell" || aria === "gridcell" || aria === "columnheader") return "table-cell";
+    return "control";
   };
+  /** Unique path: up to the nearest unique id (escaped) or the root. */
   const selectorOf = (el: Element): string => {
     const parts: string[] = [];
     let cur: Element | null = el;
-    while (cur && cur !== document.documentElement && parts.length < 4) {
-      if (cur.id) {
-        parts.unshift(`#${cur.id}`);
+    while (cur && cur !== document.documentElement) {
+      if (cur.id && document.getElementById(cur.id) === cur) {
+        parts.unshift(`#${CSS.escape(cur.id)}`);
         break;
       }
       const tag = cur.tagName.toLowerCase();
@@ -99,7 +109,7 @@ export function collectStyleSnapshot(): StyleSnapshot {
       tag: el.tagName.toLowerCase(),
       lang: el.closest("[lang]")?.getAttribute("lang") ?? "",
       role: roleOf(el),
-      testId: el.closest("[data-testid]")?.getAttribute("data-testid") ?? undefined,
+      testId: el.getAttribute("data-testid") ?? undefined,
       paint: {
         color: cs.color,
         backgroundColor: cs.backgroundColor,
