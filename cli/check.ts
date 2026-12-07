@@ -75,15 +75,15 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const snapshots: CheckResult["snapshots"] = {};
     const screenshots: CheckResult["screenshots"] = {};
     const shoot = options.screenshots ?? false;
-    const take = async (locale: "en" | "ja", u: string, forceLang?: string) => {
+    const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
       const r = await snapshotAt(page, u, shoot, forceLang);
+      const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
     };
     const mode = options.mode;
     if (mode.kind === "single") {
-      const r = await snapshotAt(page, url, shoot);
-      await take(r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en", url);
+      await take("auto", url);
     } else if (mode.kind === "ja-url") {
       await take("en", url);
       await take("ja", normalizeUrl(mode.jaUrl));
