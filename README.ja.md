@@ -12,7 +12,7 @@
 - **クリーンルーム・ガードレール 26件**（[`guardrails/`](./guardrails/) ＋ [`guardrails.json`](./guardrails.json)）：6カテゴリ（視覚階層・レイアウト、タイポグラフィ・日本語組版、配色・コントラスト、フォーム・バリデーション、アクセシビリティ・ARIA、ユーザビリティ・フィードバック）を `npm run query:guardrails` で即時絞り込み可能
 - **日本語対応（`cjk-ja`）24システム**：デジタル庁デザインシステム（`digital-agency-jp`）、SmartHR（`smarthr-design-system`）、freee（`freee-vibes`）、Ubie（`ubie-vitals`）、PayPay（`paypay-style-guide`）、CyberAgent（`cyberagent-spindle`）、LINE、GMOペパボほか
 - **実証済み EN↔JA トークン補正**（[`locales/en-ja-token-priors.json`](./locales/en-ja-token-priors.json)）：公開Web CSS **758スナップショット**（英語379件・日本語379件）の統計比較に基づき抽出（タイポグラフィ判別 ROC-AUC `0.881`、統合 ROC-AUC `0.904`）。レジストリ内の検証済み一致 **35システム** に `measured_web_tokens`（`scope: "public-web-css"`）を付与
-- **実行可能なスターターハーネス＆エクスポーター**（[`templates/`](./templates/) ＋ `npm run export:starter`）：マニフェストからGoogle Stitch 9セクション構成の `DESIGN.md` と W3C DTCG 2025.10 準拠の `tokens.dtcg.json` を決定論的に生成し、Stylelint CJKルールおよび Playwright / `@axe-core/playwright` WCAG 2.2 AA監査テンプレートと連携
+- **実行可能なスターターハーネス＆エクスポーター**（[`templates/`](./templates/) ＋ `npm run export:starter`）：マニフェストから9セクション構成（awesome-design-md レイアウト）の `DESIGN.md` と W3C DTCG 2025.10 準拠の `tokens.dtcg.json` を決定論的に生成し、Stylelint CJKルールおよび Playwright / `@axe-core/playwright` WCAG 2.2 AA監査テンプレートと連携
 - **実践プレイブック 5本**（[`playbooks/`](./playbooks/)）：そのままコピーして使える英語・日本語AIプロンプト付き
 - **外部リソース連携 6件**（[`data/external-resources.json`](./data/external-resources.json)）：`DESIGN.md` トークン集やUIブロックカタログとの組み合わせ指針を収録
 - **バイリンガル静的Webギャラリー**（`web/`）：EN／日本語切り替え、日英横断検索、6軸マルチファセットフィルター、`ai_readiness` バッジ（`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`）、フィルタ可能な `/guardrails/` ビュー、`:lang(ja)` 適用前後（Before / After）ライブタイポグラフィ比較プレビューを提供（`web/out/` へ静的出力）
@@ -124,7 +124,7 @@ A11Y_BASE_URL=http://127.0.0.1:4173/guardrails/ npx playwright test templates/pl
 | `npm run ci` | TypeScript型チェック、Ajv Draft 2020-12スキーマ・辞書・統計・エクスポーターテスト、および `registry.json` ＋ `guardrails.json` 差分検証を実行 |
 | `npm run build:index` | カード・マニフェストを検証し、`registry.json` と `guardrails.json` を再生成 |
 | `npm run query:guardrails` | `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` で `guardrails.json` を絞り込み |
-| `npm run export:starter` | `project-guardrails.yaml` からGoogle Stitch 9セクション構成の `DESIGN.md` と W3C DTCG 2025.10 `tokens.dtcg.json` を生成 |
+| `npm run export:starter` | `project-guardrails.yaml` から9セクション構成（awesome-design-md レイアウト）の `DESIGN.md` と W3C DTCG 2025.10 `tokens.dtcg.json` を生成 |
 | `npm run check:links` | ベンチマークURL・外部リソース・重複排除済みガードレール出典URLのHTTP到達性を確認 |
 | `cd web && npm run typecheck && npm run build` | 静的ギャラリー（`web/`）の型検証と `web/out/` への静的エクスポートを実行 |
 

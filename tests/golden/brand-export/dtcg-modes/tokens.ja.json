@@ -1,0 +1,633 @@
+{
+  "$description": "W3C Design Tokens Community Group (DTCG) 2025.10 starter token set calibrated with empirical EN<->JA CSS priors (scope: public-web-css).",
+  "color": {
+    "primitive": {
+      "neutral": {
+        "0": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1,
+              1,
+              1
+            ],
+            "hex": "#ffffff"
+          }
+        },
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.973,
+              0.98,
+              0.988
+            ],
+            "hex": "#f8fafc"
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.945,
+              0.961,
+              0.976
+            ],
+            "hex": "#f1f5f9"
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.796,
+              0.835,
+              0.882
+            ],
+            "hex": "#cbd5e1"
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.392,
+              0.455,
+              0.545
+            ],
+            "hex": "#64748b"
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.278,
+              0.333,
+              0.412
+            ],
+            "hex": "#475569"
+          }
+        },
+        "950": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.059,
+              0.09,
+              0.165
+            ],
+            "hex": "#0f172a"
+          }
+        }
+      },
+      "brand": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.169,
+              0.373,
+              0.851
+            ],
+            "hex": "#2b5fd9"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.42,
+              0.478,
+              0.6
+            ],
+            "hex": "#6b7a99"
+          }
+        }
+      },
+      "sky": {
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.012,
+              0.412,
+              0.631
+            ],
+            "hex": "#0369a1"
+          }
+        }
+      },
+      "green": {
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.082,
+              0.502,
+              0.239
+            ],
+            "hex": "#15803d"
+          }
+        }
+      },
+      "amber": {
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.706,
+              0.325,
+              0.035
+            ],
+            "hex": "#b45309"
+          }
+        }
+      },
+      "red": {
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.725,
+              0.11,
+              0.11
+            ],
+            "hex": "#b91c1c"
+          }
+        }
+      }
+    },
+    "semantic": {
+      "surface": {
+        "canvas": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.0}",
+          "$description": "Primary canvas surface."
+        },
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.50}",
+          "$description": "Secondary surface for sidebars, grouped panels, and zebra rows."
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.100}",
+          "$description": "Muted surface for subtle interactive backgrounds."
+        }
+      },
+      "text": {
+        "primary": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.950}",
+          "$description": "Primary text (>= 15:1 contrast against canvas)."
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.600}",
+          "$description": "Secondary metadata and helper text (>= 4.5:1 WCAG AA on canvas)."
+        },
+        "inverse": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.0}",
+          "$description": "Foreground text on solid accent or status fills."
+        }
+      },
+      "border": {
+        "subtle": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.300}",
+          "$description": "Non-interactive structural divider hairline."
+        },
+        "control": {
+          "$type": "color",
+          "$value": "{color.primitive.neutral.500}",
+          "$description": "Form input and control border (>= 3:1 WCAG 2.2 SC 1.4.11)."
+        },
+        "focus": {
+          "$type": "color",
+          "$value": "{color.primitive.brand.primary}",
+          "$description": "Keyboard focus ring color (>= 3:1 against adjacent surfaces)."
+        }
+      },
+      "accent": {
+        "primary": {
+          "$type": "color",
+          "$value": "{color.primitive.brand.primary}"
+        },
+        "hover": {
+          "$type": "color",
+          "$value": "{color.primitive.brand.primary}"
+        }
+      },
+      "status": {
+        "info": {
+          "$type": "color",
+          "$value": "{color.primitive.sky.700}"
+        },
+        "success": {
+          "$type": "color",
+          "$value": "{color.primitive.green.700}"
+        },
+        "warning": {
+          "$type": "color",
+          "$value": "{color.primitive.amber.700}"
+        },
+        "danger": {
+          "$type": "color",
+          "$value": "{color.primitive.red.700}"
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter",
+          "Hiragino Kaku Gothic ProN",
+          "Hiragino Sans",
+          "BIZ UDPGothic",
+          "Noto Sans JP",
+          "Yu Gothic UI",
+          "sans-serif"
+        ],
+        "$description": "Base UI family. The ja mode swaps in a cross-OS Japanese gothic fallback stack paired with Latin UI metrics."
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "JetBrains Mono",
+          "BIZ UDGothic",
+          "ui-monospace",
+          "monospace"
+        ]
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Latin UI emphasis only; omit for CJK-JA to stay within the 2-weight ceiling."
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Latin heading/button emphasis only; use 700 for CJK-JA."
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700
+      },
+      "heading": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "Heading and primary-button weight."
+      }
+    },
+    "size": {
+      "body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "caption": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        }
+      },
+      "heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Display cap calibrated for surface_scope=web-app (marketing: 48px EN / 36px JA; web-app: 32px EN / 28px JA)."
+      }
+    },
+    "lineHeight": {
+      "heading": {
+        "$type": "number",
+        "$value": 1.4
+      },
+      "body": {
+        "$type": "number",
+        "$value": 1.7
+      },
+      "bodyDense": {
+        "$type": "number",
+        "$value": 1.5,
+        "$description": "Dense numeric tables and single-line controls only; shared by both locales."
+      }
+    },
+    "letterSpacing": {
+      "heading": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "rem"
+        },
+        "$description": "Latin display negative tracking (-0.02em equivalent at 16px root)."
+      },
+      "body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "rem"
+        }
+      }
+    },
+    "scaleRatio": {
+      "$type": "number",
+      "$value": 1.75
+    }
+  },
+  "typography": {
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.heading}",
+        "fontWeight": "{font.weight.heading}",
+        "letterSpacing": "{font.letterSpacing.heading}",
+        "lineHeight": "{font.lineHeight.heading}"
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.body}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": "{font.letterSpacing.body}",
+        "lineHeight": "{font.lineHeight.body}"
+      }
+    },
+    "bodyDense": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.caption}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": "{font.letterSpacing.body}",
+        "lineHeight": "{font.lineHeight.bodyDense}"
+      }
+    }
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Single control radius shared by every locale; set it from your base system."
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      }
+    }
+  },
+  "size": {
+    "target": {
+      "aaMinimum": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "WCAG 2.2 SC 2.5.8 minimum interactive target floor."
+      },
+      "touchRecommended": {
+        "$type": "dimension",
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$description": "Recommended mobile/civic/AAA interactive hit target."
+      }
+    },
+    "measure": {
+      "jaProseMax": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "rem"
+        },
+        "$description": "Upper bound for comfortable Japanese prose measure (~35-40 full-width glyphs at 16px)."
+      }
+    }
+  },
+  "elevation": {
+    "shadow": {
+      "popover": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.059,
+              0.09,
+              0.165
+            ],
+            "hex": "#0f172a"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "modal": {
+        "$type": "shadow",
+        "$value": {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.059,
+              0.09,
+              0.165
+            ],
+            "hex": "#0f172a"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 28,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        }
+      },
+      "normal": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        }
+      },
+      "reduced": {
+        "$type": "duration",
+        "$value": {
+          "value": 0,
+          "unit": "ms"
+        }
+      }
+    }
+  },
+  "$extensions": {
+    "com.design-system-benchmarks": {
+      "spec": "W3C DTCG 2025.10",
+      "spec_url": "https://www.designtokens.org/tr/2025.10/",
+      "project_name": "Kanade Console",
+      "locale_mode": "bilingual-en-ja",
+      "surface_scope": "web-app",
+      "empirical_sector": "tech",
+      "priors_scope": "public-web-css",
+      "pinned_benchmarks": [],
+      "brand": {
+        "palette": "supplied",
+        "source_format": "design-md"
+      },
+      "layer_overrides": [
+        {
+          "path": "font.family.sans",
+          "base_value": [
+            "Inter",
+            "system-ui",
+            "sans-serif"
+          ],
+          "target_value": [
+            "Inter",
+            "Hiragino Kaku Gothic ProN",
+            "Hiragino Sans",
+            "BIZ UDPGothic",
+            "Noto Sans JP",
+            "Yu Gothic UI",
+            "sans-serif"
+          ],
+          "class": "script-dependent",
+          "evidence": {
+            "source": "guardrail",
+            "key": "cjk-two-weight-ceiling-and-no-faux-italic"
+          }
+        }
+      ]
+    }
+  }
+}

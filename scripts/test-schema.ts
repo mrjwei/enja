@@ -756,7 +756,7 @@ async function runTests() {
   for (let sec = 1; sec <= 9; sec++) {
     assert.ok(
       designMdA.includes(`\n## ${sec}. `),
-      `DESIGN.md missing Google Stitch section ## ${sec}.`
+      `DESIGN.md missing 9-section (awesome-design-md layout) section ## ${sec}.`
     );
   }
   assert.ok(designMdA.includes(":lang(ja)"), "DESIGN.md must include :lang(ja) calibration");
@@ -988,6 +988,46 @@ async function runTests() {
   } finally {
     fs.rmSync(goldenTmp, { recursive: true, force: true });
   }
+  // css-lang: no negative letter-spacing (declaration or custom property) inside any :lang(ja) block.
+  const css = fs.readFileSync(path.join(ROOT, "tests", "golden", "brand-export", "css-lang", "tokens.css"), "utf8");
+  const jaBlocks = [...css.matchAll(/:lang\(ja\)[^{]*\{([^}]*)\}/g)];
+  assert.ok(jaBlocks.length >= 2, "tokens.css must contain :lang(ja) blocks");
+  for (const [, decl] of jaBlocks) {
+    assert.ok(!/letter-spacing[\w-]*\s*:\s*-/i.test(decl), "negative letter-spacing under :lang(ja) in tokens.css");
+  }
+  // dtcg-modes: identical paths in both files; only script-dependent paths differ in value.
+  const modesDir = path.join(ROOT, "tests", "golden", "brand-export", "dtcg-modes");
+  const leaves = (file: string) => {
+    const out = new Map<string, string>();
+    const walk = (node: Record<string, any>, prefix: string) => {
+      for (const [k, v] of Object.entries(node)) {
+        if (k.startsWith("$") || !v || typeof v !== "object") continue;
+        const p = prefix ? `${prefix}.${k}` : k;
+        if ("$value" in v) out.set(p, JSON.stringify(v.$value));
+        else walk(v, p);
+      }
+    };
+    walk(JSON.parse(fs.readFileSync(path.join(modesDir, file), "utf8")), "");
+    return out;
+  };
+  const baseLeaves = leaves("tokens.base.json");
+  const jaLeaves = leaves("tokens.ja.json");
+  assert.deepEqual([...jaLeaves.keys()], [...baseLeaves.keys()], "mode files must have identical paths");
+  const differing = [...baseLeaves.keys()].filter((p) => baseLeaves.get(p) !== jaLeaves.get(p));
+  assert.ok(differing.length > 0, "ja mode must override at least one token");
+  for (const p of differing) {
+    assert.equal(classifyTokenPath(p), "script-dependent", `mode diff on non script-dependent path: ${p}`);
+  }
+  // figma-variables: pixel line-heights equal round(size * lh) per locale; no unitless line-heights remain.
+  const figmaDir = path.join(ROOT, "tests", "golden", "brand-export", "figma-variables");
+  const figmaBase = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.base.json"), "utf8"));
+  const figmaJa = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.ja.json"), "utf8"));
+  assert.equal(figmaBase.font.lineHeight, undefined, "unitless line-heights removed for Figma");
+  assert.equal(figmaBase.typography, undefined, "composite typography removed for Figma");
+  assert.equal(figmaBase.font.lineHeightPx.heading.$value.value, Math.round(32 * 1.16));
+  assert.equal(figmaJa.font.lineHeightPx.heading.$value.value, Math.round(28 * 1.4));
+  assert.equal(figmaJa.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
+  assert.ok(fs.existsSync(path.join(figmaDir, "FIGMA.md")));
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 }
 

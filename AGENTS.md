@@ -28,7 +28,7 @@ Never edit generated artifacts by hand:
 Executable harness & template files:
 - `guardrails/<category>/<id>.md`: Atomic clean-room guardrail cards indexed into `guardrails.json` and filtered via `npm run query:guardrails`.
 - `templates/`: Drop-in `project-guardrails.yaml` manifest starter, `stylelint-cjk-guardrails.json`, and `playwright-a11y.spec.ts` (`@axe-core/playwright`).
-- `npm run export:starter -- --out <dir>`: Deterministically exports Google Stitch 9-section `DESIGN.md` and W3C DTCG 2025.10 `tokens.dtcg.json` from a validated manifest.
+- `npm run export:starter -- --out <dir>`: Deterministically exports 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json` from a validated manifest.
 
 Before every commit or PR, run:
 ```bash
