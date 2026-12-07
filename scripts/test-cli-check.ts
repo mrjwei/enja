@@ -76,7 +76,7 @@ try {
   const formBad = await formRun("ja-form-bad.html", "form-bad.json");
   const formGood = await formRun("ja-form-good.html", "form-good.json");
   const formIds = formBad.report.findings.map((f: { ruleId: string }) => f.ruleId);
-  for (const id of ["ja-form-name-needs-furigana", "ja-form-postal-autocomplete", "ja-form-postal-pattern", "ja-form-birthdate-era"]) {
+  for (const id of ["ja-form-name-needs-furigana", "ja-form-postal-autocomplete", "ja-form-postal-pattern", "ja-form-birthdate-era", "ja-form-ime-enter-no-submit", "ja-form-phone-normalizes-fullwidth", "ja-form-bank-normalizes-fullwidth"]) {
     assert.ok(formIds.includes(id), `ja-form-bad.html triggers ${id}`);
   }
   assert.equal(formBad.status, 1, "ja-form-bad.html exits 1");
