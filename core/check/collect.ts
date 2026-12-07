@@ -50,6 +50,7 @@ export function collectStyleSnapshot(): StyleSnapshot {
       .map((f) => f.trim().replace(/^["']|["']$/g, ""))
       .filter(Boolean);
 
+  const normalLineHeights = new Map<string, number>();
   const elements: StyleSnapshot["elements"] = [];
   for (const el of Array.from(document.body.querySelectorAll("*"))) {
     if (SKIP.has(el.tagName.toUpperCase())) continue;
@@ -63,7 +64,25 @@ export function collectStyleSnapshot(): StyleSnapshot {
     if (rect.width <= 0 || rect.height <= 0) continue;
 
     const fontSizePx = px(cs.fontSize, 16) as number;
-    const lineHeightPx = cs.lineHeight === "normal" ? null : px(cs.lineHeight, null);
+    // `normal` is measured with a hidden single-line probe (cached per font key) so the ratio is a real number.
+    let lineHeightPx: number | null;
+    if (cs.lineHeight === "normal") {
+      const key = `${cs.fontStyle}|${cs.fontWeight}|${cs.fontSize}|${cs.fontFamily}|${el.closest("[lang]")?.getAttribute("lang") ?? ""}`;
+      let h = normalLineHeights.get(key);
+      if (h === undefined) {
+        const probe = document.createElement("span");
+        probe.setAttribute("lang", el.closest("[lang]")?.getAttribute("lang") ?? "");
+        probe.textContent = "Agあ漢";
+        probe.style.cssText = `position:absolute;visibility:hidden;display:block;white-space:nowrap;line-height:normal;letter-spacing:normal;font-style:${cs.fontStyle};font-weight:${cs.fontWeight};font-size:${cs.fontSize};font-family:${cs.fontFamily}`;
+        document.body.appendChild(probe);
+        h = probe.getBoundingClientRect().height;
+        probe.remove();
+        normalLineHeights.set(key, h);
+      }
+      lineHeightPx = h > 0 ? h : null;
+    } else {
+      lineHeightPx = px(cs.lineHeight, null);
+    }
     let chPx = fontSizePx * 0.5;
     if (ctx) {
       ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;

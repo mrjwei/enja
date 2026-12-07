@@ -55,3 +55,36 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+
+// ---- Review fix: line-height: normal is measured so JA leading rules can fire ----
+async function normalLineHeightCase() {
+  const { thresholdsFromPriors } = await import("../core/check/thresholds.js");
+  const { ALL_RULES } = await import("../core/check/rules/all.js");
+  const { runRules } = await import("../core/check/rules/index.js");
+  const fs = await import("node:fs");
+  const priors = JSON.parse(fs.readFileSync("locales/en-ja-token-priors.json", "utf8"));
+  const guardrails = JSON.parse(fs.readFileSync("guardrails.json", "utf8")).guardrails;
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(
+      `<!doctype html><html lang="ja"><body style="margin:0"><h1 style="line-height:normal;font-size:32px">見出しテキスト</h1><p style="line-height:normal;font-size:16px">日本語の本文テキストです。</p></body></html>`,
+    );
+    const snap = (await page.evaluate(collectorScript())) as StyleSnapshot;
+    assert.deepEqual(validateStyleSnapshot(snap), []);
+    for (const e of snap.elements) {
+      assert.ok(e.lineHeightRatio !== null && e.lineHeightRatio > 0.8 && e.lineHeightRatio < 2, `normal measured: ${e.selector} ${e.lineHeightRatio}`);
+    }
+    const found = runRules(snap, { guardrails, thresholds: thresholdsFromPriors(priors), rules: ALL_RULES });
+    const ids = new Set(found.map((f) => f.ruleId));
+    assert.ok(ids.has("ja-heading-leading-too-tight") || ids.has("ja-body-leading-too-tight"), `normal line-height produces leading findings: ${[...ids].join(",")}`);
+    console.log(`PASS [2] line-height: normal measured (${snap.elements.map((e) => e.lineHeightRatio).join(", ")}); findings: ${[...ids].join(", ")}`);
+  } finally {
+    await browser.close();
+  }
+}
+normalLineHeightCase().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
