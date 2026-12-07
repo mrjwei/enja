@@ -13,8 +13,9 @@
     "export:starter": "tsx scripts/export-design-md.ts",
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
+    "test:importers": "tsx scripts/test-importers.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run test:schema && npm run validate:index"
+    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run validate:index"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
