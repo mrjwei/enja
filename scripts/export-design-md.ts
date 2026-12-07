@@ -424,32 +424,33 @@ Never port Latin display defaults 1:1 into Japanese UI. Multi-stroke kanji lack 
 
 \`\`\`css
 :root {
-  --font-sans-en: "Inter", system-ui, -apple-system, sans-serif;
-  --font-sans-ja: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Yu Gothic UI", sans-serif;
-  --lh-heading-en: ${m.enHeadLh};
-  --lh-body-en: ${m.enBodyLh};
-  --lh-heading-ja: ${m.jaHeadLh};
-  --lh-body-ja-prose: ${m.jaBodyProseLh};
-  --lh-body-ja-dense: ${m.jaBodyDenseLh};
+  --font-sans: ${LATIN_FONT_STACK.map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ")};
+  --lh-heading: ${m.enHeadLh};
+  --lh-body: ${m.enBodyLh};
+  --lh-body-dense: ${m.jaBodyDenseLh};
   --radius-control: ${BASE_CONTROL_RADIUS_PX}px;
 }
 
+/* ja mode: overrides only script-dependent custom properties. */
 :lang(ja) {
-  font-family: var(--font-sans-ja);
+  --font-sans: ${JA_FONT_STACK.map((f) => (f.includes(" ") ? `"${f}"` : f)).join(", ")};
+  --lh-heading: ${m.jaHeadLh};
+  --lh-body: ${m.jaBodyProseLh};
+  font-family: var(--font-sans);
   line-break: strict;
   word-break: normal;
   overflow-wrap: break-word;
 }
 
 :lang(ja) :is(h1, h2, h3, h4) {
-  line-height: var(--lh-heading-ja);
+  line-height: var(--lh-heading);
   letter-spacing: 0em;
   font-weight: 700;
   font-feature-settings: "palt" 1;
 }
 
 :lang(ja) :is(p, li, dd) {
-  line-height: var(--lh-body-ja-prose);
+  line-height: var(--lh-body);
 }
 
 :lang(ja) :is(em, i, cite) {
@@ -517,6 +518,23 @@ Use the following instructions when prompting an AI coding agent to implement or
 4. **Complete Manual Accessibility Sign-Off:** Automated scans cover only a subset of accessibility criteria (~57% by volume in a Deque Systems study). Verify keyboard-only flows, Japanese IME composition, and screen-reader announcements before release.
 5. **Attribution & Clean-Room Note:** Generated structure follows MIT-licensed starter tooling from \`design-system-benchmarks\`; referenced benchmark trademarks belong to their respective owners and Japan Digital Agency (DADS) references carry PDL 1.0 attribution without implying endorsement.
 `;
+}
+
+/** DTCG extension key that carries per-mode value overrides. */
+export const MODES_EXTENSION = "dev.dsb.modes";
+
+/** Attach a `ja` mode override to a base DTCG token; the base value stays the EN/default value. */
+function withJaMode<T extends object>(
+  token: T,
+  jaValue: unknown,
+  jaDescription?: string
+): T & { $extensions: Record<string, { ja: unknown; ja_description?: string }> } {
+  return {
+    ...token,
+    $extensions: {
+      [MODES_EXTENSION]: jaDescription ? { ja: jaValue, ja_description: jaDescription } : { ja: jaValue },
+    },
+  };
 }
 
 /** Generate a W3C Design Tokens Community Group (DTCG) 2025.10 compliant tokens.dtcg.json object. */
@@ -641,15 +659,14 @@ export function buildDtcgTokens(
     },
     font: {
       family: {
-        latin: {
-          $type: "fontFamily",
-          $value: [...LATIN_FONT_STACK],
-        },
-        ja: {
-          $type: "fontFamily",
-          $value: [...JA_FONT_STACK],
-          $description: "Cross-OS Japanese gothic fallback stack paired with Latin UI metrics.",
-        },
+        sans: withJaMode(
+          {
+            $type: "fontFamily",
+            $value: [...LATIN_FONT_STACK],
+            $description: "Base UI family. The ja mode swaps in a cross-OS Japanese gothic fallback stack paired with Latin UI metrics.",
+          },
+          [...JA_FONT_STACK]
+        ),
         mono: {
           $type: "fontFamily",
           $value: ["JetBrains Mono", "BIZ UDGothic", "ui-monospace", "monospace"],
@@ -668,117 +685,86 @@ export function buildDtcgTokens(
           $description: "Latin heading/button emphasis only; use 700 for CJK-JA.",
         },
         bold: { $type: "fontWeight", $value: 700 },
+        heading: withJaMode(
+          { $type: "fontWeight", $value: 600, $description: "Heading and primary-button weight." },
+          700
+        ),
       },
       size: {
         body: { $type: "dimension", $value: { value: 16, unit: "px" } },
         caption: { $type: "dimension", $value: { value: 14, unit: "px" } },
-        headingEn: {
-          $type: "dimension",
-          $value: { value: m.enMaxDisplayPx, unit: "px" },
-        },
-        headingJa: {
-          $type: "dimension",
-          $value: { value: m.jaMaxDisplayPx, unit: "px" },
-          $description: `Calibrated for surface_scope=${manifest.surface_scope} (marketing caps 32-38px; web-app caps 20-28px).`,
-        },
+        heading: withJaMode(
+          {
+            $type: "dimension",
+            $value: { value: m.enMaxDisplayPx, unit: "px" },
+            $description: `Display cap calibrated for surface_scope=${manifest.surface_scope} (marketing: 48px EN / 36px JA; web-app: 32px EN / 28px JA).`,
+          },
+          { value: m.jaMaxDisplayPx, unit: "px" }
+        ),
       },
       lineHeight: {
-        en: {
-          heading: { $type: "number", $value: m.enHeadLh },
-          body: { $type: "number", $value: m.enBodyLh },
-        },
-        ja: {
-          heading: {
-            $type: "number",
-            $value: m.jaHeadLh,
-            $description: `Calibrated from ${manifest.empirical_sector} sector median (${m.sector.jp_head_lh}) within Tier-1 1.35-1.50 range.`,
-          },
-          bodyProse: {
-            $type: "number",
-            $value: m.jaBodyProseLh,
-            $description: `Calibrated from ${manifest.empirical_sector} sector median (${m.sector.jp_body_lh}) with >= 1.60 floor.`,
-          },
-          bodyDense: {
-            $type: "number",
-            $value: m.jaBodyDenseLh,
-            $description: "Dense numeric tables and single-line controls only.",
-          },
+        heading: withJaMode(
+          { $type: "number", $value: m.enHeadLh },
+          m.jaHeadLh,
+          `Calibrated from ${manifest.empirical_sector} sector median (${m.sector.jp_head_lh}) within Tier-1 1.35-1.50 range.`
+        ),
+        body: withJaMode(
+          { $type: "number", $value: m.enBodyLh },
+          m.jaBodyProseLh,
+          `Calibrated from ${manifest.empirical_sector} sector median (${m.sector.jp_body_lh}) with >= 1.60 floor.`
+        ),
+        bodyDense: {
+          $type: "number",
+          $value: m.jaBodyDenseLh,
+          $description: "Dense numeric tables and single-line controls only; shared by both locales.",
         },
       },
       letterSpacing: {
-        enHeading: {
-          $type: "dimension",
-          $value: { value: -0.02, unit: "rem" },
-          $description: "Latin display negative tracking (-0.02em equivalent at 16px root); strip on :lang(ja).",
-        },
-        jaHeading: {
-          $type: "dimension",
-          $value: { value: 0, unit: "rem" },
-          $description: "Zero negative tracking on :lang(ja); optional +0.02rem to +0.05rem for pure-kanji editorial titles.",
-        },
+        heading: withJaMode(
+          {
+            $type: "dimension",
+            $value: { value: -0.02, unit: "rem" },
+            $description: "Latin display negative tracking (-0.02em equivalent at 16px root).",
+          },
+          { value: 0, unit: "rem" },
+          "Zero negative tracking on :lang(ja); optional +0.02rem to +0.05rem for pure-kanji editorial titles."
+        ),
         body: {
           $type: "dimension",
           $value: { value: 0, unit: "rem" },
         },
       },
-      scaleRatio: {
-        en: { $type: "number", $value: m.enScaleRatio },
-        ja: { $type: "number", $value: m.jaScaleRatio },
-      },
+      scaleRatio: withJaMode({ $type: "number", $value: m.enScaleRatio }, m.jaScaleRatio),
     },
     typography: {
-      en: {
-        heading: {
-          $type: "typography",
-          $value: {
-            fontFamily: "{font.family.latin}",
-            fontSize: "{font.size.headingEn}",
-            fontWeight: "{font.weight.semibold}",
-            letterSpacing: "{font.letterSpacing.enHeading}",
-            lineHeight: "{font.lineHeight.en.heading}",
-          },
-        },
-        body: {
-          $type: "typography",
-          $value: {
-            fontFamily: "{font.family.latin}",
-            fontSize: "{font.size.body}",
-            fontWeight: "{font.weight.regular}",
-            letterSpacing: "{font.letterSpacing.body}",
-            lineHeight: "{font.lineHeight.en.body}",
-          },
+      heading: {
+        $type: "typography",
+        $value: {
+          fontFamily: "{font.family.sans}",
+          fontSize: "{font.size.heading}",
+          fontWeight: "{font.weight.heading}",
+          letterSpacing: "{font.letterSpacing.heading}",
+          lineHeight: "{font.lineHeight.heading}",
         },
       },
-      ja: {
-        heading: {
-          $type: "typography",
-          $value: {
-            fontFamily: "{font.family.ja}",
-            fontSize: "{font.size.headingJa}",
-            fontWeight: "{font.weight.bold}",
-            letterSpacing: "{font.letterSpacing.jaHeading}",
-            lineHeight: "{font.lineHeight.ja.heading}",
-          },
+      body: {
+        $type: "typography",
+        $value: {
+          fontFamily: "{font.family.sans}",
+          fontSize: "{font.size.body}",
+          fontWeight: "{font.weight.regular}",
+          letterSpacing: "{font.letterSpacing.body}",
+          lineHeight: "{font.lineHeight.body}",
         },
-        bodyProse: {
-          $type: "typography",
-          $value: {
-            fontFamily: "{font.family.ja}",
-            fontSize: "{font.size.body}",
-            fontWeight: "{font.weight.regular}",
-            letterSpacing: "{font.letterSpacing.body}",
-            lineHeight: "{font.lineHeight.ja.bodyProse}",
-          },
-        },
-        bodyDense: {
-          $type: "typography",
-          $value: {
-            fontFamily: "{font.family.ja}",
-            fontSize: "{font.size.caption}",
-            fontWeight: "{font.weight.regular}",
-            letterSpacing: "{font.letterSpacing.body}",
-            lineHeight: "{font.lineHeight.ja.bodyDense}",
-          },
+      },
+      bodyDense: {
+        $type: "typography",
+        $value: {
+          fontFamily: "{font.family.sans}",
+          fontSize: "{font.size.caption}",
+          fontWeight: "{font.weight.regular}",
+          letterSpacing: "{font.letterSpacing.body}",
+          lineHeight: "{font.lineHeight.bodyDense}",
         },
       },
     },

@@ -15,6 +15,7 @@ import { collectGuardrailSourceTargets } from "./check-links.js";
 import {
   buildDesignMd,
   buildDtcgTokens,
+  MODES_EXTENSION,
   loadAndValidateManifest,
   resolveProjectGuardrails,
 } from "./export-design-md.js";
@@ -710,13 +711,46 @@ async function runTests() {
   const dtcgB = buildDtcgTokens(loaded.manifest, loaded.priors);
   assert.equal(JSON.stringify(dtcgA), JSON.stringify(dtcgB), "buildDtcgTokens must be deterministic");
   assertNoForbiddenKeys(dtcgA, "tokens.dtcg.json");
-  const dtcgFont = dtcgA.font as Record<string, Record<string, Record<string, { $type?: string; $value?: unknown }>>>;
-  const dtcgRadius = (dtcgA as unknown as { radius: { control: Record<string, unknown> } }).radius.control;
-  assert.ok(dtcgRadius.$value && !("ja" in dtcgRadius) && !("en" in dtcgRadius), "radius.control must be a single value");
-  assert.equal(dtcgFont.lineHeight.ja.heading.$type, "number");
-  assert.equal(dtcgFont.lineHeight.ja.heading.$value, 1.4);
-  assert.equal(dtcgFont.lineHeight.ja.bodyProse.$value, 1.7);
-  assert.equal(dtcgFont.lineHeight.ja.bodyDense.$value, 1.5);
+  const dtcgRoot = dtcgA as unknown as Record<string, unknown>;
+  const walkTokens = (node: unknown, trail: string[], out: Array<{ path: string; token: Record<string, unknown> }>) => {
+    if (!node || typeof node !== "object") return;
+    const obj = node as Record<string, unknown>;
+    if ("$value" in obj) {
+      out.push({ path: trail.join("."), token: obj });
+      return;
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      if (!k.startsWith("$")) walkTokens(v, [...trail, k], out);
+    }
+  };
+  const allTokens: Array<{ path: string; token: Record<string, unknown> }> = [];
+  walkTokens(dtcgRoot, [], allTokens);
+  const localeSuffix = /(^|[a-z0-9])(En|Ja)$|^(en|ja)$/;
+  for (const { path: tokenPath } of allTokens) {
+    assert.ok(
+      !tokenPath.split(".").some((seg) => localeSuffix.test(seg)),
+      `token name must not contain a locale suffix: ${tokenPath}`
+    );
+  }
+  const modeOf = (tokenPath: string) => {
+    const hit = allTokens.find((t) => t.path === tokenPath);
+    assert.ok(hit, `missing token ${tokenPath}`);
+    const ext = hit.token.$extensions as Record<string, { ja?: unknown }> | undefined;
+    return { base: hit.token.$value, ja: ext?.[MODES_EXTENSION]?.ja };
+  };
+  assert.equal(modeOf("font.lineHeight.heading").base, 1.16);
+  assert.equal(modeOf("font.lineHeight.heading").ja, 1.4);
+  assert.equal(modeOf("font.lineHeight.body").ja, 1.7);
+  assert.equal(modeOf("font.lineHeight.bodyDense").base, 1.5);
+  assert.equal(modeOf("font.lineHeight.bodyDense").ja, undefined);
+  assert.deepEqual(modeOf("font.size.heading").ja, { value: 28, unit: "px" });
+  // Parity guard on real output: only script-dependent or review paths may carry a ja mode.
+  for (const { path: tokenPath, token } of allTokens) {
+    const ext = token.$extensions as Record<string, unknown> | undefined;
+    if (ext?.[MODES_EXTENSION]) {
+      assert.notEqual(classifyTokenPath(tokenPath), "invariant", `invariant token has a ja mode: ${tokenPath}`);
+    }
+  }
   console.log(
     `PASS [14/19] export-design-md deterministic DESIGN.md (9 sections) + W3C DTCG 2025.10 tokens verified (${resolved.active.length} active, ${resolved.waived.length} waived)`
   );
