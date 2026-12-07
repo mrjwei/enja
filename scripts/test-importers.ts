@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { importCssVarsFile } from "../core/importers/css-vars.js";
 import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
 import { importDtcg, importDtcgPath } from "../core/importers/dtcg.js";
 import type { TokenSet } from "../core/model/token-set.js";
@@ -75,6 +76,27 @@ function runTests() {
   assert.ok(tw.warnings.some((w) => w.code === "unsupported-value" && w.path === "color.glow"));
   assert.ok(tw.warnings.some((w) => w.path === "--breakpoint-md"));
   console.log(`PASS [3] Tailwind v4 importer matches snapshot (${tw.tokens.length} tokens, ${tw.warnings.length} warnings)`);
+
+  // 4. Plain CSS custom properties importer
+  const cssDir = path.join(BRANDS, "css-vars");
+  const css = importCssVarsFile(path.join(cssDir, "tokens.css"));
+  matchSnapshot(path.join(cssDir, "tokenset.snapshot.json"), css);
+  const cp = new Map(css.tokens.map((t) => [t.path, t]));
+  assert.equal(css.source_format, "css-vars");
+  assert.equal(cp.get("color.link")?.alias_of, "color.primary");
+  assert.equal(cp.get("color.surface")?.type, "color", "namespace prefix is skipped");
+  assert.equal(cp.get("color.brand.glow")?.type, "color", "bare color literal falls back to color group");
+  assert.equal(cp.get("font.weight.bold")?.value, 700);
+  assert.deepEqual(cp.get("font.size.body")?.value, { value: 16, unit: "px" });
+  assert.deepEqual(cp.get("font.family.sans")?.value, ["Inter", "system-ui", "sans-serif"]);
+  assert.equal(cp.get("font.lineHeight.body")?.value, 1.7);
+  assert.equal(cp.get("font.lineHeight.tight")?.value, 1.25);
+  assert.deepEqual(cp.get("font.letterSpacing.wide")?.value, { value: 0.04, unit: "em" });
+  assert.deepEqual(cp.get("radius.lg")?.value, { value: 12, unit: "px" });
+  assert.deepEqual(cp.get("space.base")?.value, { value: 0.25, unit: "rem" });
+  assert.equal((cp.get("color.text")?.value as { hex: string }).hex, "#1c2330", "only :root is read, not .dark");
+  assert.ok(css.warnings.some((w) => w.path === "--z-modal") && css.warnings.some((w) => w.path === "--shadow-card"));
+  console.log(`PASS [4] CSS custom-properties importer matches snapshot (${css.tokens.length} tokens, ${css.warnings.length} warnings)`);
 }
 
 try {
