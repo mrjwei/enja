@@ -68,3 +68,41 @@ assert.throws(
   /unknown guardrails/,
 );
 console.log(`PASS ${ALL_RULES.length} rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
+
+
+// ---- Review fixes: JA typography rules (tracking on body, feature on/off, JA family matching) ----
+{
+  const byId = (id: string) => ALL_RULES.find((r) => r.id === id)!;
+  const base = readJson("tests", "fixtures", "snapshots", "ja-palt-on-prose.pass.json") as StyleSnapshot;
+  const body = base.elements.find((e) => e.role === "body")!;
+  const withEl = (patch: Partial<StyleSnapshot["elements"][number]>): StyleSnapshot => ({
+    ...base,
+    elements: [{ ...body, ...patch }],
+  });
+  const count = (id: string, s: StyleSnapshot) => runRules(s, { guardrails, thresholds, rules: [byId(id)] }).length;
+
+  // negative tracking: heading-only rule stays scoped, sibling covers body/control
+  assert.equal(count("ja-negative-tracking", withEl({ letterSpacingPx: -0.8 })), 1, "body negative tracking flagged");
+  assert.equal(count("ja-negative-tracking", withEl({ role: "control", letterSpacingPx: -0.8 })), 1, "control negative tracking flagged");
+  assert.equal(count("ja-negative-tracking", withEl({ role: "heading", letterSpacingPx: -0.8 })), 0, "headings left to the heading rule");
+  assert.equal(count("ja-heading-negative-tracking", withEl({ letterSpacingPx: -0.8 })), 0);
+
+  // explicitly disabled OpenType features are off
+  assert.equal(count("ja-palt-on-prose", withEl({ fontFeatureSettings: '"palt" 0' })), 0, "palt 0 is off");
+  assert.equal(count("ja-palt-on-prose", withEl({ fontFeatureSettings: '"palt" off' })), 0, "palt off is off");
+  assert.equal(count("ja-palt-on-prose", withEl({ fontFeatureSettings: '"palt" 1' })), 1, "palt 1 is on");
+  assert.equal(count("ja-palt-on-prose", withEl({ fontFeatureSettings: '"kern" 0, "palt"' })), 1, "bare palt is on");
+  const cell = { role: "table-cell" as const, text: "1,200", fontVariantNumeric: "normal" };
+  assert.equal(count("tabular-nums-missing", withEl({ ...cell, fontFeatureSettings: '"tnum" 0' })), 1, "tnum 0 is not tabular");
+  assert.equal(count("tabular-nums-missing", withEl({ ...cell, fontFeatureSettings: '"tnum" 1' })), 0, "tnum 1 is tabular");
+  assert.equal(count("tabular-nums-missing", withEl({ ...cell, fontFeatureSettings: '"tnum"' })), 0, "bare tnum is tabular");
+
+  // JA family detection must not match Latin/Korean "Gothic" families
+  const fam = (...f: string[]) => count("ja-latin-only-font-stack", withEl({ fontFamilies: f, fontFamily: f.join(", ") }));
+  assert.equal(fam("Century Gothic", "sans-serif"), 1, "Century Gothic is Latin");
+  assert.equal(fam("Gothic A1", "sans-serif"), 1, "Gothic A1 is Korean");
+  for (const ok of ["Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "YuGothic", "游ゴシック", "Meiryo", "メイリオ", "MS PGothic", "ＭＳ ゴシック", "BIZ UDPGothic", "M PLUS 1p", "Kosugi Maru", "IPAexGothic", "Source Han Sans JP", "Zen Kaku Gothic New"]) {
+    assert.equal(fam(ok, "sans-serif"), 0, `${ok} is a JA family`);
+  }
+  console.log("PASS review-fix cases: negative tracking, feature on/off, JA family matching");
+}

@@ -31,6 +31,20 @@ export const jaMissingStrictLineBreak: Rule = {
       })),
 };
 
+/** Parses a computed font-feature-settings value into tag -> value; a bare tag means 1. */
+export function parseFeatureSettings(value: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const part of value.split(",")) {
+    const m = part.trim().match(/^["']([^"']{4})["']\s*(.*)$/);
+    if (!m) continue;
+    const v = m[2].trim().toLowerCase();
+    out.set(m[1], v === "" || v === "on" ? 1 : v === "off" ? 0 : Number.isFinite(Number(v)) ? Number(v) : 1);
+  }
+  return out;
+}
+
+const featureOn = (settings: string, tag: string): boolean => (parseFeatureSettings(settings).get(tag) ?? 0) !== 0;
+
 /** Proportional metrics belong on headings and compact UI, not prose or tables. */
 export const jaPaltOnProse: Rule = {
   id: "ja-palt-on-prose",
@@ -38,7 +52,7 @@ export const jaPaltOnProse: Rule = {
   description: "palt must not be applied to JA prose or table cells.",
   run: (snap) =>
     snap.elements
-      .filter((e) => isJa(e) && (e.role === "body" || e.role === "table-cell") && /["']palt["']/.test(e.fontFeatureSettings))
+      .filter((e) => isJa(e) && (e.role === "body" || e.role === "table-cell") && featureOn(e.fontFeatureSettings, "palt"))
       .map((element) => ({
         element,
         message: "palt is enabled on Japanese prose or a table cell.",
@@ -47,32 +61,38 @@ export const jaPaltOnProse: Rule = {
       })),
 };
 
-/** Common Japanese-capable families; matched case-insensitively against the resolved stack. */
+/** Known Japanese-capable families, anchored at the start of the family name (case-insensitive). */
 const JA_FAMILY = new RegExp(
   [
-    "jp\\b",
-    "japan",
-    "hiragino",
-    "ヒラギノ",
-    "yu ?gothic",
-    "yu ?mincho",
-    "游",
-    "meiryo",
-    "メイリオ",
-    "biz ?ud",
-    "zen ",
-    "m ?plus",
-    "kosugi",
-    "sawarabi",
-    "ipa",
-    "source han",
-    "osaka",
-    "ms p?(gothic|mincho)",
-    "takao",
-    "shippori",
-    "kaisei",
-    "mincho",
-    "gothic",
+    "^hiragino",
+    "^ヒラギノ",
+    "^yu ?gothic",
+    "^yu ?mincho",
+    "^游",
+    "^meiryo",
+    "^メイリオ",
+    "^biz ?ud",
+    "^zen (kaku|maru|old|antique|kurenaido)",
+    "^m ?plus ?(1|2|rounded)",
+    "^kosugi",
+    "^sawarabi",
+    "^ipa(ex|p)?(gothic|mincho|ui)",
+    "^source han (sans|serif)",
+    "^noto (sans|serif) (cjk )?jp",
+    "^noto (sans|serif) cjk",
+    "^osaka",
+    "^(ms|ＭＳ) ?p?(gothic|mincho|ゴシック|明朝|Ｐゴシック|Ｐ明朝)",
+    "^takao",
+    "^shippori",
+    "^kaisei",
+    "^klee",
+    "^dela gothic",
+    "^murecho",
+    "^migu",
+    "^ricty",
+    "^vl ?p?gothic",
+    "^源ノ",
+    "^游",
   ].join("|"),
   "i",
 );
@@ -120,7 +140,7 @@ export const tabularNumsMissing: Rule = {
           e.role === "table-cell" &&
           NUMERIC_TEXT.test(e.text) &&
           !/tabular-nums/.test(e.fontVariantNumeric) &&
-          !/["']tnum["']/.test(e.fontFeatureSettings),
+          !featureOn(e.fontFeatureSettings, "tnum"),
       )
       .map((element) => ({
         element,

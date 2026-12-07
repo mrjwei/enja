@@ -16,6 +16,22 @@ export const jaHeadingNegativeTracking: Rule = {
       })),
 };
 
+/** Body, control and table text: the heading rule stays heading-scoped; this covers everything else. */
+export const jaNegativeTracking: Rule = {
+  id: "ja-negative-tracking",
+  guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
+  description: "JA body, control and table text must not use negative letter-spacing.",
+  run: (snap) =>
+    snap.elements
+      .filter((e) => isJa(e) && e.role !== "heading" && e.letterSpacingPx < 0)
+      .map((element) => ({
+        element,
+        message: "Negative letter-spacing on Japanese body or control text.",
+        observed: `${element.letterSpacingPx}px`,
+        expected: ">= 0",
+      })),
+};
+
 export const jaHeadingLeadingTooTight: Rule = {
   id: "ja-heading-leading-too-tight",
   guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
