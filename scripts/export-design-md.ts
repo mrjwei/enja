@@ -25,6 +25,7 @@ export { buildDesignMd };
 import { emitCssLang } from "../core/emitters/css-lang.js";
 import { emitTailwindV4 } from "../core/emitters/tailwind-v4.js";
 import { emitDtcgModes } from "../core/emitters/dtcg-modes.js";
+import { emitFigmaVariables, FIGMA_MD } from "../core/emitters/figma-variables.js";
 import type { ImportWarning, TokenSet } from "../core/model/token-set.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
@@ -742,6 +743,14 @@ export const EMITTERS = {
     return [
       { filename: "tokens.base.json", content: JSON.stringify(base, null, 2) + "\n" },
       { filename: "tokens.ja.json", content: JSON.stringify(ja, null, 2) + "\n" },
+    ];
+  },
+  "figma-variables": (c: EmitContext): EmittedFile[] => {
+    const { base, ja } = emitFigmaVariables(buildDtcgTokens(c.manifest, c.priors, c.brand));
+    return [
+      { filename: "figma.base.json", content: JSON.stringify(base, null, 2) + "\n" },
+      { filename: "figma.ja.json", content: JSON.stringify(ja, null, 2) + "\n" },
+      { filename: "FIGMA.md", content: FIGMA_MD },
     ];
   },
   dtcg: (c: EmitContext): EmittedFile => ({

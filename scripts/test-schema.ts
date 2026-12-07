@@ -1018,6 +1018,16 @@ async function runTests() {
   for (const p of differing) {
     assert.equal(classifyTokenPath(p), "script-dependent", `mode diff on non script-dependent path: ${p}`);
   }
+  // figma-variables: pixel line-heights equal round(size * lh) per locale; no unitless line-heights remain.
+  const figmaDir = path.join(ROOT, "tests", "golden", "brand-export", "figma-variables");
+  const figmaBase = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.base.json"), "utf8"));
+  const figmaJa = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.ja.json"), "utf8"));
+  assert.equal(figmaBase.font.lineHeight, undefined, "unitless line-heights removed for Figma");
+  assert.equal(figmaBase.typography, undefined, "composite typography removed for Figma");
+  assert.equal(figmaBase.font.lineHeightPx.heading.$value.value, Math.round(32 * 1.16));
+  assert.equal(figmaJa.font.lineHeightPx.heading.$value.value, Math.round(28 * 1.4));
+  assert.equal(figmaJa.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
+  assert.ok(fs.existsSync(path.join(figmaDir, "FIGMA.md")));
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 }
 

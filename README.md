@@ -124,7 +124,7 @@ Porting Western/Latin tokens directly into Japanese UI degrades legibility becau
 | `npm run ci` | Run TypeScript check (`typecheck`), Ajv Draft 2020-12 schema + locale + priors + exporter tests (`test:schema`), and deterministic `registry.json` + `guardrails.json` drift check (`validate:index`) |
 | `npm run build:index` | Validate cards/manifest and recompile `registry.json` and `guardrails.json` |
 | `npm run query:guardrails` | Filter `guardrails.json` by `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` |
-| `npm run export:starter` | Deterministically export 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json` from a `project-guardrails.yaml` manifest |
+| `npm run export:starter` | Deterministically export 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json` from a `project-guardrails.yaml` manifest. Add repeatable `--format` (`design-md-legacy`, `design-md-google`, `dtcg`, `dtcg-modes`, `css-lang`, `tailwind-v4`, `figma-variables`) to pick emitters; default is `design-md-legacy` + `dtcg` |
 | `npm run check:links` | Check HTTP reachability of benchmark URLs, external resources, and deduplicated guardrail `sources[].url` links |
 | `cd web && npm run typecheck && npm run build` | Typecheck and build the static Next.js gallery to `web/out/` |
 
