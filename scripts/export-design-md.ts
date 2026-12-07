@@ -30,6 +30,13 @@ export interface ManifestException {
   expires?: string;
 }
 
+export interface ManifestBrand {
+  tokens_path?: string;
+  tokens_format?: "dtcg" | "tailwind-v4" | "css-vars" | "design-md";
+  colors?: { primary: string; [name: string]: string };
+  fonts?: { latin?: string[]; ja?: string[] };
+}
+
 export interface ProjectManifest {
   project_name: string;
   locale_mode: "en" | "ja" | "bilingual-en-ja";
@@ -44,7 +51,8 @@ export interface ProjectManifest {
     | "media"
     | "retail"
     | "tech";
-  pinned_benchmarks: string[];
+  pinned_benchmarks?: string[];
+  brand?: ManifestBrand;
   required_guardrail_categories: string[];
   pinned_guardrails?: string[];
   exceptions?: ManifestException[];
@@ -215,7 +223,7 @@ export function loadAndValidateManifest(
   const guardrailById = new Map(guardrailsIndex.guardrails.map((g) => [g.id, g]));
 
   const resolvedBenchmarks: BenchmarkIndexRecord[] = [];
-  for (const bId of manifest.pinned_benchmarks) {
+  for (const bId of manifest.pinned_benchmarks ?? []) {
     const found = benchmarkById.get(bId);
     if (!found) {
       throw new Error(`Manifest references unknown benchmark id "${bId}" in pinned_benchmarks.`);
@@ -556,7 +564,7 @@ export function buildDtcgTokens(
         surface_scope: manifest.surface_scope,
         empirical_sector: manifest.empirical_sector,
         priors_scope: priors.meta.scope,
-        pinned_benchmarks: manifest.pinned_benchmarks,
+        pinned_benchmarks: manifest.pinned_benchmarks ?? [],
       },
     },
     color: {

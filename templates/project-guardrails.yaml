@@ -14,7 +14,19 @@ surface_scope: "web-app"
 # creative | culture | finance | food | health | industry | media | retail | tech
 empirical_sector: "tech"
 
-# Benchmark IDs from registry.json pinned as architecture & UX references
+# Optional brand inputs. Point at your own token file and/or list brand colors and fonts.
+# tokens_format: dtcg | tailwind-v4 | css-vars | design-md  (colors.primary is required if colors is set)
+# brand:
+#   tokens_path: "design/tokens.json"
+#   tokens_format: "dtcg"
+#   colors:
+#     primary: "#0055ff"
+#     accent: "#ff6600"
+#   fonts:
+#     latin: ["Inter", "system-ui"]
+#     ja: ["Noto Sans JP", "Hiragino Sans"]
+
+# Optional: benchmark IDs from registry.json pinned as architecture & UX references
 pinned_benchmarks:
   - "smarthr-design-system"
   - "aws-cloudscape"
