@@ -756,7 +756,7 @@ async function runTests() {
   for (let sec = 1; sec <= 9; sec++) {
     assert.ok(
       designMdA.includes(`\n## ${sec}. `),
-      `DESIGN.md missing Google Stitch section ## ${sec}.`
+      `DESIGN.md missing 9-section (awesome-design-md layout) section ## ${sec}.`
     );
   }
   assert.ok(designMdA.includes(":lang(ja)"), "DESIGN.md must include :lang(ja) calibration");
