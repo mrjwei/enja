@@ -54,6 +54,16 @@ try {
   assert.ok(hit("pk-snapshot-break-all", "ja"), "snapshot rule maps to a built-in rule");
   assert.ok(!pk.report.findings.some((f: { ruleId: string }) => f.ruleId === "pk-manual-review"), "manual rules are never findings");
   assert.ok(pk.report.manual.some((m: { ruleId: string }) => m.ruleId === "pk-manual-review"), "manual rules are listed for review");
+  // The core pack covers the native snapshot rules without double reporting; manual items are listed, never findings.
+  const core = await run("bad.html", "core.json", ["--rule-pack", "core"]);
+  const coreIds = core.report.findings.filter((f: { ruleId: string }) => !f.ruleId.startsWith("axe")).map((f: { ruleId: string; selector: string; lang: string }) => `${f.ruleId}|${f.selector}|${f.lang}`);
+  const dupes = (ids: string[]) => ids.length - new Set(ids).size;
+  const badIds = bad.report.findings.filter((f: { ruleId: string }) => !f.ruleId.startsWith("axe")).map((f: { ruleId: string; selector: string; lang: string }) => `${f.ruleId}|${f.selector}|${f.lang}`);
+  assert.equal(dupes(coreIds), dupes(badIds), "core pack adds no duplicates beyond the native set");
+  assert.ok(core.report.findings.some((f: { ruleId: string }) => f.ruleId === "ja-break-all"), "core pack reports snapshot findings");
+  assert.ok(core.report.manual.length > 0 && !core.report.findings.some((f: { ruleId: string }) => f.ruleId.startsWith("review-")), "core manual rules are a checklist only");
+  const nonAxe = (r: any) => r.report.findings.filter((f: { ruleId: string }) => !f.ruleId.startsWith("axe")).length;
+  assert.equal(nonAxe(core), nonAxe(bad), "core adds only axe findings to the native set");
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
