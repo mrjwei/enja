@@ -17,7 +17,8 @@ import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresh
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
 import { dispatchRules, type ManualItem } from "../core/check/dispatch.js";
 import { loadPacks, type PackRule } from "../core/rules/load.js";
-import { loadManifestRuleConfig } from "../core/rules/manifest.js";
+import { loadManifestRuleConfig, type ManifestException } from "../core/rules/manifest.js";
+import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,6 +41,8 @@ export interface CheckOptions {
   rulePacks?: string[];
   /** project-guardrails.yaml whose `rule_packs` are added; local pack paths resolve relative to it. */
   manifest?: string;
+  /** ISO date used to judge waiver expiry; defaults to today. Set it for reproducible reports. */
+  today?: string;
 }
 
 export interface CheckResult {
@@ -51,6 +54,8 @@ export interface CheckResult {
   findings: Finding[];
   /** Manual-kind rules to review by hand; never counted as findings or passes. */
   manual: ManualItem[];
+  /** Present when rule packs or a manifest were used. */
+  compliance?: Compliance;
   summary: { must: number; should: number; may: number; total: number };
 }
 
@@ -93,8 +98,10 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const shoot = options.screenshots ?? false;
     const a11y = options.a11y ?? false;
     const packRules: PackRule[] = [];
+    let exceptions: ManifestException[] = [];
     if (options.manifest) {
       const cfg = loadManifestRuleConfig(options.manifest);
+      exceptions = cfg.exceptions;
       packRules.push(...loadPacks(cfg.rulePacks, cfg.baseDir));
     }
     if (options.rulePacks?.length) {
@@ -142,7 +149,18 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     }
     for (const f of Object.values(axeByLocale)) if (f) findings.push(...f);
     findings.push(...packFindings);
-    const count = (s: string) => findings.filter((f) => f.severity === s).length;
+    const today = options.today ?? new Date().toISOString().slice(0, 10);
+    const waivers = toWaivers(exceptions, today);
+    for (const f of findings) {
+      const w = activeWaiverFor(f, waivers);
+      if (w) f.waived = { owner: w.owner, expires: w.expires, reason: w.reason };
+    }
+    const compliance = packRules.length || waivers.length
+      ? buildCompliance({ rules: packRules, locales: (Object.keys(snapshots) as Array<"en" | "ja">).sort(), findings, manual, waivers, pairRules: ALL_PAIR_RULES, today })
+      : undefined;
+    findings.push(...expiredWaiverFindings(waivers));
+    const counted = findings.filter((f) => !f.waived);
+    const count = (s: string) => counted.filter((f) => f.severity === s).length;
     return {
       url,
       mode: mode.kind,
@@ -151,7 +169,8 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       screenshots,
       findings,
       manual,
-      summary: { must: count("must"), should: count("should"), may: count("may"), total: findings.length },
+      ...(compliance ? { compliance } : {}),
+      summary: { must: count("must"), should: count("should"), may: count("may"), total: counted.length },
     };
   } finally {
     await browser.close();
@@ -166,6 +185,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   let a11y = false;
   const rulePacks: string[] = [];
   let manifest: string | undefined;
+  let today: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -182,12 +202,13 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--a11y") a11y = true;
     else if (a === "--rule-pack") rulePacks.push(next());
     else if (a === "--manifest") manifest = next();
+    else if (a === "--today") today = next();
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (!url) url = a;
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode, screenshots, a11y, rulePacks, manifest }, out };
+  return { options: { url, mode, screenshots, a11y, rulePacks, manifest, today }, out };
 }
 
 const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -199,6 +220,7 @@ const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> 
   --a11y               Also run axe-core (WCAG 2.2 AA) per locale; violations join the findings as axe:<rule>
   --rule-pack <ref>    Also run a rule pack (built-in id or .yaml/.json path); repeatable. manual rules are listed, not judged
   --manifest <file>    Use rule_packs from a project-guardrails.yaml (built-in ids or ./local.yaml paths relative to it)
+  --today <YYYY-MM-DD> Date used to judge waiver expiry (default: today); expired waivers fail the run
   --no-screenshots     Skip screenshots (HTML report has the findings table only)
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;
@@ -214,6 +236,7 @@ async function main() {
     summary: result.summary,
     findings: result.findings,
     manual: result.manual,
+    ...(result.compliance ? { compliance: result.compliance } : {}),
   };
   fs.writeFileSync(parsed.out, JSON.stringify(report, null, 2) + "\n");
   const htmlPath = parsed.out.replace(/\.json$/i, "") + ".html";
@@ -227,10 +250,11 @@ async function main() {
       screenshots: result.screenshots,
       guardrails: details,
       manual: result.manual,
+      complianceHtml: result.compliance ? renderComplianceHtml(result.compliance) : undefined,
       guardrailBase: pathToFileURL(ROOT).href + "/",
     }),
   );
-  for (const f of result.findings) console.log(`${f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
+  for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
   console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}, ${htmlPath}`);
   process.exitCode = result.summary.must > 0 ? 1 : 0;
 }

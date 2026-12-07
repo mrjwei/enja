@@ -17,6 +17,8 @@ export interface ReportInput {
   guardrails: GuardrailDetail[];
   /** Manual rules to review by hand; shown as needs-review, never as passed. */
   manual?: ManualItem[];
+  /** Pre-rendered compliance matrix fragment (see compliance.ts). */
+  complianceHtml?: string;
   /** Prefix for guardrail links, e.g. a repo blob URL or file:// root; must end with "/". */
   guardrailBase: string;
 }
@@ -60,6 +62,7 @@ ${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> 
   figure{margin:0;flex:1 1 360px}figcaption{font-weight:700;margin-bottom:4px}
   img{max-width:100%;border:1px solid #d1d5db}
   table{border-collapse:collapse;width:100%}th,td{border:1px solid #d1d5db;padding:6px 10px;text-align:left;vertical-align:top}
+  .st-pass{color:#15803d}.st-fail{color:#b91c1c;font-weight:700}.st-waived{color:#b45309}.st-needs-review{color:#6b7280}
   tr.must td:first-child{color:#b91c1c;font-weight:700}tr.should td:first-child{color:#b45309;font-weight:700}
 </style></head><body>
 <h1>dsb check report / チェックレポート</h1>
@@ -75,6 +78,7 @@ ${rows}
 </tbody></table>`
     : "<p>No findings. / 検出なし。</p>"
 }
+${input.complianceHtml ?? ""}
 ${manualHtml}
 </body></html>
 `;
