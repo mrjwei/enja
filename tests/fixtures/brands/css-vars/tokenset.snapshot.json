@@ -1,0 +1,203 @@
+{
+  "source_format": "css-vars",
+  "modes": [
+    "default"
+  ],
+  "tokens": [
+    {
+      "path": "color.brand.glow",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.835,
+          0.29
+        ],
+        "hex": "#ffd54a"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.link",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color",
+      "alias_of": "color.primary"
+    },
+    {
+      "path": "color.primary",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.primary.hover",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.46,
+          0.18,
+          262
+        ]
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.surface",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.text",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.11,
+          0.137,
+          0.188
+        ],
+        "hex": "#1c2330"
+      },
+      "type": "color"
+    },
+    {
+      "path": "font.family.ja",
+      "value": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.family.sans",
+      "value": [
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.letterSpacing.tight",
+      "value": {
+        "value": -0.02,
+        "unit": "em"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.letterSpacing.wide",
+      "value": {
+        "value": 0.04,
+        "unit": "em"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.lineHeight.body",
+      "value": 1.7,
+      "type": "number"
+    },
+    {
+      "path": "font.lineHeight.tight",
+      "value": 1.25,
+      "type": "number"
+    },
+    {
+      "path": "font.size.body",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.size.title",
+      "value": {
+        "value": 1.75,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "font.weight.bold",
+      "value": 700,
+      "type": "fontWeight"
+    },
+    {
+      "path": "radius.lg",
+      "value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "radius.sm",
+      "value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.1",
+      "value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.2",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.base",
+      "value": {
+        "value": 0.25,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "unsupported-value",
+      "path": "--z-modal",
+      "message": "--z-modal did not match a known token group (color, font, leading, tracking, radius, space) and was skipped"
+    },
+    {
+      "code": "unsupported-value",
+      "path": "--shadow-card",
+      "message": "--shadow-card did not match a known token group (color, font, leading, tracking, radius, space) and was skipped"
+    }
+  ]
+}
