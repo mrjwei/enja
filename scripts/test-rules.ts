@@ -4,8 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStyleSnapshot, type StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
-import { ALL_RULES } from "../core/check/rules/all.js";
-import { isJa, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
+import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
+import { isJa, pairElements, runPairRules, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
@@ -56,6 +56,16 @@ for (const rule of ALL_RULES) {
   }
 }
 
+assert.deepEqual(unmappedRules(ALL_PAIR_RULES, guardrails), [], "every pair rule maps to an existing guardrail id");
+for (const rule of ALL_PAIR_RULES) {
+  for (const kind of ["pass", "fail"] as const) {
+    const [en, ja] = (["en", "ja"] as const).map((l) => readJson("tests", "fixtures", "snapshots", `${rule.id}.${kind}.${l}.json`) as StyleSnapshot);
+    const found = runPairRules(en, ja, { guardrails, thresholds, rules: [rule] });
+    if (kind === "pass") assert.equal(found.length, 0, `${rule.id} pass: ${JSON.stringify(found)}`);
+    else assert.ok(found.length >= 1 && found.every((f) => f.ruleId === rule.id), `${rule.id} fail must trigger`);
+  }
+}
+
 const snap = readJson("tests", "fixtures", "snapshots", "trivial-ja-heading.json") as StyleSnapshot;
 const findings = runRules(snap, { guardrails, thresholds, rules: [trivial] });
 assert.equal(findings.length, 1, "only the JA heading is flagged");
@@ -67,7 +77,21 @@ assert.throws(
   () => runRules(snap, { guardrails, thresholds, rules: [{ ...trivial, guardrailId: "does-not-exist" }] }),
   /unknown guardrails/,
 );
-console.log(`PASS ${ALL_RULES.length} rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
+// --- P4-5 pairing review fixes: duplicate keys pair by document order ---
+{
+  const mk = (selector: string, text: string, testId?: string) =>
+    ({ ...snap.elements[0], selector, text, testId, role: "body" }) as StyleSnapshot["elements"][number];
+  const wrap = (elements: StyleSnapshot["elements"]) => ({ ...snap, elements }) as StyleSnapshot;
+  const same = "div > ul > li:nth-of-type(2) > a";
+  const en = wrap([mk(same, "Home"), mk(same, "Terms"), mk("p", "Hi", "greet")]);
+  const ja = wrap([mk(same, "ホーム"), mk(same, "規約"), mk("p", "やあ", "greet")]);
+  assert.deepEqual(
+    pairElements(en, ja).map(([e, j]) => [e.text, j.text]),
+    [["Home", "ホーム"], ["Terms", "規約"], ["Hi", "やあ"]],
+    "shared keys pair by document order",
+  );
+}
+console.log(`PASS ${ALL_RULES.length} rules and ${ALL_PAIR_RULES.length} pair rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
 
 
 // ---- Review fixes: JA typography rules (tracking on body, feature on/off, JA family matching) ----
@@ -105,4 +129,26 @@ console.log(`PASS ${ALL_RULES.length} rules have pass/fail fixtures; rule engine
     assert.equal(fam(ok, "sans-serif"), 0, `${ok} is a JA family`);
   }
   console.log("PASS review-fix cases: negative tracking, feature on/off, JA family matching");
+}
+
+// --- locale-parity-drift tolerance (em-proportional and sub-pixel values) ---
+{
+  const parity = ALL_PAIR_RULES.find((r) => r.id === "locale-parity-drift")!;
+  const base = readJson("tests", "fixtures", "snapshots", "locale-parity-drift.pass.en.json") as StyleSnapshot;
+  const make = (fontSizePx: number, paint: Partial<NonNullable<StyleSnapshot["elements"][number]["paint"]>>): StyleSnapshot => ({
+    ...base,
+    elements: base.elements.map((e) => ({ ...e, fontSizePx, paint: { ...e.paint!, ...paint } })),
+  });
+  const check = (en: StyleSnapshot, ja: StyleSnapshot) => runPairRules(en, ja, { guardrails, thresholds, rules: [parity] });
+
+  // em padding: 0.5em 1em at 16px (EN) vs 15px (JA) is the same design intent.
+  assert.equal(check(make(16, { paddingPx: [8, 16, 8, 16] }), make(15, { paddingPx: [7.5, 15, 7.5, 15] })).length, 0, "em-proportional padding passes");
+  // sub-pixel rounding at identical font-size.
+  assert.equal(check(make(16, { paddingPx: [8, 16, 8, 16] }), make(16, { paddingPx: [8.2, 16, 8.2, 16] })).length, 0, "sub-pixel padding passes");
+  // genuine drift still fails.
+  assert.ok(check(make(16, { paddingPx: [8, 8, 8, 8] }), make(16, { paddingPx: [16, 16, 16, 16] })).length >= 1, "real padding drift is reported");
+  assert.ok(check(make(16, { borderRadiusPx: 8 }), make(16, { borderRadiusPx: 2 })).length >= 1, "radius drift is reported");
+  // colours stay exact.
+  assert.ok(check(make(16, { color: "rgb(17, 24, 39)" }), make(16, { color: "rgb(17, 24, 40)" })).length >= 1, "colour mismatch is reported");
+  console.log("PASS locale-parity-drift tolerance cases");
 }

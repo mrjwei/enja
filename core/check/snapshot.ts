@@ -14,6 +14,15 @@ export interface SnapshotBox {
   height: number;
 }
 
+/** Non-type computed values compared across locales by paired rules. */
+export interface PaintSnapshot {
+  color: string;
+  backgroundColor: string;
+  borderRadiusPx: number;
+  /** [top, right, bottom, left] in px. */
+  paddingPx: [number, number, number, number];
+}
+
 export interface TextElementSnapshot {
   /** Short CSS-like locator, e.g. `main > p:nth-of-type(2)`. */
   selector: string;
@@ -21,6 +30,10 @@ export interface TextElementSnapshot {
   /** Closest `[lang]` ancestor value, or "" when the document declares none. */
   lang: string;
   role: TextRole;
+  /** The element's own `data-testid`; used to pair locales. */
+  testId?: string;
+  /** Computed non-type values; optional so older snapshots stay valid. */
+  paint?: PaintSnapshot;
   /** First 80 characters of the element's own text. */
   text: string;
   fontSizePx: number;
@@ -99,6 +112,14 @@ export function validateStyleSnapshot(value: unknown): string[] {
     if (!Array.isArray(e.fontFamilies) || e.fontFamilies.some((x) => typeof x !== "string")) errors.push(`${at}.fontFamilies must be string[]`);
     const inl = e.inlineSize as Record<string, unknown> | undefined;
     if (!inl || !isNum(inl.px) || !isNum(inl.em) || !isNum(inl.ch)) errors.push(`${at}.inlineSize must be {px,em,ch}`);
+    if (e.testId !== undefined && typeof e.testId !== "string") errors.push(`${at}.testId must be a string`);
+    if (e.paint !== undefined) {
+      const pt = e.paint as Record<string, unknown>;
+      const okPad = Array.isArray(pt.paddingPx) && pt.paddingPx.length === 4 && pt.paddingPx.every(isNum);
+      if (typeof pt.color !== "string" || typeof pt.backgroundColor !== "string" || !isNum(pt.borderRadiusPx) || !okPad) {
+        errors.push(`${at}.paint must be {color,backgroundColor,borderRadiusPx,paddingPx[4]}`);
+      }
+    }
     const b = e.box as Record<string, unknown> | undefined;
     if (!b || !["x", "y", "width", "height"].every((k) => isNum(b[k]))) errors.push(`${at}.box must be {x,y,width,height}`);
   });

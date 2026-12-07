@@ -88,3 +88,38 @@ normalLineHeightCase().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+// --- P4-5 pairing review fixes: role from ancestors, own testid, unique selectors ---
+async function pairingFixes() {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    await page.setContent(`<!doctype html><html lang="ja"><body><main data-testid="page">
+      <h1><span>アカウント設定</span></h1>
+      <table><tr><td><span>12,800</span></td></tr></table>
+      <button><span>保存</span></button>
+      <header><div><ul><li>x</li><li><a href="#">ホーム</a></li></ul></div></header>
+      <footer><div><ul><li>x</li><li><a href="#">フッター</a></li></ul></div></footer>
+      <p id="1col">一列目</p><p id="a.b">二列目</p>
+    </main></body></html>`);
+    const snap = (await page.evaluate(collectorScript())) as StyleSnapshot;
+    const by = (t: string) => snap.elements.find((e) => e.text === t)!;
+    assert.equal(by("アカウント設定").role, "heading", "span in h1 is heading");
+    assert.equal(by("12,800").role, "table-cell", "span in td is table-cell");
+    assert.equal(by("保存").role, "control", "span in button is control");
+    assert.equal(by("アカウント設定").testId, undefined, "testId is the element's own, not inherited");
+    assert.notEqual(by("ホーム").selector, by("フッター").selector, "header/footer links get distinct selectors");
+    for (const t of ["ホーム", "フッター", "一列目", "二列目"]) {
+      const sel = by(t).selector;
+      assert.equal((await page.$$(sel)).length, 1, `selector ${sel} must be valid and unique`);
+    }
+    console.log("PASS [3] collector roles, own testid, unique escaped selectors");
+  } finally {
+    await browser.close();
+  }
+}
+
+pairingFixes().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

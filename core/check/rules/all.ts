@@ -1,4 +1,5 @@
-import type { Rule } from "./index.js";
+import type { PairRule, Rule } from "./index.js";
+import { localeParityDrift, textExpansionOverflow } from "./paired.js";
 import {
   jaBodyLeadingTooTight,
   jaFauxItalic,
@@ -31,3 +32,5 @@ export const ALL_RULES: Rule[] = [
   jaMeasureTooLong,
   tabularNumsMissing,
 ];
+
+export const ALL_PAIR_RULES: PairRule[] = [localeParityDrift, textExpansionOverflow];
