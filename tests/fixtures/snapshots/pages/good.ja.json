@@ -1,0 +1,479 @@
+{
+  "version": 1,
+  "url": "fixture://pages/good.html?lang=ja",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "documentLang": "ja",
+  "elements": [
+    {
+      "selector": "body > main > h1",
+      "tag": "h1",
+      "lang": "ja",
+      "role": "heading",
+      "testId": "page",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "アカウント設定",
+      "fontSizePx": 32,
+      "lineHeightPx": 44.8,
+      "lineHeightRatio": 1.4,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "\"palt\"",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 640,
+        "em": 20,
+        "ch": 26.991
+      },
+      "scrollWidth": 640,
+      "clientWidth": 640,
+      "box": {
+        "x": 24,
+        "y": 45.438,
+        "width": 640,
+        "height": 44.797
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(1)",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "testId": "intro",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "ご利用中のプランを確認し、お支払い情報はいつでも変更できます。",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 640,
+        "em": 40,
+        "ch": 59.435
+      },
+      "scrollWidth": 640,
+      "clientWidth": 640,
+      "box": {
+        "x": 24,
+        "y": 111.672,
+        "width": 640,
+        "height": 28.797
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(2) > strong",
+      "tag": "strong",
+      "lang": "ja",
+      "role": "body",
+      "testId": "page",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "重要:",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 36.594,
+        "em": 2.287,
+        "ch": 3.087
+      },
+      "scrollWidth": 0,
+      "clientWidth": 0,
+      "box": {
+        "x": 24,
+        "y": 162.469,
+        "width": 36.594,
+        "height": 16
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(2) > em",
+      "tag": "em",
+      "lang": "ja",
+      "role": "body",
+      "testId": "page",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "変更は翌月から適用されます。",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 222.406,
+        "em": 13.9,
+        "ch": 20.654
+      },
+      "scrollWidth": 0,
+      "clientWidth": 0,
+      "box": {
+        "x": 65.922,
+        "y": 162.469,
+        "width": 222.406,
+        "height": 16
+      }
+    },
+    {
+      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
+      "tag": "th",
+      "lang": "ja",
+      "role": "table-cell",
+      "testId": "prices",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "項目",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 79.531,
+        "em": 4.971,
+        "ch": 6.708
+      },
+      "scrollWidth": 104,
+      "clientWidth": 104,
+      "box": {
+        "x": 24,
+        "y": 201.266,
+        "width": 103.531,
+        "height": 36.797
+      }
+    },
+    {
+      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
+      "tag": "th",
+      "lang": "ja",
+      "role": "table-cell",
+      "testId": "prices",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "価格",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 57.844,
+        "em": 3.615,
+        "ch": 4.879
+      },
+      "scrollWidth": 82,
+      "clientWidth": 82,
+      "box": {
+        "x": 127.531,
+        "y": 201.266,
+        "width": 81.844,
+        "height": 36.797
+      }
+    },
+    {
+      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
+      "tag": "td",
+      "lang": "ja",
+      "role": "table-cell",
+      "testId": "prices",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "標準プラン",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 79.531,
+        "em": 4.971,
+        "ch": 7.386
+      },
+      "scrollWidth": 104,
+      "clientWidth": 104,
+      "box": {
+        "x": 24,
+        "y": 238.063,
+        "width": 103.531,
+        "height": 36.797
+      }
+    },
+    {
+      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
+      "tag": "td",
+      "lang": "ja",
+      "role": "table-cell",
+      "testId": "prices",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "12,800",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "tabular-nums",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 57.844,
+        "em": 3.615,
+        "ch": 5.372
+      },
+      "scrollWidth": 82,
+      "clientWidth": 82,
+      "box": {
+        "x": 127.531,
+        "y": 238.063,
+        "width": 81.844,
+        "height": 36.797
+      }
+    },
+    {
+      "selector": "body > main > button",
+      "tag": "button",
+      "lang": "ja",
+      "role": "control",
+      "testId": "save",
+      "paint": {
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgb(29, 78, 216)",
+        "borderRadiusPx": 6,
+        "paddingPx": [
+          8,
+          16,
+          8,
+          16
+        ]
+      },
+      "text": "保存",
+      "fontSizePx": 16,
+      "lineHeightPx": 28.8,
+      "lineHeightRatio": 1.8,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", \"Hiragino Sans\", \"Yu Gothic\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "Hiragino Sans",
+        "Yu Gothic",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "\"palt\"",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "break-word",
+      "textAlign": "center",
+      "inlineSize": {
+        "px": 32,
+        "em": 2,
+        "ch": 2.699
+      },
+      "scrollWidth": 64,
+      "clientWidth": 64,
+      "box": {
+        "x": 24,
+        "y": 274.859,
+        "width": 64,
+        "height": 44.797
+      }
+    }
+  ]
+}

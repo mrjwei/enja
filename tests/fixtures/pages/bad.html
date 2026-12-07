@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bad fixture</title>
+<style>
+  html { font-size: 16px; }
+  body { margin: 0; padding: 24px; font-family: Inter, Helvetica, sans-serif; line-height: 1.5; color: rgb(17, 24, 39); background: rgb(255, 255, 255); font-weight: 400; }
+  main { width: 60em; }
+  /* Everything below applies only when the page is Japanese, so the EN snapshot stays clean. */
+  html:lang(ja) h1 { line-height: 1.1; letter-spacing: -0.03em; }
+  html:lang(ja) p.prose { line-height: 1.3; word-break: break-all; line-break: auto; font-feature-settings: "palt" 1; }
+  html:lang(ja) em { font-style: italic; }
+  html:lang(ja) .w5 { font-weight: 500; }
+  html:lang(ja) strong { font-weight: 700; }
+  .card { width: 6em; white-space: nowrap; overflow: hidden; padding: 8px; border-radius: 8px; background: rgb(255, 255, 255); }
+  html:lang(ja) .card { border-radius: 2px; background: rgb(255, 240, 240); }
+  td, th { padding: 4px 12px; text-align: right; }
+</style>
+</head>
+<body>
+<main data-testid="page">
+  <h1 data-i18n="title"></h1>
+  <p class="prose" data-testid="intro" data-i18n="intro"></p>
+  <p><strong data-i18n="strong"></strong> <span class="w5" data-i18n="mid"></span> <em data-i18n="em"></em></p>
+  <table data-testid="prices">
+    <tr><th data-i18n="item"></th><th data-i18n="price"></th></tr>
+    <tr><td data-i18n="plan"></td><td>12,800</td></tr>
+  </table>
+  <div class="card" data-testid="save-card" data-i18n="save"></div>
+</main>
+<script>
+  const T = {
+    en: { title: "Account settings", intro: "Review your plan and update your billing details at any time.", strong: "Important:", mid: "please note", em: "changes apply next month.", item: "Item", price: "Price", plan: "Standard plan", save: "Save" },
+    ja: { title: "アカウント設定", intro: "ご利用中のプランを確認し、お支払い情報はいつでも変更できます。", strong: "重要:", mid: "ご注意ください", em: "変更は翌月から適用されます。", item: "項目", price: "価格", plan: "標準プラン", save: "変更内容を保存して閉じる" }
+  };
+  const lang = new URLSearchParams(location.search).get("lang") === "ja" ? "ja" : "en";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T[lang][el.dataset.i18n]; });
+</script>
+</body>
+</html>
