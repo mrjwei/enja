@@ -130,6 +130,19 @@
       "type": "fontFamily"
     },
     {
+      "path": "font.lineHeight.body",
+      "value": 1.6,
+      "type": "number"
+    },
+    {
+      "path": "font.size.body",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
       "path": "font.weight.heading",
       "value": 700,
       "type": "fontWeight"
