@@ -12,7 +12,6 @@
       "tag": "h1",
       "lang": "en",
       "role": "heading",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -114,7 +113,6 @@
       "tag": "strong",
       "lang": "en",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -165,7 +163,6 @@
       "tag": "span",
       "lang": "en",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -216,7 +213,6 @@
       "tag": "em",
       "lang": "en",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -263,11 +259,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
       "tag": "th",
       "lang": "en",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -314,11 +309,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
       "tag": "th",
       "lang": "en",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -365,11 +359,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
       "tag": "td",
       "lang": "en",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -416,11 +409,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
       "tag": "td",
       "lang": "en",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",

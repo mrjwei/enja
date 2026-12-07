@@ -12,7 +12,6 @@
       "tag": "h1",
       "lang": "ja",
       "role": "heading",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -116,7 +115,6 @@
       "tag": "strong",
       "lang": "ja",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -168,7 +166,6 @@
       "tag": "em",
       "lang": "ja",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -216,11 +213,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
       "tag": "th",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -268,11 +264,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
       "tag": "th",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -320,11 +315,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
       "tag": "td",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -372,11 +366,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
       "tag": "td",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",

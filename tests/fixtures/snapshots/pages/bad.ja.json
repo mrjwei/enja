@@ -12,7 +12,6 @@
       "tag": "h1",
       "lang": "ja",
       "role": "heading",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -79,7 +78,7 @@
       "fontSizePx": 16,
       "lineHeightPx": 20.8,
       "lineHeightRatio": 1.3,
-      "letterSpacingPx": 0,
+      "letterSpacingPx": -0.32,
       "fontFamily": "Inter, Helvetica, sans-serif",
       "fontFamilies": [
         "Inter",
@@ -114,7 +113,6 @@
       "tag": "strong",
       "lang": "ja",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -165,7 +163,6 @@
       "tag": "span",
       "lang": "ja",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -216,7 +213,6 @@
       "tag": "em",
       "lang": "ja",
       "role": "body",
-      "testId": "page",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -263,11 +259,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
       "tag": "th",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -314,11 +309,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
       "tag": "th",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -365,11 +359,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
       "tag": "td",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -416,11 +409,10 @@
       }
     },
     {
-      "selector": "table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
       "tag": "td",
       "lang": "ja",
       "role": "table-cell",
-      "testId": "prices",
       "paint": {
         "color": "rgb(17, 24, 39)",
         "backgroundColor": "rgba(0, 0, 0, 0)",
