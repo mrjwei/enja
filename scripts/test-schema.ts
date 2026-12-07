@@ -374,6 +374,28 @@ async function runTests() {
     true,
     JSON.stringify(validateProjectManifest.errors)
   );
+  const validWithRulePacks = {
+    ...validProjectMinimal,
+    rule_packs: ["core", "ja-forms", "./rules/acme.yaml", "../shared/pack.json"],
+    exceptions: [
+      {
+        guardrail_id: "avoid-raw-color-hex",
+        reason: "Legacy chart palette relies on fixed hex series during v1 migration.",
+        owner: "design-systems-team",
+      },
+      {
+        rule_id: "ja-form-postal-code-autofill",
+        reason: "Postal code lookup is handled by a vendor widget on this form.",
+        owner: "design-systems-team",
+        expires: "2027-06-30",
+      },
+    ],
+  };
+  assert.equal(
+    validateProjectManifest(normalizeProjectManifest(validWithRulePacks)),
+    true,
+    JSON.stringify(validateProjectManifest.errors)
+  );
   console.log(
     "PASS [6/21] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
   );
@@ -411,6 +433,39 @@ async function runTests() {
       label: "leaked extra field (additionalProperties: false)",
       mutate: (o) => {
         o.extra_key = true;
+      },
+    },
+    {
+      label: "exception with both guardrail_id and rule_id",
+      mutate: (o) => {
+        o.exceptions = [
+          {
+            guardrail_id: "avoid-raw-color-hex",
+            rule_id: "ja-form-postal-code-autofill",
+            reason: "Temporary waiver for legacy data visualization widget.",
+            owner: "platform-team",
+          },
+        ];
+      },
+    },
+    {
+      label: "exception with neither guardrail_id nor rule_id",
+      mutate: (o) => {
+        o.exceptions = [
+          { reason: "Temporary waiver for legacy data visualization widget.", owner: "platform-team" },
+        ];
+      },
+    },
+    {
+      label: "rule_packs with invalid entry",
+      mutate: (o) => {
+        o.rule_packs = ["Core Pack"];
+      },
+    },
+    {
+      label: "rule_packs with duplicates",
+      mutate: (o) => {
+        o.rule_packs = ["core", "core"];
       },
     },
     {

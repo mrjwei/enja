@@ -53,7 +53,14 @@ pinned_guardrails:
   - "japanese-ime-and-form-ergonomics"
   - "visible-unobstructed-focus-and-keyboard-access"
 
-# Documented, owner-approved waivers (reason and owner are mandatory)
+# Optional rule packs: built-in ids (core, ja-forms, ja-microcopy, fintech) or local paths (./rules/acme.yaml)
+# rule_packs:
+#   - "core"
+#   - "ja-forms"
+#   - "./rules/acme.yaml"
+
+# Documented, owner-approved waivers (reason and owner are mandatory).
+# Each entry needs exactly one of guardrail_id (a guardrail card) or rule_id (an executable rule from a pack).
 exceptions:
   - guardrail_id: "avoid-nested-card-clutter"
     reason: "Legacy dashboard summary widget embeds one bordered KPI card inside the overview panel pending Q3 layout refactor."
