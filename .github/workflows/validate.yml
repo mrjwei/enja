@@ -37,8 +37,10 @@ jobs:
               throw new Error("Starter DESIGN.md missing required sections");
             }
             const dtcg = JSON.parse(fs.readFileSync("/tmp/dsb-smoke-test/tokens.dtcg.json", "utf8"));
-            if (!dtcg.font || !dtcg.font.lineHeight || !dtcg.font.lineHeight.ja) {
-              throw new Error("Starter tokens.dtcg.json missing calibrated ja tokens");
+            const heading = dtcg.font && dtcg.font.lineHeight && dtcg.font.lineHeight.heading;
+            const jaMode = heading && heading.$extensions && heading.$extensions["dev.dsb.modes"];
+            if (!jaMode || typeof jaMode.ja !== "number") {
+              throw new Error("Starter tokens.dtcg.json missing calibrated ja mode on font.lineHeight.heading");
             }
             console.log("Starter export smoke test OK");
           '

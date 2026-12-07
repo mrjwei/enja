@@ -1,0 +1,29 @@
+{
+  "base_locale": "en",
+  "target_locale": "ja",
+  "surface_scope": "web-app",
+  "sector": "tech",
+  "overrides": [
+    {
+      "path": "font.lineHeight.heading",
+      "base_value": 1.2,
+      "target_value": 1.4,
+      "class": "script-dependent",
+      "evidence": { "source": "priors", "key": "tier1_invariant_shifts.head_lh", "n": 120, "ci": [1.35, 1.5] }
+    },
+    {
+      "path": "font.letterSpacing.heading",
+      "base_value": { "value": -0.02, "unit": "em" },
+      "target_value": { "value": 0, "unit": "em" },
+      "class": "script-dependent",
+      "evidence": { "source": "guardrail", "key": "cjk-heading-leading-and-zero-negative-tracking" }
+    },
+    {
+      "path": "component.button.minWidth",
+      "base_value": { "value": 96, "unit": "px" },
+      "target_value": { "value": 80, "unit": "px" },
+      "class": "review",
+      "evidence": { "source": "app-ui-priors", "key": "button_min_width" }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://design-system-benchmarks.local/schemas/locale-layer.schema.json",
+  "title": "Locale Layer",
+  "description": "Overrides a target locale applies on top of a base design system. Every override names a token path, its base and target values, its script-dependence class, and the evidence behind it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["base_locale", "target_locale", "surface_scope", "sector", "overrides"],
+  "properties": {
+    "base_locale": { "type": "string", "enum": ["en", "ja"] },
+    "target_locale": { "type": "string", "enum": ["en", "ja"] },
+    "surface_scope": {
+      "type": "string",
+      "enum": ["web-app", "marketing", "both"],
+      "description": "Target UI surface scope matching guardrail.schema.json."
+    },
+    "sector": {
+      "type": "string",
+      "enum": ["creative", "culture", "finance", "food", "health", "industry", "media", "retail", "tech"],
+      "description": "Empirical sector key matching locales/en-ja-token-priors.json sector_medians."
+    },
+    "overrides": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/override" }
+    }
+  },
+  "$defs": {
+    "override": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "base_value", "target_value", "class", "evidence"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*$",
+          "description": "Dotted token path, for example font.lineHeight.heading."
+        },
+        "base_value": { "$ref": "#/$defs/tokenValue" },
+        "target_value": { "$ref": "#/$defs/tokenValue" },
+        "class": {
+          "type": "string",
+          "enum": ["script-dependent", "invariant", "review"],
+          "description": "Classification from locales/script-dependence.json. Layers may only override script-dependent or review paths."
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "key"],
+          "properties": {
+            "source": { "type": "string", "enum": ["priors", "app-ui-priors", "guardrail"] },
+            "key": { "type": "string", "minLength": 1 },
+            "n": { "type": "integer", "minimum": 1 },
+            "ci": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Confidence interval as [low, high]."
+            }
+          }
+        }
+      }
+    },
+    "tokenValue": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "array", "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] } },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "unit"],
+          "properties": {
+            "value": { "type": "number" },
+            "unit": { "type": "string", "enum": ["px", "rem", "em", "ch", "%"] }
+          }
+        }
+      ]
+    }
+  }
+}

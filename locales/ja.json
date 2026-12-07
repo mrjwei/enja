@@ -151,5 +151,15 @@
     "copy_prompt_btn": "AIエージェント用プロンプトをコピー",
     "copied_toast": "コピーしました",
     "disclaimer_trademark": "掲載されている各デザインシステム名・組織名・商標はそれぞれの権利者に帰属します。本知識ベースは参照インデックスおよび構造化分析のみを提供し、第三者の有償コンポーネントやドキュメント全文のミラーリングは行いません。"
+  },
+  "token_class": {
+    "script-dependent": "文字体系依存（日英で差が出る）",
+    "invariant": "不変（日英で共通）",
+    "review": "要レビュー（文字量で崩れうる）"
+  },
+  "evidence_source": {
+    "priors": "実測プライア（Web CSS）",
+    "app-ui-priors": "アプリUIプライア",
+    "guardrail": "ガードレールカード"
   }
 }

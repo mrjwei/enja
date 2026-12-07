@@ -15,11 +15,17 @@ import { collectGuardrailSourceTargets } from "./check-links.js";
 import {
   buildDesignMd,
   buildDtcgTokens,
+  MODES_EXTENSION,
   loadAndValidateManifest,
   resolveProjectGuardrails,
 } from "./export-design-md.js";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 import { parseMasterWorkbook, validateAgainstSchemaAndLocales } from "./import-master.js";
+import { calibrateJaToEn, JA_ONLY_REQUIREMENTS_RELAXED_FOR_EN } from "../core/calibrate/ja-to-en.js";
+import { calibrateEnToJa } from "../core/calibrate/en-to-ja.js";
+import type { LocaleLayer } from "../core/model/locale-layer.js";
+import { findParityViolations } from "../core/model/layer-parity.js";
+import { classifyTokenPath, createTokenClassifier } from "../core/model/token-classes.js";
 import { filterGuardrails, type GuardrailRecord } from "./query-guardrails.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
@@ -58,7 +64,7 @@ async function runTests() {
   const validateGuardrail = ajv.compile(guardrailSchema);
   const validateProjectManifest = ajv.compile(projectSchema);
   console.log(
-    "PASS [1/16] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
+    "PASS [1/21] benchmark.schema.json, guardrail.schema.json, and project-guardrails.schema.json compile cleanly under Draft 2020-12"
   );
 
   // 2. Benchmark positive fixtures
@@ -99,7 +105,7 @@ async function runTests() {
   };
   assert.equal(validate(validWithAiReadiness), true, JSON.stringify(validate.errors));
   console.log(
-    "PASS [2/16] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
+    "PASS [2/21] Positive bilingual benchmark fixtures (with and without ai_readiness) pass schema validation"
   );
 
   // 3. Benchmark negative fixtures
@@ -160,7 +166,7 @@ async function runTests() {
     const ok = validate(clone);
     assert.equal(ok, false, `Expected benchmark negative fixture to fail: ${nc.label}`);
   }
-  console.log(`PASS [3/16] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
+  console.log(`PASS [3/21] All ${negativeCases.length} benchmark negative fixtures rejected as expected`);
 
   // 4. Guardrail positive fixtures
   const validGuardrailMinimal = {
@@ -224,7 +230,7 @@ async function runTests() {
     true,
     JSON.stringify(validateGuardrail.errors)
   );
-  console.log("PASS [4/16] Positive guardrail fixtures (minimal & full automation) pass schema validation");
+  console.log("PASS [4/21] Positive guardrail fixtures (minimal & full automation) pass schema validation");
 
   // 5. Guardrail negative fixtures
   const guardrailNegativeCases: Array<{
@@ -300,7 +306,7 @@ async function runTests() {
     assert.equal(ok, false, `Expected guardrail negative fixture to fail: ${nc.label}`);
   }
   console.log(
-    `PASS [5/16] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
+    `PASS [5/21] All ${guardrailNegativeCases.length} guardrail negative fixtures rejected as expected`
   );
 
   // 6. Project guardrails manifest positive fixtures (+ Date normalization)
@@ -340,7 +346,7 @@ async function runTests() {
     JSON.stringify(validateProjectManifest.errors)
   );
   console.log(
-    "PASS [6/16] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
+    "PASS [6/21] Positive project-guardrails manifest fixtures (including Date normalization) pass schema validation"
   );
 
   // 7. Project guardrails manifest negative fixtures
@@ -431,7 +437,7 @@ async function runTests() {
     assert.equal(ok, false, `Expected project manifest negative fixture to fail: ${nc.label}`);
   }
   console.log(
-    `PASS [7/16] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
+    `PASS [7/21] All ${projectNegativeCases.length} project-guardrails negative fixtures rejected as expected`
   );
 
   // 8. Priors file checks
@@ -449,7 +455,7 @@ async function runTests() {
   assert.equal((priors.visual_clusters ?? []).length, 9);
   assert.equal((priors.brand_pairs ?? []).length, 3);
   console.log(
-    `PASS [8/16] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
+    `PASS [8/21] locales/en-ja-token-priors.json verified (${byteSize} bytes < 15360, zero mood/trans/points noise)`
   );
 
   // 9. Programmatic enum-parity assertions across schemas & empirical priors
@@ -479,7 +485,7 @@ async function runTests() {
     "project-guardrails empirical_sector enum must match locales/en-ja-token-priors.json sector_medians"
   );
   console.log(
-    "PASS [9/16] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
+    "PASS [9/21] Programmatic enum-parity assertions passed (ui_archetypes, scripts, surface_scope, categories, empirical_sector)"
   );
 
   // 10. Locale completeness check
@@ -490,7 +496,7 @@ async function runTests() {
     `Expected 86 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
   );
   console.log(
-    `PASS [10/16] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
+    `PASS [10/21] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
   );
 
   // 11. Unit tests for filterGuardrails() and collectGuardrailSourceTargets()
@@ -649,7 +655,7 @@ async function runTests() {
     }
   }
   console.log(
-    "PASS [11/16] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
+    "PASS [11/21] filterGuardrails() and deduplicated collectGuardrailSourceTargets() unit tests passed"
   );
 
   // 12. Stylelint CJK guardrails template validation
@@ -671,7 +677,7 @@ async function runTests() {
     Array.isArray(stylelintConfig.overrides) && stylelintConfig.overrides.length >= 2,
     "stylelint config must include token and *.en.css overrides"
   );
-  console.log("PASS [12/16] templates/stylelint-cjk-guardrails.json structure and rules verified");
+  console.log("PASS [12/21] templates/stylelint-cjk-guardrails.json structure and rules verified");
 
   // 13. SKILL.md frontmatter & routing description length check
   const skillPath = path.join(ROOT, "SKILL.md");
@@ -683,7 +689,7 @@ async function runTests() {
     descLen > 0 && descLen <= 200,
     `SKILL.md frontmatter description must be 1..200 chars, got ${descLen}`
   );
-  console.log(`PASS [13/16] SKILL.md frontmatter verified (description ${descLen} chars <= 200)`);
+  console.log(`PASS [13/21] SKILL.md frontmatter verified (description ${descLen} chars <= 200)`);
 
   // 14. Deterministic DESIGN.md + W3C DTCG 2025.10 exporter tests
   const loaded = loadAndValidateManifest(path.join("templates", "project-guardrails.yaml"), ROOT);
@@ -708,13 +714,48 @@ async function runTests() {
   const dtcgB = buildDtcgTokens(loaded.manifest, loaded.priors);
   assert.equal(JSON.stringify(dtcgA), JSON.stringify(dtcgB), "buildDtcgTokens must be deterministic");
   assertNoForbiddenKeys(dtcgA, "tokens.dtcg.json");
-  const dtcgFont = dtcgA.font as Record<string, Record<string, Record<string, { $type?: string; $value?: unknown }>>>;
-  assert.equal(dtcgFont.lineHeight.ja.heading.$type, "number");
-  assert.equal(dtcgFont.lineHeight.ja.heading.$value, 1.4);
-  assert.equal(dtcgFont.lineHeight.ja.bodyProse.$value, 1.7);
-  assert.equal(dtcgFont.lineHeight.ja.bodyDense.$value, 1.5);
+  const dtcgRoot = dtcgA as unknown as Record<string, unknown>;
+  const walkTokens = (node: unknown, trail: string[], out: Array<{ path: string; token: Record<string, unknown> }>) => {
+    if (!node || typeof node !== "object") return;
+    const obj = node as Record<string, unknown>;
+    if ("$value" in obj) {
+      out.push({ path: trail.join("."), token: obj });
+      return;
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      if (!k.startsWith("$")) walkTokens(v, [...trail, k], out);
+    }
+  };
+  const allTokens: Array<{ path: string; token: Record<string, unknown> }> = [];
+  walkTokens(dtcgRoot, [], allTokens);
+  const localeSuffix = /(^|[a-z0-9])(En|Ja)$|^(en|ja)$/;
+  for (const { path: tokenPath } of allTokens) {
+    assert.ok(
+      !tokenPath.split(".").some((seg) => localeSuffix.test(seg)),
+      `token name must not contain a locale suffix: ${tokenPath}`
+    );
+  }
+  const modeOf = (tokenPath: string) => {
+    const hit = allTokens.find((t) => t.path === tokenPath);
+    assert.ok(hit, `missing token ${tokenPath}`);
+    const ext = hit.token.$extensions as Record<string, { ja?: unknown }> | undefined;
+    return { base: hit.token.$value, ja: ext?.[MODES_EXTENSION]?.ja };
+  };
+  assert.equal(modeOf("font.lineHeight.heading").base, 1.16);
+  assert.equal(modeOf("font.lineHeight.heading").ja, 1.4);
+  assert.equal(modeOf("font.lineHeight.body").ja, 1.7);
+  assert.equal(modeOf("font.lineHeight.bodyDense").base, 1.5);
+  assert.equal(modeOf("font.lineHeight.bodyDense").ja, undefined);
+  assert.deepEqual(modeOf("font.size.heading").ja, { value: 28, unit: "px" });
+  // Parity guard on real output: only script-dependent or review paths may carry a ja mode.
+  for (const { path: tokenPath, token } of allTokens) {
+    const ext = token.$extensions as Record<string, unknown> | undefined;
+    if (ext?.[MODES_EXTENSION]) {
+      assert.notEqual(classifyTokenPath(tokenPath), "invariant", `invariant token has a ja mode: ${tokenPath}`);
+    }
+  }
   console.log(
-    `PASS [14/16] export-design-md deterministic DESIGN.md (9 sections) + W3C DTCG 2025.10 tokens verified (${resolved.active.length} active, ${resolved.waived.length} waived)`
+    `PASS [14/21] export-design-md deterministic DESIGN.md (9 sections) + W3C DTCG 2025.10 tokens verified (${resolved.active.length} active, ${resolved.waived.length} waived)`
   );
 
   // 15. Dogfooded web/src/app/globals.css :lang(ja) guardrail check
@@ -739,7 +780,7 @@ async function runTests() {
     );
   }
   console.log(
-    `PASS [15/16] web/src/app/globals.css :lang(ja) dogfood check passed (${jaRuleMatches.length} rules verified)`
+    `PASS [15/21] web/src/app/globals.css :lang(ja) dogfood check passed (${jaRuleMatches.length} rules verified)`
   );
 
   // 16. Local Excel workbook cross-check (skipped gracefully in CI where raw xlsx is gitignored)
@@ -751,11 +792,130 @@ async function runTests() {
     const parsed = await parseMasterWorkbook();
     validateAgainstSchemaAndLocales(parsed);
     console.log(
-      `PASS [16/16] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
+      `PASS [16/21] Local Excel workbook verified (${parsed.benchmarks.length} benchmarks, ${parsed.externalResources.length} external resources)`
     );
   } else {
-    console.log("SKIP [16/16] Local Excel workbook not present (expected in CI)");
+    console.log("SKIP [16/21] Local Excel workbook not present (expected in CI)");
   }
+
+  // 17. Token classification (core/model/token-classes.ts)
+  const expectClass = (p: string, c: string) =>
+    assert.equal(classifyTokenPath(p), c, `classifyTokenPath("${p}") should be ${c}`);
+  for (const p of [
+    "font.family.ja",
+    "font.weight.bold",
+    "font.size.headingJa",
+    "font.lineHeight.ja.bodyProse",
+    "font.letterSpacing.jaHeading",
+    "font.scaleRatio.ja",
+    "font.featureSettings.palt",
+    "typography.ja.heading",
+    "text.lineBreak",
+    "text.measure.prose",
+    "text.emphasis",
+  ]) {
+    expectClass(p, "script-dependent");
+  }
+  for (const p of [
+    "color.primary",
+    "radius.control",
+    "space.4",
+    "elevation.card",
+    "motion.duration.fast",
+    "size.target.aaMinimum",
+    "font.size.body",
+    "component.button.anatomy",
+  ]) {
+    expectClass(p, "invariant");
+  }
+  for (const p of ["component.button.minWidth", "component.chip.labelTruncation"]) {
+    expectClass(p, "review");
+  }
+  expectClass("totally.unknown.path", "invariant");
+  assert.equal(
+    createTokenClassifier({
+      default_class: "invariant",
+      rules: [
+        { pattern: "a", class: "review" },
+        { pattern: "a.b", class: "script-dependent" },
+      ],
+    })("a.b.c"),
+    "script-dependent",
+    "longest prefix wins"
+  );
+  console.log("PASS [17/21] classifyTokenPath covers script-dependent, invariant, review and unknown paths");
+
+  // 18. Locale layer schema (schemas/locale-layer.schema.json)
+  const layerSchema = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "schemas", "locale-layer.schema.json"), "utf8")
+  ) as { properties: { surface_scope: { enum: string[] }; sector: { enum: string[] } } };
+  const validateLayer = ajv.compile(layerSchema);
+  const layerDir = path.join(ROOT, "tests", "fixtures", "layers");
+  const validLayer = JSON.parse(fs.readFileSync(path.join(layerDir, "valid-layer.json"), "utf8"));
+  const invalidLayer = JSON.parse(fs.readFileSync(path.join(layerDir, "invalid-layer.json"), "utf8"));
+  assert.ok(
+    validateLayer(validLayer),
+    `valid layer fixture rejected: ${JSON.stringify(validateLayer.errors)}`
+  );
+  assert.ok(!validateLayer(invalidLayer), "invalid layer fixture must be rejected");
+  assert.deepEqual(layerSchema.properties.surface_scope.enum, projectSchema.properties.surface_scope.enum);
+  assert.deepEqual(layerSchema.properties.sector.enum, projectSchema.properties.empirical_sector.enum);
+  console.log("PASS [18/21] locale-layer.schema.json accepts the valid fixture, rejects the invalid one, and enums match project-guardrails");
+
+  // 19. core/calibrate/en-to-ja.ts returns a schema-valid LocaleLayer with no radius override
+  const priorsData = JSON.parse(fs.readFileSync(priorsPath, "utf8"));
+  for (const surface of ["web-app", "marketing"] as const) {
+    const layer = calibrateEnToJa({ surface_scope: surface, empirical_sector: "tech" }, priorsData);
+    assert.ok(validateLayer(layer), `calibrated layer invalid: ${JSON.stringify(validateLayer.errors)}`);
+    assert.ok(layer.overrides.length > 0);
+    assert.ok(
+      !layer.overrides.some((o) => o.path.startsWith("radius")),
+      "calibration must not override radius"
+    );
+    assert.ok(layer.overrides.every((o) => o.class === classifyTokenPath(o.path)));
+  }
+  console.log("PASS [19/21] calibrateEnToJa() returns schema-valid layers with no radius override");
+
+  // 20. Layer parity: only script-dependent or review paths may be overridden
+  const validLayerData = JSON.parse(
+    fs.readFileSync(path.join(layerDir, "valid-layer.json"), "utf8")
+  ) as LocaleLayer;
+  for (const surface of ["web-app", "marketing", "both"] as const) {
+    const templateLayer = calibrateEnToJa({ surface_scope: surface, empirical_sector: "tech" }, priorsData);
+    assert.deepEqual(findParityViolations(templateLayer), [], `template layer (${surface}) must pass parity`);
+  }
+  assert.deepEqual(findParityViolations(validLayerData), [], "valid layer fixture must pass parity");
+  const radiusFixture = JSON.parse(
+    fs.readFileSync(path.join(layerDir, "invalid-radius-override.json"), "utf8")
+  );
+  const radiusData = radiusFixture as unknown as LocaleLayer;
+  assert.ok(validateLayer(radiusFixture), "radius fixture is schema-valid; only parity should reject it");
+  const radiusViolations = findParityViolations(radiusData);
+  assert.equal(radiusViolations.length, 1);
+  assert.equal(radiusViolations[0].path, "radius.control");
+  console.log("PASS [20/21] layer parity passes the template layer and flags the radius.control override fixture");
+
+  // 21. core/calibrate/ja-to-en.ts reverse calibration
+  for (const surface of ["web-app", "marketing"] as const) {
+    const rev = calibrateJaToEn({ surface_scope: surface, empirical_sector: "tech" }, priorsData);
+    assert.equal(rev.base_locale, "ja");
+    assert.equal(rev.target_locale, "en");
+    assert.ok(validateLayer(rev), `reverse layer invalid: ${JSON.stringify(validateLayer.errors)}`);
+    assert.deepEqual(findParityViolations(rev), [], `reverse layer (${surface}) must pass parity`);
+    const byPath = new Map(rev.overrides.map((o) => [o.path, o]));
+    assert.equal(byPath.get("font.weight.heading")?.target_value, 600);
+    assert.equal(byPath.get("font.weight.control")?.target_value, 500);
+    const head = byPath.get("font.lineHeight.heading")?.target_value as number;
+    const body = byPath.get("font.lineHeight.body")?.target_value as number;
+    assert.ok(head >= 1.15 && head <= 1.25, `EN display leading ${head} outside 1.15-1.25`);
+    assert.ok(body >= 1.5 && body <= 1.6, `EN prose leading ${body} outside 1.50-1.60`);
+    assert.ok(!rev.overrides.some((o) => o.path.startsWith("radius")));
+  }
+  assert.deepEqual(
+    [...JA_ONLY_REQUIREMENTS_RELAXED_FOR_EN],
+    ["furigana", "seven-digit-postal-autofill", "wareki-seireki-dates"]
+  );
+  console.log("PASS [21/21] calibrateJaToEn() applies the reverse-adaptation rules and passes layer parity");
 }
 
 runTests().catch((err) => {

@@ -1,0 +1,15 @@
+{
+  "base_locale": "en",
+  "target_locale": "ja",
+  "surface_scope": "web-app",
+  "sector": "tech",
+  "overrides": [
+    {
+      "path": "radius.control",
+      "base_value": { "value": 8, "unit": "px" },
+      "target_value": { "value": 4, "unit": "px" },
+      "class": "script-dependent",
+      "evidence": { "source": "priors", "key": "tier1_invariant_shifts.btn_radius_px" }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "base_locale": "en",
+  "target_locale": "fr",
+  "surface_scope": "web-app",
+  "sector": "tech",
+  "extra_field": true,
+  "overrides": [
+    {
+      "path": "font.lineHeight.heading",
+      "base_value": 1.2,
+      "target_value": 1.4,
+      "class": "script-dependent",
+      "evidence": { "source": "hunch", "key": "" }
+    }
+  ]
+}
