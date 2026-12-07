@@ -1,0 +1,44 @@
+# Japanese microcopy: です・ます consistency (textlint, optional peer) and 表記ゆれ against a glossary.
+#
+# Decision (P45-8 spike): textlint-rule-no-mix-dearu-desumasu already judges ですます/である consistency
+# well, so it is integrated as an optional peer dependency instead of re-implemented. textlint-rule-prh
+# needs dictionary files on disk, while a glossary here is a few lines of pack params, so 表記ゆれ uses
+# a small built-in matcher. Without textlint installed, the です・ます rule is listed as needs-review.
+# Copy this file to your repo and edit `glossary` to enforce your own terms; list the copy under rule_packs.
+name: ja-microcopy
+rules:
+  - id: ja-microcopy-desu-masu-consistency
+    title: Microcopy does not mix です・ます and である styles
+    title_ja: 画面文言でです・ます調とである調を混在させない
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: consistent-terminology-and-japanese-microcopy
+    check:
+      kind: text
+      params:
+        engine: textlint
+        textlint_rules: [no-mix-dearu-desumasu]
+    sources:
+      - title: JLReq - Requirements for Japanese Text Layout
+        type: w3c-note-or-guide
+        url: https://www.w3.org/TR/jlreq/
+  - id: ja-microcopy-glossary-variants
+    title: Microcopy uses the glossary spelling, not variant spellings
+    title_ja: 画面文言は用語集の表記に統一し、表記ゆれを避ける
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: consistent-terminology-and-japanese-microcopy
+    check:
+      kind: text
+      params:
+        glossary:
+          - { preferred: ユーザー, variants: [ユーザ] }
+          - { preferred: サーバー, variants: [サーバ] }
+          - { preferred: ブラウザー, variants: [ブラウザ] }
+          - { preferred: ログイン, variants: [ログ・イン, ログ イン] }
+    sources:
+      - title: JLReq - Requirements for Japanese Text Layout
+        type: w3c-note-or-guide
+        url: https://www.w3.org/TR/jlreq/

@@ -64,3 +64,13 @@ console.log("PASS rule-pack schema + loader");
   const kinds = core.reduce<Record<string, number>>((n, r) => ((n[r.check.kind] = (n[r.check.kind] ?? 0) + 1), n), {});
   assert.ok(kinds.manual > 0 && kinds.axe > 0 && kinds.snapshot > 0, "core pack mixes snapshot, axe and manual rules");
 }
+
+// Glossary 表記ゆれ matching ignores variants that are really the preferred spelling.
+{
+  const { glossaryHits } = await import("../core/check/dispatch.js");
+  const glossary = [{ preferred: "ユーザー", variants: ["ユーザ"] }];
+  assert.equal(glossaryHits("ユーザーを追加", glossary).length, 0, "preferred spelling is not a variant");
+  assert.deepEqual(glossaryHits("ユーザを追加", glossary), [{ variant: "ユーザ", preferred: "ユーザー" }]);
+  assert.equal(loadPack("ja-microcopy").rules.length, 2);
+  assert.equal(loadPack("ja-forms").rules.length, 7);
+}

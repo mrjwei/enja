@@ -28,6 +28,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@google/design.md": "0.4.0",
+    "@textlint/kernel": "^16.1.4",
+    "@textlint/textlint-plugin-text": "^16.1.4",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.2",
     "ajv": "^8.17.1",
@@ -36,6 +38,7 @@
     "gray-matter": "^4.0.3",
     "js-yaml": "^4.1.0",
     "playwright": "^1.65.2",
+    "textlint-rule-no-mix-dearu-desumasu": "^6.0.4",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

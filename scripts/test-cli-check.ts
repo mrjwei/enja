@@ -66,10 +66,10 @@ try {
   assert.equal(nonAxe(core), nonAxe(bad), "core adds only axe findings to the native set");
   assert.ok(fs.readFileSync(path.join(tmp, "core.html"), "utf8").includes("Needs review"), "HTML report lists manual rules as needs-review");
   // ja-forms DOM rules fail on ja-form-bad.html and pass on ja-form-good.html
-  const formRun = (page: string, out: string) =>
+  const formRun = (page: string, out: string, pack = "ja-forms") =>
     new Promise<{ status: number | null; report: any }>((resolve) => {
       const reportPath = path.join(tmp, out);
-      spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--rule-pack", "ja-forms", "--no-screenshots", "--out", reportPath], { cwd: ROOT, stdio: "ignore" }).on("close", (status) =>
+      spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--rule-pack", pack, "--no-screenshots", "--out", reportPath], { cwd: ROOT, stdio: "ignore" }).on("close", (status) =>
         resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")) }),
       );
     });
@@ -82,6 +82,13 @@ try {
   assert.equal(formBad.status, 1, "ja-form-bad.html exits 1");
   assert.equal(formGood.report.findings.length, 0, `ja-form-good.html is clean (${JSON.stringify(formGood.report.findings)})`);
   assert.equal(formGood.status, 0, "ja-form-good.html exits 0");
+  // ja-microcopy: glossary 表記ゆれ and です・ます consistency (textlint) on extracted ja text
+  const mcBad = await formRun("ja-microcopy-bad.html", "mc-bad.json", "ja-microcopy");
+  const mcGood = await formRun("ja-microcopy-good.html", "mc-good.json", "ja-microcopy");
+  const mcIds = mcBad.report.findings.map((f: { ruleId: string }) => f.ruleId);
+  assert.ok(mcIds.includes("ja-microcopy-glossary-variants") && mcIds.includes("ja-microcopy-desu-masu-consistency"), `ja-microcopy-bad.html triggers both rules (${mcIds})`);
+  assert.equal(mcGood.report.findings.length, 0, `ja-microcopy-good.html is clean (${JSON.stringify(mcGood.report.findings)})`);
+  assert.equal(mcGood.report.manual.length, 0, "textlint is installed, so nothing is left needs-review");
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
