@@ -1,0 +1,513 @@
+{
+  "version": 1,
+  "url": "fixture://pages/bad.html?lang=en",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "documentLang": "en",
+  "elements": [
+    {
+      "selector": "body > main > h1",
+      "tag": "h1",
+      "lang": "en",
+      "role": "heading",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "Account settings",
+      "fontSizePx": 32,
+      "lineHeightPx": 48,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 960,
+        "em": 30,
+        "ch": 53.942
+      },
+      "scrollWidth": 960,
+      "clientWidth": 960,
+      "box": {
+        "x": 24,
+        "y": 45.438,
+        "width": 960,
+        "height": 48
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(1)",
+      "tag": "p",
+      "lang": "en",
+      "role": "body",
+      "testId": "intro",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "Review your plan and update your billing details at any time.",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 960,
+        "em": 60,
+        "ch": 107.884
+      },
+      "scrollWidth": 960,
+      "clientWidth": 960,
+      "box": {
+        "x": 24,
+        "y": 114.875,
+        "width": 960,
+        "height": 24
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(2) > strong",
+      "tag": "strong",
+      "lang": "en",
+      "role": "body",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "Important:",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 79.109,
+        "em": 4.944,
+        "ch": 8.89
+      },
+      "scrollWidth": 0,
+      "clientWidth": 0,
+      "box": {
+        "x": 24,
+        "y": 157.875,
+        "width": 79.109,
+        "height": 18
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(2) > span",
+      "tag": "span",
+      "lang": "en",
+      "role": "body",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "please note",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 82.734,
+        "em": 5.171,
+        "ch": 9.298
+      },
+      "scrollWidth": 0,
+      "clientWidth": 0,
+      "box": {
+        "x": 107.563,
+        "y": 157.875,
+        "width": 82.734,
+        "height": 18
+      }
+    },
+    {
+      "selector": "body > main > p:nth-of-type(2) > em",
+      "tag": "em",
+      "lang": "en",
+      "role": "body",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "text": "changes apply next month.",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "italic",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 191.234,
+        "em": 11.952,
+        "ch": 21.491
+      },
+      "scrollWidth": 0,
+      "clientWidth": 0,
+      "box": {
+        "x": 194.75,
+        "y": 157.875,
+        "width": 191.234,
+        "height": 18
+      }
+    },
+    {
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(1)",
+      "tag": "th",
+      "lang": "en",
+      "role": "table-cell",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "Item",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 99.641,
+        "em": 6.228,
+        "ch": 11.198
+      },
+      "scrollWidth": 124,
+      "clientWidth": 124,
+      "box": {
+        "x": 26,
+        "y": 196.875,
+        "width": 123.641,
+        "height": 32
+      }
+    },
+    {
+      "selector": "body > main > table > tbody > tr:nth-of-type(1) > th:nth-of-type(2)",
+      "tag": "th",
+      "lang": "en",
+      "role": "table-cell",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "Price",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 48.938,
+        "em": 3.059,
+        "ch": 5.5
+      },
+      "scrollWidth": 73,
+      "clientWidth": 73,
+      "box": {
+        "x": 151.641,
+        "y": 196.875,
+        "width": 72.938,
+        "height": 32
+      }
+    },
+    {
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(1)",
+      "tag": "td",
+      "lang": "en",
+      "role": "table-cell",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "Standard plan",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 99.641,
+        "em": 6.228,
+        "ch": 11.198
+      },
+      "scrollWidth": 124,
+      "clientWidth": 124,
+      "box": {
+        "x": 26,
+        "y": 230.875,
+        "width": 123.641,
+        "height": 32
+      }
+    },
+    {
+      "selector": "body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)",
+      "tag": "td",
+      "lang": "en",
+      "role": "table-cell",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderRadiusPx": 0,
+        "paddingPx": [
+          4,
+          12,
+          4,
+          12
+        ]
+      },
+      "text": "12,800",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "right",
+      "inlineSize": {
+        "px": 48.938,
+        "em": 3.059,
+        "ch": 5.5
+      },
+      "scrollWidth": 73,
+      "clientWidth": 73,
+      "box": {
+        "x": 151.641,
+        "y": 230.875,
+        "width": 72.938,
+        "height": 32
+      }
+    },
+    {
+      "selector": "body > main > div",
+      "tag": "div",
+      "lang": "en",
+      "role": "body",
+      "testId": "save-card",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "borderRadiusPx": 8,
+        "paddingPx": [
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "text": "Save",
+      "fontSizePx": 16,
+      "lineHeightPx": 24,
+      "lineHeightRatio": 1.5,
+      "letterSpacingPx": 0,
+      "fontFamily": "Inter, Helvetica, sans-serif",
+      "fontFamilies": [
+        "Inter",
+        "Helvetica",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 96,
+        "em": 6,
+        "ch": 10.788
+      },
+      "scrollWidth": 112,
+      "clientWidth": 112,
+      "box": {
+        "x": 24,
+        "y": 264.875,
+        "width": 112,
+        "height": 40
+      }
+    }
+  ]
+}

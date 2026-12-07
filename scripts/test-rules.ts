@@ -66,6 +66,20 @@ for (const rule of ALL_PAIR_RULES) {
   }
 }
 
+// Page fixtures: bad triggers every rule id, good triggers none.
+const page = (name: string, lang: "en" | "ja") => readJson("tests", "fixtures", "snapshots", "pages", `${name}.${lang}.json`) as StyleSnapshot;
+const pageFindings = (name: string) => {
+  const opts = { guardrails, thresholds };
+  return [
+    ...(["en", "ja"] as const).flatMap((l) => runRules(page(name, l), { ...opts, rules: ALL_RULES })),
+    ...runPairRules(page(name, "en"), page(name, "ja"), { ...opts, rules: ALL_PAIR_RULES }),
+  ];
+};
+assert.deepEqual(pageFindings("good"), [], "good page triggers no rule");
+const badIds = new Set(pageFindings("bad").map((f) => f.ruleId));
+const missingIds = [...ALL_RULES, ...ALL_PAIR_RULES].map((r) => r.id).filter((id) => !badIds.has(id));
+assert.deepEqual(missingIds, [], `bad page must trigger every rule; missing: ${missingIds.join(", ")}`);
+
 const snap = readJson("tests", "fixtures", "snapshots", "trivial-ja-heading.json") as StyleSnapshot;
 const findings = runRules(snap, { guardrails, thresholds, rules: [trivial] });
 assert.equal(findings.length, 1, "only the JA heading is flagged");
