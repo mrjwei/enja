@@ -20,6 +20,7 @@ import { importDtcgPath } from "../core/importers/dtcg.js";
 import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
 import { importCssVarsFile } from "../core/importers/css-vars.js";
 import { importDesignMdFile } from "../core/importers/design-md.js";
+import { emitGoogleDesignMd } from "../core/emitters/design-md-google.js";
 import { BASE_CONTROL_RADIUS_PX, buildDesignMd, round3 } from "../core/emitters/design-md-legacy.js";
 export { buildDesignMd };
 import { emitCssLang } from "../core/emitters/css-lang.js";
@@ -730,6 +731,16 @@ export const EMITTERS = {
     filename: "DESIGN.md",
     content: buildDesignMd(c.manifest, c.benchmarks, c.resolved, c.priors, c.brand),
   }),
+  "design-md-google": (c: EmitContext): EmittedFile => ({
+    filename: "DESIGN.md",
+    content: emitGoogleDesignMd({
+      tokens: buildDtcgTokens(c.manifest, c.priors, c.brand),
+      projectName: c.manifest.project_name,
+      localeMode: c.manifest.locale_mode,
+      surfaceScope: c.manifest.surface_scope,
+      guardrails: c.resolved.active,
+    }),
+  }),
   "css-lang": (c: EmitContext): EmittedFile => ({
     filename: "tokens.css",
     content: emitCssLang(buildDtcgTokens(c.manifest, c.priors, c.brand)),
@@ -762,6 +773,8 @@ export const EMITTERS = {
 export type EmitFormat = keyof typeof EMITTERS;
 export const EMIT_FORMATS = Object.keys(EMITTERS) as EmitFormat[];
 
+export const DEFAULT_EMIT_FORMATS: EmitFormat[] = EMIT_FORMATS.filter((f) => f !== "design-md-google");
+/** (design-md-google also writes DESIGN.md, so it is opt-in) */
 export function assertEmitFormats(formats: string[]): EmitFormat[] {
   for (const f of formats) {
     if (!(EMIT_FORMATS as string[]).includes(f)) {
@@ -796,9 +809,13 @@ export function exportStarter(options: {
   const resolved = resolveProjectGuardrails(manifest, guardrailsIndex.guardrails);
   const resolvedManifestPath = path.isAbsolute(manifestPath) ? manifestPath : path.join(rootDir, manifestPath);
   const brand = resolveManifestBrand(manifest, path.dirname(resolvedManifestPath));
-  const formats = assertEmitFormats(options.formats?.length ? options.formats : EMIT_FORMATS);
+  const formats = assertEmitFormats(options.formats?.length ? options.formats : DEFAULT_EMIT_FORMATS);
   const ctx: EmitContext = { manifest, benchmarks, resolved, priors, brand };
   const emitted = [...new Set(formats)].flatMap((f) => EMITTERS[f](ctx));
+  const names = emitted.map((f) => f.filename);
+  if (new Set(names).size !== names.length) {
+    throw new Error(`--format values ${formats.join(", ")} write the same file; pick one DESIGN.md format.`);
+  }
 
   const outDir = path.isAbsolute(options.outDir)
     ? options.outDir
@@ -827,7 +844,7 @@ function printHelp() {
 Options:
   --manifest <path>  Path to project-guardrails.yaml (default: ${DEFAULT_MANIFEST_PATH})
   --out <dir>        Output directory (required)
-  --format <name>    Emitter to run; repeatable or comma-separated (default: all of ${EMIT_FORMATS.join(", ")})
+  --format <name>    Emitter to run; repeatable or comma-separated (default: ${DEFAULT_EMIT_FORMATS.join(", ")}; all: ${EMIT_FORMATS.join(", ")})
   -h, --help         Show this help message`);
 }
 
