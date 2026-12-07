@@ -1,3 +1,4 @@
+import { withContrastWarnings } from "../model/contrast.js";
 import {
   parseDimension,
   parseHexColor,
@@ -223,5 +224,5 @@ export function buildCssTokenSet(
     if (r.alias_of) token.alias_of = r.alias_of;
     tokens.push(token);
   }
-  return { source_format: format, modes: ["default"], tokens: sortTokens(tokens), warnings };
+  return withContrastWarnings({ source_format: format, modes: ["default"], tokens: sortTokens(tokens), warnings });
 }

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { withContrastWarnings } from "../model/contrast.js";
 import {
   parseDimension,
   parseHexColor,
@@ -111,7 +112,7 @@ function inheritedAliasType(raw: RawToken, byPath: Map<string, RawToken>): strin
 }
 
 /** Import a parsed DTCG 2025.10 document (aliases, `$extensions`, group `$type`) into a TokenSet. */
-export function importDtcg(doc: unknown, modeName = "default"): TokenSet {
+export function importDtcg(doc: unknown, modeName = "default", checkContrast = true): TokenSet {
   if (!isObject(doc)) {
     throw new Error("DTCG document must be a JSON object.");
   }
@@ -136,7 +137,8 @@ export function importDtcg(doc: unknown, modeName = "default"): TokenSet {
     return token;
   });
 
-  return { source_format: "dtcg", modes: [modeName], tokens: sortTokens(tokens), warnings };
+  const set: TokenSet = { source_format: "dtcg", modes: [modeName], tokens: sortTokens(tokens), warnings };
+  return checkContrast ? withContrastWarnings(set) : set;
 }
 
 const sameJson = (a: TokenJson, b: TokenJson) => JSON.stringify(a) === JSON.stringify(b);
@@ -149,7 +151,7 @@ export function importFigmaModes(files: Array<{ mode: string; doc: unknown }>): 
   if (files.length === 0) {
     throw new Error("importFigmaModes needs at least one mode file.");
   }
-  const sets = files.map((f) => ({ mode: f.mode, set: importDtcg(f.doc, f.mode) }));
+  const sets = files.map((f) => ({ mode: f.mode, set: importDtcg(f.doc, f.mode, false) }));
   const first = sets[0];
   const byPath = new Map<string, Token>();
   const perMode = new Map<string, Record<string, TokenJson>>();
@@ -185,12 +187,12 @@ export function importFigmaModes(files: Array<{ mode: string; doc: unknown }>): 
     tokens.push(token);
   }
 
-  return {
+  return withContrastWarnings({
     source_format: "figma-modes",
     modes: sets.map((s) => s.mode),
     tokens: sortTokens(tokens),
     warnings,
-  };
+  });
 }
 
 /** Load a DTCG `.json` file, or a directory of per-mode `.json` files (Figma export). */
