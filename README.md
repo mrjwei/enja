@@ -64,7 +64,7 @@ console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_read
    ```bash
    npm run export:starter -- --manifest templates/project-guardrails.yaml --out ./starter-out
    ```
-3. Enforce CJK/token CSS rules with [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) and run WCAG 2.2 AA browser checks with [`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`@axe-core/playwright`, paired with manual keyboard/IME/screen-reader testing).
+3. Lint stylesheets with [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) (raw hex outside token files and `word-break: break-all` only), check computed EN/JA typography and parity on a rendered page with `npm run check -- <url> --lang-param lang` (see `cli/check.ts`; add `--a11y` for axe-core), and run WCAG 2.2 AA browser checks with [`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`@axe-core/playwright`, paired with manual keyboard/IME/screen-reader testing).
 
 ### For Human Designers (Obsidian & Local Static Gallery)
 
