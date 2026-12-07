@@ -15,6 +15,7 @@
   html:lang(ja) strong { font-weight: 700; }
   .card { width: 6em; white-space: nowrap; overflow: hidden; padding: 8px; border-radius: 8px; background: rgb(255, 255, 255); }
   html:lang(ja) .card { border-radius: 2px; background: rgb(255, 240, 240); }
+  .faint { color: rgb(204, 204, 204); } /* contrast failure for axe */
   td, th { padding: 4px 12px; text-align: right; }
 </style>
 </head>
@@ -27,12 +28,13 @@
     <tr><th data-i18n="item"></th><th data-i18n="price"></th></tr>
     <tr><td data-i18n="plan"></td><td>12,800</td></tr>
   </table>
+  <p class="faint" data-i18n="faint"></p>
   <div class="card" data-testid="save-card" data-i18n="save"></div>
 </main>
 <script>
   const T = {
-    en: { title: "Account settings", intro: "Review your plan and update your billing details at any time.", strong: "Important:", mid: "please note", em: "changes apply next month.", item: "Item", price: "Price", plan: "Standard plan", save: "Save" },
-    ja: { title: "アカウント設定", intro: "ご利用中のプランを確認し、お支払い情報はいつでも変更できます。", strong: "重要:", mid: "ご注意ください", em: "変更は翌月から適用されます。", item: "項目", price: "価格", plan: "標準プラン", save: "変更内容を保存して閉じる" }
+    en: { title: "Account settings", intro: "Review your plan and update your billing details at any time.", strong: "Important:", mid: "please note", em: "changes apply next month.", item: "Item", price: "Price", plan: "Standard plan", save: "Save", faint: "Pale hint text" },
+    ja: { title: "アカウント設定", intro: "ご利用中のプランを確認し、お支払い情報はいつでも変更できます。", strong: "重要:", mid: "ご注意ください", em: "変更は翌月から適用されます。", item: "項目", price: "価格", plan: "標準プラン", save: "変更内容を保存して閉じる", faint: "薄いヒントテキスト" }
   };
   const lang = new URLSearchParams(location.search).get("lang") === "ja" ? "ja" : "en";
   document.documentElement.lang = lang;
