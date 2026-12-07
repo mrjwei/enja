@@ -9,12 +9,18 @@ import {
   type GuardrailIndexEntry,
   type GuardrailsIndex,
 } from "./build-index.js";
+import {
+  computeCalibratedMetrics as computeCoreMetrics,
+  JA_FONT_STACK,
+  LATIN_FONT_STACK,
+} from "../core/calibrate/en-to-ja.js";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
 const addFormats = addFormatsModule.default ?? addFormatsModule;
 
 const ROOT = process.cwd();
+const BASE_CONTROL_RADIUS_PX = 8;
 const DEFAULT_MANIFEST_PATH = path.join("templates", "project-guardrails.yaml");
 
 export interface ManifestException {
@@ -297,44 +303,6 @@ export function resolveProjectGuardrails(
   return { active, waived };
 }
 
-function computeCalibratedMetrics(manifest: ProjectManifest, priors: EnJaPriors) {
-  const sector = priors.sector_medians[manifest.empirical_sector];
-  if (!sector) {
-    throw new Error(`Missing empirical sector "${manifest.empirical_sector}" in priors.`);
-  }
-
-  const jaHeadLh = round3(Math.max(1.35, Math.min(1.5, sector.jp_head_lh)));
-  const jaBodyProseLh = round3(Math.max(1.6, sector.jp_body_lh));
-  const jaBodyDenseLh = 1.5;
-  const enHeadLh = round3(Math.max(1.15, Math.min(1.25, sector.en_head_lh)));
-  const enBodyLh = round3(Math.max(1.5, sector.en_body_lh));
-
-  const jaScaleMarketing = round3(Math.max(2.0, Math.min(2.5, sector.jp_scale)));
-  const jaScaleWebApp = 1.75;
-  const jaScaleRatio = manifest.surface_scope === "marketing" ? jaScaleMarketing : jaScaleWebApp;
-  const enScaleRatio = manifest.surface_scope === "marketing" ? round3(Math.max(2.5, Math.min(3.5, sector.en_scale))) : 2.0;
-
-  const jaMaxDisplayPx = manifest.surface_scope === "marketing" ? 36 : 28;
-  const enMaxDisplayPx = manifest.surface_scope === "marketing" ? 48 : 32;
-  const jaButtonRadiusPx = manifest.surface_scope === "marketing" ? 8 : 4;
-  const enButtonRadiusPx = 8;
-
-  return {
-    sector,
-    jaHeadLh,
-    jaBodyProseLh,
-    jaBodyDenseLh,
-    enHeadLh,
-    enBodyLh,
-    jaScaleRatio,
-    enScaleRatio,
-    jaMaxDisplayPx,
-    enMaxDisplayPx,
-    jaButtonRadiusPx,
-    enButtonRadiusPx,
-  };
-}
-
 /** Generate Google Stitch 9-section DESIGN.md calibrated from manifest, benchmarks, guardrails, and EN<->JA priors. */
 export function buildDesignMd(
   manifest: ProjectManifest,
@@ -342,7 +310,7 @@ export function buildDesignMd(
   resolved: ResolvedGuardrails,
   priors: EnJaPriors
 ): string {
-  const m = computeCalibratedMetrics(manifest, priors);
+  const m = computeCoreMetrics(manifest, priors);
   const clusterTarget =
     manifest.surface_scope === "marketing"
       ? "Cluster 1 (`convergent-functional`) or Cluster 4 (`pill-consumer` for consumer CTAs only)"
@@ -463,8 +431,7 @@ Never port Latin display defaults 1:1 into Japanese UI. Multi-stroke kanji lack 
   --lh-heading-ja: ${m.jaHeadLh};
   --lh-body-ja-prose: ${m.jaBodyProseLh};
   --lh-body-ja-dense: ${m.jaBodyDenseLh};
-  --radius-control-en: ${m.enButtonRadiusPx}px;
-  --radius-control-ja: ${m.jaButtonRadiusPx}px;
+  --radius-control: ${BASE_CONTROL_RADIUS_PX}px;
 }
 
 :lang(ja) {
@@ -493,7 +460,7 @@ Never port Latin display defaults 1:1 into Japanese UI. Multi-stroke kanji lack 
 
 ## 4. Component Stylings
 
-- **Buttons & Primary Actions:** Enforce one primary high-emphasis action per decision region. Default interactive control radius to \`${m.jaButtonRadiusPx}px\` in \`:lang(ja)\` (\`${m.enButtonRadiusPx}px\` in \`:lang(en)\`), avoiding \`38px+\` marketing pills inside \`web-app\` toolbars. Ensure minimum interactive target dimensions meet \`>= 24x24px\` (WCAG 2.2 SC 2.5.8) and \`>= 44x44px\` on primary/mobile controls.
+- **Buttons & Primary Actions:** Enforce one primary high-emphasis action per decision region. Keep one control radius (\`${BASE_CONTROL_RADIUS_PX}px\` by default) across both locales, avoiding \`38px+\` marketing pills inside \`web-app\` toolbars. Ensure minimum interactive target dimensions meet \`>= 24x24px\` (WCAG 2.2 SC 2.5.8) and \`>= 44x44px\` on primary/mobile controls.
 - **Cards & Containers:** Prefer flat surfaces separated by \`1px\` subtle borders or whitespace over nested bordered cards inside cards.
 - **Forms & Japanese IME Ergonomics:**
   - Always render persistent visible \`<label>\` elements above inputs (never placeholder-as-label).
@@ -557,7 +524,7 @@ export function buildDtcgTokens(
   manifest: ProjectManifest,
   priors: EnJaPriors
 ): Record<string, unknown> {
-  const m = computeCalibratedMetrics(manifest, priors);
+  const m = computeCoreMetrics(manifest, priors);
 
   const tokens: Record<string, unknown> = {
     $description:
@@ -676,19 +643,11 @@ export function buildDtcgTokens(
       family: {
         latin: {
           $type: "fontFamily",
-          $value: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+          $value: [...LATIN_FONT_STACK],
         },
         ja: {
           $type: "fontFamily",
-          $value: [
-            "Inter",
-            "Hiragino Kaku Gothic ProN",
-            "Hiragino Sans",
-            "BIZ UDPGothic",
-            "Noto Sans JP",
-            "Yu Gothic UI",
-            "sans-serif",
-          ],
+          $value: [...JA_FONT_STACK],
           $description: "Cross-OS Japanese gothic fallback stack paired with Latin UI metrics.",
         },
         mono: {
@@ -834,12 +793,9 @@ export function buildDtcgTokens(
     },
     radius: {
       control: {
-        en: { $type: "dimension", $value: { value: m.enButtonRadiusPx, unit: "px" } },
-        ja: {
-          $type: "dimension",
-          $value: { value: m.jaButtonRadiusPx, unit: "px" },
-          $description: "Cluster 1 functional JA median (4px) for web-app controls.",
-        },
+        $type: "dimension",
+        $value: { value: BASE_CONTROL_RADIUS_PX, unit: "px" },
+        $description: "Single control radius shared by every locale; set it from your base system.",
       },
       card: { $type: "dimension", $value: { value: 8, unit: "px" } },
       pill: { $type: "dimension", $value: { value: 9999, unit: "px" } },
