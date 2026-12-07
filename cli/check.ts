@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, type Page } from "playwright";
 import { collectorScript } from "../core/check/collect.js";
+import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
 import type { StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
@@ -26,6 +27,8 @@ export interface CheckOptions {
   url: string;
   mode: LocaleMode;
   viewport?: { width: number; height: number };
+  /** Capture full-page PNG screenshots per locale (data URIs). */
+  screenshots?: boolean;
 }
 
 export interface CheckResult {
@@ -33,6 +36,7 @@ export interface CheckResult {
   mode: LocaleMode["kind"];
   locales: Array<"en" | "ja">;
   snapshots: Partial<Record<"en" | "ja", StyleSnapshot>>;
+  screenshots: Partial<Record<"en" | "ja", string>>;
   findings: Finding[];
   summary: { must: number; should: number; may: number; total: number };
 }
@@ -51,10 +55,12 @@ function withParam(url: string, name: string, value: string): string {
   return u.href;
 }
 
-async function snapshotAt(page: Page, url: string, forceLang?: string): Promise<StyleSnapshot> {
+async function snapshotAt(page: Page, url: string, shoot: boolean, forceLang?: string) {
   await page.goto(url, { waitUntil: "load" });
   if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
-  return (await page.evaluate(collectorScript())) as StyleSnapshot;
+  const snapshot = (await page.evaluate(collectorScript())) as StyleSnapshot;
+  const screenshot = shoot ? `data:image/png;base64,${(await page.screenshot({ fullPage: true })).toString("base64")}` : undefined;
+  return { snapshot, screenshot };
 }
 
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
@@ -67,19 +73,26 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
   try {
     const page = await browser.newPage({ viewport: options.viewport ?? { width: 1280, height: 800 } });
     const snapshots: CheckResult["snapshots"] = {};
+    const screenshots: CheckResult["screenshots"] = {};
+    const shoot = options.screenshots ?? false;
+    const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
+      const r = await snapshotAt(page, u, shoot, forceLang);
+      const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
+      snapshots[locale] = r.snapshot;
+      if (r.screenshot) screenshots[locale] = r.screenshot;
+    };
     const mode = options.mode;
     if (mode.kind === "single") {
-      const snap = await snapshotAt(page, url);
-      snapshots[snap.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en"] = snap;
+      await take("auto", url);
     } else if (mode.kind === "ja-url") {
-      snapshots.en = await snapshotAt(page, url);
-      snapshots.ja = await snapshotAt(page, normalizeUrl(mode.jaUrl));
+      await take("en", url);
+      await take("ja", normalizeUrl(mode.jaUrl));
     } else if (mode.kind === "lang-param") {
-      snapshots.en = await snapshotAt(page, withParam(url, mode.param, "en"));
-      snapshots.ja = await snapshotAt(page, withParam(url, mode.param, "ja"));
+      await take("en", withParam(url, mode.param, "en"));
+      await take("ja", withParam(url, mode.param, "ja"));
     } else {
-      snapshots.en = await snapshotAt(page, url, "en");
-      snapshots.ja = await snapshotAt(page, url, "ja");
+      await take("en", url, "en");
+      await take("ja", url, "ja");
     }
 
     const findings: Finding[] = [];
@@ -95,6 +108,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       mode: mode.kind,
       locales: (Object.keys(snapshots) as Array<"en" | "ja">).sort(),
       snapshots,
+      screenshots,
       findings,
       summary: { must: count("must"), should: count("should"), may: count("may"), total: findings.length },
     };
@@ -107,6 +121,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   let url: string | undefined;
   let mode: LocaleMode = { kind: "single" };
   let out = "dsb-report.json";
+  let screenshots = true;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -119,12 +134,13 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--lang-param") mode = { kind: "lang-param", param: next() };
     else if (a === "--set-lang") mode = { kind: "set-lang" };
     else if (a === "--out") out = next();
+    else if (a === "--no-screenshots") screenshots = false;
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (!url) url = a;
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode }, out };
+  return { options: { url, mode, screenshots }, out };
 }
 
 const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -132,7 +148,8 @@ const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> 
   --ja-url <url>       Page in Japanese; <url> is the English page
   --lang-param <name>  Load <url> with ?<name>=en and ?<name>=ja
   --set-lang           Load <url> twice and force <html lang> to en / ja
-  --out <file>         Report path (default: dsb-report.json)
+  --out <file>         JSON report path (default: dsb-report.json); the HTML report is written beside it
+  --no-screenshots     Skip screenshots (HTML report has the findings table only)
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;
 
@@ -148,8 +165,21 @@ async function main() {
     findings: result.findings,
   };
   fs.writeFileSync(parsed.out, JSON.stringify(report, null, 2) + "\n");
+  const htmlPath = parsed.out.replace(/\.json$/i, "") + ".html";
+  const details = JSON.parse(fs.readFileSync(path.join(ROOT, "guardrails.json"), "utf8")).guardrails as GuardrailDetail[];
+  fs.writeFileSync(
+    htmlPath,
+    renderHtmlReport({
+      url: result.url,
+      findings: result.findings,
+      summary: result.summary,
+      screenshots: result.screenshots,
+      guardrails: details,
+      guardrailBase: pathToFileURL(ROOT).href + "/",
+    }),
+  );
   for (const f of result.findings) console.log(`${f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
-  console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}`);
+  console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}, ${htmlPath}`);
   process.exitCode = result.summary.must > 0 ? 1 : 0;
 }
 

@@ -1,0 +1,68 @@
+import type { Finding } from "./rules/index.js";
+
+export interface GuardrailDetail {
+  id: string;
+  title: string;
+  title_ja: string;
+  path: string;
+}
+
+export interface ReportInput {
+  url: string;
+  findings: Finding[];
+  summary: { must: number; should: number; may: number; total: number };
+  /** Data URIs keyed by locale. */
+  screenshots: Partial<Record<"en" | "ja", string>>;
+  guardrails: GuardrailDetail[];
+  /** Prefix for guardrail links, e.g. a repo blob URL or file:// root; must end with "/". */
+  guardrailBase: string;
+}
+
+const esc = (v: unknown) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Self-contained HTML (no scripts, inline CSS) with paired screenshots and a findings table. */
+export function renderHtmlReport(input: ReportInput): string {
+  const byId = new Map(input.guardrails.map((g) => [g.id, g]));
+  const shots = (["en", "ja"] as const)
+    .filter((l) => input.screenshots[l])
+    .map(
+      (l) =>
+        `<figure><figcaption>${l === "en" ? "English / 英語" : "Japanese / 日本語"}</figcaption><img alt="${l} screenshot" src="${esc(input.screenshots[l])}"></figure>`,
+    )
+    .join("\n");
+  const rows = input.findings
+    .map((f) => {
+      const g = byId.get(f.guardrailId);
+      const link = g
+        ? `<a href="${esc(input.guardrailBase + g.path)}">${esc(g.title)}</a><br><a lang="ja" href="${esc(input.guardrailBase + g.path)}">${esc(g.title_ja)}</a>`
+        : esc(f.guardrailId);
+      return `<tr class="${esc(f.severity)}"><td>${esc(f.severity)}</td><td><code>${esc(f.ruleId)}</code></td><td><code>${esc(f.selector)}</code> <small>[${esc(f.lang || "-")}]</small></td><td>${esc(f.message)}<br><small>observed ${esc(f.observed ?? "")} / expected ${esc(f.expected ?? "")}</small></td><td>${link}</td></tr>`;
+    })
+    .join("\n");
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>dsb check report</title>
+<style>
+  body{font:15px/1.6 system-ui,sans-serif;margin:24px;color:#111827}
+  .shots{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  figure{margin:0;flex:1 1 360px}figcaption{font-weight:700;margin-bottom:4px}
+  img{max-width:100%;border:1px solid #d1d5db}
+  table{border-collapse:collapse;width:100%}th,td{border:1px solid #d1d5db;padding:6px 10px;text-align:left;vertical-align:top}
+  tr.must td:first-child{color:#b91c1c;font-weight:700}tr.should td:first-child{color:#b45309;font-weight:700}
+</style></head><body>
+<h1>dsb check report / チェックレポート</h1>
+<p><code>${esc(input.url)}</code> — ${input.summary.total} finding(s): ${input.summary.must} must, ${input.summary.should} should, ${input.summary.may} may</p>
+<div class="shots">
+${shots}
+</div>
+<h2>Findings / 検出結果</h2>
+${
+  input.findings.length
+    ? `<table><thead><tr><th>Severity</th><th>Rule</th><th>Element</th><th>Detail</th><th>Guardrail / ガードレール</th></tr></thead><tbody>
+${rows}
+</tbody></table>`
+    : "<p>No findings. / 検出なし。</p>"
+}
+</body></html>
+`;
+}
