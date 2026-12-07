@@ -84,7 +84,7 @@ Create or adapt a project manifest matching `schemas/project-guardrails.schema.j
 ```bash
 npm run export:starter -- --manifest templates/project-guardrails.yaml --out ./starter-out
 ```
-This deterministically generates Google Stitch 9-section **`DESIGN.md`** and W3C DTCG 2025.10 **`tokens.dtcg.json`** with sector-calibrated `:lang(ja)` overrides.
+This deterministically generates 9-section **`DESIGN.md`** (awesome-design-md layout) and W3C DTCG 2025.10 **`tokens.dtcg.json`** with sector-calibrated `:lang(ja)` overrides.
 
 ### Step 5: Deliver Structured Kickoff Spec
 Output (1) Benchmark shortlist and borrowed layers, (2) Calibrated CSS/DTCG tokens with `:lang(ja)` rules, and (3) Shell, component, IME/form (`!event.isComposing`), and accessibility checklist.
