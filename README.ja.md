@@ -64,7 +64,7 @@ console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_read
    ```bash
    npm run export:starter -- --manifest templates/project-guardrails.yaml --out ./starter-out
    ```
-3. [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) で日本語タイポグラフィ・生hex直書き違反を静的検査し、[`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)（`@axe-core/playwright`、手動のキーボード・IME・スクリーンリーダー検証と併用）でWCAG 2.2 AA監査を実行します。
+3. [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) でスタイルシートの生hex直書きと `word-break: break-all` のみを静的検査し、描画後の日本語タイポグラフィ・EN/JA差異は `npm run check -- <url> --lang-param lang`（`cli/check.ts`、`--a11y` でaxe-coreも実行）で検査し、[`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)（`@axe-core/playwright`、手動のキーボード・IME・スクリーンリーダー検証と併用）でWCAG 2.2 AA監査を実行します。
 
 ### 人間のデザイナー向け（Obsidian ＆ ローカルWebギャラリー）
 

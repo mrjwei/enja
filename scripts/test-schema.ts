@@ -723,12 +723,12 @@ async function runTests() {
     | [Record<string, unknown>, unknown]
     | undefined;
   assert.ok(Array.isArray(disallowedTuple) && disallowedTuple.length >= 1);
-  assert.ok("letter-spacing" in disallowedTuple[0]);
-  assert.ok("font-style" in disallowedTuple[0]);
-  assert.ok("word-break" in disallowedTuple[0]);
+  assert.deepEqual(Object.keys(disallowedTuple[0]), ["word-break"], "only word-break: break-all stays in the stylesheet linter");
+  assert.deepEqual(disallowedTuple[0]["word-break"], ["break-all"]);
+  assert.deepEqual(Object.keys(stylelintConfig.rules ?? {}).sort(), ["color-no-hex", "declaration-property-value-disallowed-list"], "template keeps exactly two checks");
   assert.ok(
-    Array.isArray(stylelintConfig.overrides) && stylelintConfig.overrides.length >= 2,
-    "stylelint config must include token and *.en.css overrides"
+    stylelintConfig.overrides?.some((o) => o.rules && "color-no-hex" in o.rules && o.rules["color-no-hex"] === null),
+    "stylelint config must exempt token files from color-no-hex"
   );
   console.log("PASS [12/21] templates/stylelint-cjk-guardrails.json structure and rules verified");
 
