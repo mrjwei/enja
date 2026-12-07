@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "url": "fixture://locale-parity-drift",
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "documentLang": "en",
+  "elements": [
+    {
+      "selector": "p",
+      "tag": "p",
+      "lang": "en",
+      "role": "body",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "strict",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 300,
+      "clientWidth": 300,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "testId": "card-title",
+      "paint": {
+        "color": "rgb(17, 24, 39)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "borderRadiusPx": 8,
+        "paddingPx": [
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    }
+  ]
+}

@@ -4,8 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStyleSnapshot, type StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
-import { ALL_RULES } from "../core/check/rules/all.js";
-import { isJa, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
+import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
+import { isJa, runPairRules, runRules, unmappedRules, type GuardrailRef, type Rule } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
@@ -56,6 +56,16 @@ for (const rule of ALL_RULES) {
   }
 }
 
+assert.deepEqual(unmappedRules(ALL_PAIR_RULES, guardrails), [], "every pair rule maps to an existing guardrail id");
+for (const rule of ALL_PAIR_RULES) {
+  for (const kind of ["pass", "fail"] as const) {
+    const [en, ja] = (["en", "ja"] as const).map((l) => readJson("tests", "fixtures", "snapshots", `${rule.id}.${kind}.${l}.json`) as StyleSnapshot);
+    const found = runPairRules(en, ja, { guardrails, thresholds, rules: [rule] });
+    if (kind === "pass") assert.equal(found.length, 0, `${rule.id} pass: ${JSON.stringify(found)}`);
+    else assert.ok(found.length >= 1 && found.every((f) => f.ruleId === rule.id), `${rule.id} fail must trigger`);
+  }
+}
+
 const snap = readJson("tests", "fixtures", "snapshots", "trivial-ja-heading.json") as StyleSnapshot;
 const findings = runRules(snap, { guardrails, thresholds, rules: [trivial] });
 assert.equal(findings.length, 1, "only the JA heading is flagged");
@@ -67,7 +77,7 @@ assert.throws(
   () => runRules(snap, { guardrails, thresholds, rules: [{ ...trivial, guardrailId: "does-not-exist" }] }),
   /unknown guardrails/,
 );
-console.log(`PASS ${ALL_RULES.length} rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
+console.log(`PASS ${ALL_RULES.length} rules and ${ALL_PAIR_RULES.length} pair rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
 
 
 // ---- Review fixes: JA typography rules (tracking on body, feature on/off, JA family matching) ----

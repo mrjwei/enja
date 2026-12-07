@@ -99,6 +99,13 @@ export function collectStyleSnapshot(): StyleSnapshot {
       tag: el.tagName.toLowerCase(),
       lang: el.closest("[lang]")?.getAttribute("lang") ?? "",
       role: roleOf(el),
+      testId: el.closest("[data-testid]")?.getAttribute("data-testid") ?? undefined,
+      paint: {
+        color: cs.color,
+        backgroundColor: cs.backgroundColor,
+        borderRadiusPx: px(cs.borderTopLeftRadius, 0) as number,
+        paddingPx: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => px(v, 0) as number) as [number, number, number, number],
+      },
       text: (text || fieldText).slice(0, 80),
       fontSizePx,
       lineHeightPx: lineHeightPx === null ? null : round(lineHeightPx),
