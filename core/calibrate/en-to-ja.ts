@@ -38,7 +38,7 @@ export const LATIN_FONT_STACK: readonly string[] = [
   "sans-serif",
 ];
 
-function round3(n: number): number {
+export function round3(n: number): number {
   return Math.round(n * 1000) / 1000;
 }
 
