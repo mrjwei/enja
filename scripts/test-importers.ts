@@ -2,8 +2,17 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  AA_NORMAL_TEXT,
+  checkTextContrast,
+  contrastRatio,
+  oklchToRgb,
+  withContrastWarnings,
+  wcagLevel,
+} from "../core/model/contrast.js";
+import { parseHexColor } from "../core/model/token-set.js";
 import { importDesignMd, importDesignMdFile } from "../core/importers/design-md.js";
-import { importCssVarsFile } from "../core/importers/css-vars.js";
+import { importCssVars, importCssVarsFile } from "../core/importers/css-vars.js";
 import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
 import { importDtcg, importDtcgPath } from "../core/importers/dtcg.js";
 import type { TokenSet } from "../core/model/token-set.js";
@@ -167,6 +176,55 @@ function runTests() {
     }
   }
   console.log("PASS [6] all four importers converge on one normalized TokenSet shape");
+
+  // 7. WCAG contrast function + import warnings
+  const rgb = (hex: string) => parseHexColor(hex)!.components as [number, number, number];
+  assert.equal(contrastRatio(rgb("#000000"), rgb("#ffffff")), 21);
+  assert.equal(contrastRatio(rgb("#ffffff"), rgb("#ffffff")), 1);
+  assert.equal(contrastRatio(rgb("#ffffff"), rgb("#000000")), 21, "order does not matter");
+  const gray767676 = contrastRatio(rgb("#767676"), rgb("#ffffff"));
+  assert.ok(gray767676 >= AA_NORMAL_TEXT && gray767676 < 4.6, `#767676 on white is ~4.54, got ${gray767676}`);
+  assert.ok(contrastRatio(rgb("#777777"), rgb("#ffffff")) < AA_NORMAL_TEXT, "#777777 on white fails AA");
+  assert.equal(wcagLevel(21), "AAA");
+  assert.equal(wcagLevel(4.6), "AA");
+  assert.equal(wcagLevel(3.2), "AA-large");
+  assert.equal(wcagLevel(2), "fail");
+  const white = oklchToRgb(1, 0, 0);
+  const black = oklchToRgb(0, 0, 0);
+  assert.ok(contrastRatio(white, black) > 20.9, "oklch white/black round-trips to ~21:1");
+
+  assert.deepEqual(checkTextContrast(set), [], "passing DTCG fixture pair raises no warnings");
+  const failing = importDtcg({
+    color: {
+      $type: "color",
+      text: { muted: { $value: "#aaaaaa" }, body: { $value: "#1c2330" } },
+      surface: { base: { $value: "#ffffff" } },
+      brand: { primary: { $value: "#aaaaaa" } },
+    },
+  });
+  const contrastWarnings = checkTextContrast(failing);
+  assert.equal(contrastWarnings.length, 1);
+  assert.equal(contrastWarnings[0].code, "low-contrast");
+  assert.equal(contrastWarnings[0].path, "color.text.muted");
+  assert.ok(
+    failing.warnings.some((w) => w.code === "low-contrast" && w.path === "color.text.muted"),
+    "importers emit low-contrast warnings automatically"
+  );
+  const css2 = importCssVars(":root { --color-text: #aaaaaa; --color-surface: #ffffff; }");
+  assert.equal(css2.warnings.filter((w) => w.code === "low-contrast").length, 1, "CSS importers warn too");
+  const warned = withContrastWarnings(failing);
+  assert.deepEqual(warned.tokens, failing.tokens, "brand colors are never changed");
+  assert.deepEqual(warned.warnings, failing.warnings, "withContrastWarnings is idempotent");
+  const darkFail = checkTextContrast(figma);
+  assert.deepEqual(darkFail, [], "fixture light/dark pairs both pass");
+  const modeFail = importDtcg({ color: { $type: "color", text: { $value: "#222222" }, surface: { $value: "#ffffff" } } });
+  modeFail.modes = ["light", "dark"];
+  modeFail.tokens = modeFail.tokens.map((t) => ({
+    ...t,
+    modes: { light: t.value, dark: t.path.includes("surface") ? parseHexColor("#1e1e1e")! as never : t.value },
+  }));
+  assert.equal(checkTextContrast(modeFail).length, 1, "a failing dark-mode pair is reported");
+  console.log("PASS [7] WCAG contrast ratios and low-contrast import warnings");
 }
 
 try {
