@@ -1,0 +1,184 @@
+{
+  "source_format": "dtcg",
+  "modes": [
+    "default"
+  ],
+  "tokens": [
+    {
+      "path": "broken.loopA",
+      "value": "{broken.loopA}",
+      "type": "color",
+      "alias_of": "broken.loopB"
+    },
+    {
+      "path": "broken.loopB",
+      "value": "{broken.loopB}",
+      "type": "color",
+      "alias_of": "broken.loopA"
+    },
+    {
+      "path": "broken.missing",
+      "value": "{color.nope}",
+      "type": "color",
+      "alias_of": "color.nope"
+    },
+    {
+      "path": "broken.untyped",
+      "value": 3
+    },
+    {
+      "path": "color.action.default",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color",
+      "alias_of": "color.brand.primary"
+    },
+    {
+      "path": "color.action.emphasis",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color",
+      "alias_of": "color.action.default",
+      "extensions": {
+        "com.example.kanade": {
+          "role": "cta"
+        }
+      }
+    },
+    {
+      "path": "color.brand.accent",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.95,
+          0.45,
+          0.2
+        ],
+        "hex": "#f27333"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.brand.primary",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      },
+      "type": "color",
+      "description": "Primary action color."
+    },
+    {
+      "path": "color.surface.base",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.text.body",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.11,
+          0.137,
+          0.188
+        ],
+        "hex": "#1c2330"
+      },
+      "type": "color"
+    },
+    {
+      "path": "font.family.ja",
+      "value": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.family.latin",
+      "value": [
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "font.weight.heading",
+      "value": 700,
+      "type": "fontWeight"
+    },
+    {
+      "path": "radius.control",
+      "value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.2",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "type": "dimension"
+    },
+    {
+      "path": "space.4",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "type": "dimension"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "unresolved-alias",
+      "path": "broken.missing",
+      "message": "Alias target \"color.nope\" does not exist"
+    },
+    {
+      "code": "alias-cycle",
+      "path": "broken.loopA",
+      "message": "Alias cycle: broken.loopA -> broken.loopB -> broken.loopA"
+    },
+    {
+      "code": "alias-cycle",
+      "path": "broken.loopB",
+      "message": "Alias cycle: broken.loopB -> broken.loopA -> broken.loopB"
+    },
+    {
+      "code": "missing-type",
+      "path": "broken.untyped",
+      "message": "Token has no $type and none could be inherited"
+    }
+  ]
+}

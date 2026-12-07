@@ -1,0 +1,10 @@
+{
+  "color": {
+    "$type": "color",
+    "surface": { "base": { "$value": "#10141c" } },
+    "text": { "body": { "$value": "{color.ink}" } },
+    "ink": { "$value": "#e8ecf4" },
+    "extra": { "$value": "#00ff00" }
+  },
+  "space": { "$type": "dimension", "4": { "$value": "16px" } }
+}
