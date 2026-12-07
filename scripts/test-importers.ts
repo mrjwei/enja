@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -12,6 +13,8 @@ import {
 } from "../core/model/contrast.js";
 import { parseHexColor } from "../core/model/token-set.js";
 import { importDesignMd, importDesignMdFile } from "../core/importers/design-md.js";
+import { exportStarter } from "./export-design-md.js";
+import { NO_BRAND_MESSAGE } from "../core/brand/resolve-brand.js";
 import { importCssVars, importCssVarsFile } from "../core/importers/css-vars.js";
 import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
 import { importDtcg, importDtcgPath } from "../core/importers/dtcg.js";
@@ -225,6 +228,53 @@ function runTests() {
   }));
   assert.equal(checkTextContrast(modeFail).length, 1, "a failing dark-mode pair is reported");
   console.log("PASS [7] WCAG contrast ratios and low-contrast import warnings");
+
+  // 8. Brand-aware export
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-export-"));
+  try {
+    const brandRun = exportStarter({
+      manifestPath: path.join(BRANDS, "export", "project-guardrails.yaml"),
+      outDir: path.join(tmp, "brand"),
+      rootDir: ROOT,
+    });
+    const brandTokens = fs.readFileSync(path.join(tmp, "brand", "tokens.dtcg.json"), "utf8");
+    const brandMd = fs.readFileSync(path.join(tmp, "brand", "DESIGN.md"), "utf8");
+    const tokens = JSON.parse(brandTokens);
+    assert.equal(tokens.color.primitive.brand.primary.$value.hex, "#2b5fd9", "brand primary is exported");
+    assert.ok(tokens.color.primitive.brand.secondary, "extra brand colors are exported");
+    assert.equal(tokens.color.primitive.blue, undefined, "stock blue primitive is dropped");
+    assert.equal(tokens.color.semantic.accent.primary.$value, "{color.primitive.brand.primary}");
+    assert.ok(!brandTokens.includes("1d4ed8") && !brandMd.includes("#1d4ed8"), "no stock blue-700 value remains");
+    assert.ok(brandMd.includes("#2b5fd9"));
+    assert.deepEqual(tokens.font.family.sans.$value, ["Inter", "system-ui", "sans-serif"], "brand latin stack");
+    const ext = tokens.$extensions["com.design-system-benchmarks"];
+    assert.equal(ext.layer_overrides.length, 1, "missing brand.fonts.ja records one fallback override");
+    assert.equal(ext.layer_overrides[0].class, "script-dependent");
+    assert.equal(ext.layer_overrides[0].evidence.source, "guardrail");
+    assert.ok(brandRun.messages.some((m) => m.includes("fallback stack")));
+    assert.ok(!brandRun.messages.includes(NO_BRAND_MESSAGE));
+
+    const plainRun = exportStarter({ outDir: path.join(tmp, "plain"), rootDir: ROOT });
+    assert.ok(plainRun.messages.includes(NO_BRAND_MESSAGE), "no brand prints the placeholder message");
+    assert.ok(fs.readFileSync(path.join(tmp, "plain", "tokens.dtcg.json"), "utf8").includes("1d4ed8"));
+
+    // A low-contrast primary only warns; the color is exported unchanged.
+    const lowManifest = path.join(tmp, "low.yaml");
+    fs.writeFileSync(
+      lowManifest,
+      fs
+        .readFileSync(path.join(BRANDS, "export", "project-guardrails.yaml"), "utf8")
+        .replace("tokens_path: \"../design-md/DESIGN.md\"", "tokens_path: \"" + path.join(BRANDS, "design-md", "DESIGN.md") + "\"")
+        .replace('primary: "#2b5fd9"', 'primary: "#a0a0a0"')
+    );
+    const lowRun = exportStarter({ manifestPath: lowManifest, outDir: path.join(tmp, "low"), rootDir: ROOT });
+    assert.ok(lowRun.warnings.some((w) => w.code === "low-contrast" && w.path === "color.primary"));
+    const lowTokens = JSON.parse(fs.readFileSync(path.join(tmp, "low", "tokens.dtcg.json"), "utf8"));
+    assert.equal(lowTokens.color.primitive.brand.primary.$value.hex, "#a0a0a0", "brand color is never changed");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  console.log("PASS [8] brand export uses the supplied palette, falls back for ja fonts, and warns on low contrast");
 }
 
 try {
