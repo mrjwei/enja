@@ -15,17 +15,26 @@ export interface Thresholds {
   jaHeadingLineHeightMin: number;
   /** Minimum JA body line-height ratio. */
   jaBodyLineHeightMin: number;
+  /** Below this JA heading line-height ratio collisions are likely (median minus one tolerance step). */
+  jaHeadingLineHeightFloor: number;
+  /** Below this JA prose line-height ratio the text reads as cramped (JA body median). */
+  jaBodyLineHeightFloor: number;
   /** Maximum distinct font weights on JA text. */
   jaMaxWeights: number;
   /** Allowed relative drift between paired EN and JA values. */
   parityTolerance: number;
 }
 
+const LH_TOLERANCE = 0.1;
+const round = (n: number) => Math.round(n * 100) / 100;
+
 export function thresholdsFromPriors(priors: PriorsForChecks): Thresholds {
   const t1 = priors.tier1_invariant_shifts;
   return {
     jaHeadingLineHeightMin: t1.head_lh.jp_ci.mid,
     jaBodyLineHeightMin: t1.blh_ge16_and_body_lh.body_lh_jp_ci.mid,
+    jaHeadingLineHeightFloor: round(t1.head_lh.jp_ci.mid - LH_TOLERANCE),
+    jaBodyLineHeightFloor: t1.blh_ge16_and_body_lh.body_lh_jp_ci.mid,
     jaMaxWeights: t1.n_weights.jp_median,
     parityTolerance: 0.05,
   };
