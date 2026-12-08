@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ja-form good fixture</title>
+<style>
+  body { font-family: "Noto Sans JP", sans-serif; line-height: 1.8; margin: 24px; color: rgb(17, 24, 39); background: rgb(255, 255, 255); }
+  main { max-width: 30em; }
+  body, h1, p, legend { line-break: strict; }
+  label { display: block; margin-top: 12px; }
+  input, select, button { font: inherit; padding: 6px 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>お申し込み</h1>
+<form id="signup" data-testid="signup" novalidate>
+  <label for="full_name">お名前</label>
+  <input id="full_name" name="full_name" type="text" autocomplete="name">
+
+  <label for="full_name_kana">ふりがな</label>
+  <input id="full_name_kana" name="full_name_kana" type="text" autocomplete="off" lang="ja" data-furigana-for="full_name">
+
+  <label for="postal_code">郵便番号（ハイフンなし・全角可）</label>
+  <input id="postal_code" name="postal_code" type="text" inputmode="numeric" autocomplete="postal-code"
+         pattern="[0-9０-９]{3}[\-ー−‐]?[0-9０-９]{4}" data-normalize="digits">
+
+  <fieldset>
+    <legend>生年月日</legend>
+    <label for="birth_era">暦</label>
+    <select id="birth_era" name="birth_era">
+      <option value="seireki">西暦</option>
+      <option value="reiwa">令和</option>
+      <option value="heisei">平成</option>
+      <option value="showa">昭和</option>
+    </select>
+    <label for="birth_year">年</label>
+    <input id="birth_year" name="birth_year" type="text" inputmode="numeric" autocomplete="bday-year" data-normalize="digits">
+    <p id="birth_hint">例：西暦 1990年は 平成2年です。</p>
+  </fieldset>
+
+  <label for="phone">電話番号（全角で入力しても自動で変換されます）</label>
+  <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" data-normalize="digits">
+
+  <label for="bank_account">口座番号（全角で入力しても自動で変換されます）</label>
+  <input id="bank_account" name="bank_account" type="text" inputmode="numeric" autocomplete="off" data-normalize="digits">
+
+  <label for="memo">備考</label>
+  <input id="memo" name="memo" type="text">
+
+  <p><button type="submit">送信する</button></p>
+</form>
+<p id="submit-count" data-testid="submit-count">0</p>
+</main>
+<script>
+  // Zenkaku to hankaku (NFKC) on blur; the stored value is never rejected for being full-width.
+  const toHalf = (v) => v.normalize("NFKC").replace(/[ー−‐―–]/g, "-");
+  document.querySelectorAll("[data-normalize]").forEach((el) => {
+    el.addEventListener("blur", () => { el.value = toHalf(el.value); });
+  });
+  // IME-safe Enter: ignore Enter while a composition is active, on every text input.
+  const form = document.getElementById("signup");
+  let composing = false;
+  form.addEventListener("compositionstart", () => { composing = true; });
+  form.addEventListener("compositionend", () => { composing = false; });
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (composing || e.isComposing || e.keyCode === 229)) e.preventDefault();
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const out = document.getElementById("submit-count");
+    out.textContent = String(Number(out.textContent) + 1);
+  });
+</script>
+</body>
+</html>

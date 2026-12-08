@@ -19,6 +19,8 @@ export interface Finding {
   message: string;
   observed?: string | number;
   expected?: string | number;
+  /** Set when an unexpired manifest exception covers this finding; waived findings do not count toward the summary. */
+  waived?: { owner: string; expires?: string; reason: string };
 }
 
 /** What a rule reports; the engine adds ruleId, guardrailId and severity. */

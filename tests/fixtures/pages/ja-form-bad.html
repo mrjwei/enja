@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ja-form bad fixture</title>
+<style>
+  body { font-family: "Noto Sans JP", sans-serif; line-height: 1.8; margin: 24px; color: rgb(17, 24, 39); background: rgb(255, 255, 255); }
+  main { max-width: 30em; }
+  body, h1, p, legend { line-break: strict; }
+  label { display: block; margin-top: 12px; }
+  input, select, button { font: inherit; padding: 6px 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>お申し込み</h1>
+<form id="signup" data-testid="signup" novalidate>
+  <label for="full_name">お名前</label>
+  <input id="full_name" name="full_name" type="text">
+
+  <label for="postal_code">郵便番号</label>
+  <input id="postal_code" name="postal_code" type="text" pattern="\d{7}">
+
+  <fieldset>
+    <legend>生年月日</legend>
+    <label for="birth_year">年</label>
+    <input id="birth_year" name="birth_year" type="text" placeholder="YYYY">
+  </fieldset>
+
+  <label for="phone">電話番号</label>
+  <input id="phone" name="phone" type="tel">
+
+  <label for="bank_account">口座番号</label>
+  <input id="bank_account" name="bank_account" type="text">
+
+  <label for="memo">備考</label>
+  <input id="memo" name="memo" type="text">
+
+  <p><button type="submit">送信する</button></p>
+</form>
+<p id="submit-count" data-testid="submit-count">0</p>
+</main>
+<script>
+  // Enter always submits, even while the IME is confirming a kanji conversion; no normalization.
+  const form = document.getElementById("signup");
+  // No isComposing / keyCode 229 guard: Enter submits straight from keydown.
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); form.requestSubmit(); }
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const out = document.getElementById("submit-count");
+    out.textContent = String(Number(out.textContent) + 1);
+  });
+</script>
+</body>
+</html>

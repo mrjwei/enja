@@ -1,0 +1,303 @@
+# Built-in core pack: every guardrail card maps to at least one rule.
+# snapshot -> style-snapshot rules (core/check/rules); axe -> axe-core rules;
+# manual -> review checklist (never reported as passed). Interaction-heavy and source-level
+# guardrails stay manual until a page-specific rule supplies selectors.
+name: core
+rules:
+  - id: ja-heading-negative-tracking
+    title: "JA headings do not use negative letter-spacing"
+    title_ja: "日本語の見出しに負のletter-spacingを使わない"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-heading-leading-and-zero-negative-tracking
+    check: { kind: snapshot, params: {"rule": "ja-heading-negative-tracking"} }
+    sources: [{"title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)", "type": "empirical-priors"}]
+  - id: ja-negative-tracking
+    title: "JA body and control text do not use negative letter-spacing"
+    title_ja: "日本語の本文・コントロールに負のletter-spacingを使わない"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-heading-leading-and-zero-negative-tracking
+    check: { kind: snapshot, params: {"rule": "ja-negative-tracking"} }
+    sources: [{"title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)", "type": "empirical-priors"}]
+  - id: ja-heading-leading-too-tight
+    title: "JA heading line-height stays above the priors-derived floor"
+    title_ja: "日本語見出しの行間を実測由来の下限以上にする"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-heading-leading-and-zero-negative-tracking
+    check: { kind: snapshot, params: {"rule": "ja-heading-leading-too-tight"} }
+    sources: [{"title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)", "type": "empirical-priors"}]
+  - id: ja-body-leading-too-tight
+    title: "JA prose line-height stays above the priors-derived floor"
+    title_ja: "日本語本文の行間を実測由来の下限以上にする"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: readable-measure-and-body-line-height
+    check: { kind: snapshot, params: {"rule": "ja-body-leading-too-tight"} }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: ja-faux-italic
+    title: "JA text is never italic or oblique"
+    title_ja: "日本語テキストに擬似イタリックを使わない"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-two-weight-ceiling-and-no-faux-italic
+    check: { kind: snapshot, params: {"rule": "ja-faux-italic"} }
+    sources: [{"title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)", "type": "empirical-priors"}]
+  - id: ja-too-many-weights
+    title: "JA text uses no more distinct weights than the priors allow"
+    title_ja: "日本語テキストのウェイト種類を上限以内に抑える"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-two-weight-ceiling-and-no-faux-italic
+    check: { kind: snapshot, params: {"rule": "ja-too-many-weights"} }
+    sources: [{"title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)", "type": "empirical-priors"}]
+  - id: ja-break-all
+    title: "JA text does not use word-break: break-all"
+    title_ja: "日本語テキストにword-break: break-allを使わない"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-kinsoku-line-breaking-and-scoped-palt
+    check: { kind: snapshot, params: {"rule": "ja-break-all"} }
+    sources: [{"title": "W3C Requirements for Japanese Text Layout (JLREQ)", "type": "w3c-note-or-guide", "url": "https://www.w3.org/TR/jlreq/?lang=en"}]
+  - id: ja-missing-strict-line-break
+    title: "JA headings and prose set line-break: strict"
+    title_ja: "日本語の見出し・本文にline-break: strictを指定する"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-kinsoku-line-breaking-and-scoped-palt
+    check: { kind: snapshot, params: {"rule": "ja-missing-strict-line-break"} }
+    sources: [{"title": "W3C Requirements for Japanese Text Layout (JLREQ)", "type": "w3c-note-or-guide", "url": "https://www.w3.org/TR/jlreq/?lang=en"}]
+  - id: ja-palt-on-prose
+    title: "palt is not applied to JA prose or table cells"
+    title_ja: "日本語の本文・表セルにpaltを適用しない"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-kinsoku-line-breaking-and-scoped-palt
+    check: { kind: snapshot, params: {"rule": "ja-palt-on-prose"} }
+    sources: [{"title": "W3C Requirements for Japanese Text Layout (JLREQ)", "type": "w3c-note-or-guide", "url": "https://www.w3.org/TR/jlreq/?lang=en"}]
+  - id: ja-latin-only-font-stack
+    title: "JA text has a Japanese family in its font stack"
+    title_ja: "日本語テキストのフォントスタックに和文フォントを含める"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: cjk-kinsoku-line-breaking-and-scoped-palt
+    check: { kind: snapshot, params: {"rule": "ja-latin-only-font-stack"} }
+    sources: [{"title": "W3C Requirements for Japanese Text Layout (JLREQ)", "type": "w3c-note-or-guide", "url": "https://www.w3.org/TR/jlreq/?lang=en"}]
+  - id: ja-measure-too-long
+    title: "JA prose measure stays under the cap"
+    title_ja: "日本語本文の行長を上限以内に収める"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: readable-measure-and-body-line-height
+    check: { kind: snapshot, params: {"rule": "ja-measure-too-long"} }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: tabular-nums-missing
+    title: "Numeric table cells use tabular numerals"
+    title_ja: "数値の表セルにtabular-numsを適用する"
+    severity: must
+    locales: [both]
+    surface_scope: web-app
+    guardrail_id: tabular-nums-for-numeric-data
+    check: { kind: snapshot, params: {"rule": "tabular-nums-missing"} }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: axe-target-size
+    title: "Enforce minimum interactive target sizes of 24x24px AA and 44x44px for touch and civic UI"
+    title_ja: "操作ターゲットの最小サイズ（AA 24x24px以上、モバイル・公共UIは44x44px以上）を確保する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: minimum-interactive-target-size
+    check: { kind: axe, params: {"rules": ["target-size"]} }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: axe-landmark-one-main
+    title: "Use semantic HTML landmarks and native controls before custom ARIA, documenting content boundaries"
+    title_ja: "カスタムARIAよりネイティブHTMLとランドマーク構造を優先し、部品とコンテンツの責務境界を明記する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: semantic-landmarks-and-native-html-first
+    check: { kind: axe, params: {"rules": ["landmark-one-main"]} }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: axe-color-contrast
+    title: "Meet WCAG 2.2 AA contrast floors for text, UI components, and focus indicators"
+    title_ja: "テキスト・UI部品・フォーカス表示でWCAG 2.2 AAのコントラスト比基準を満たす"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: enforce-wcag-contrast-floors
+    check: { kind: axe, params: {"rules": ["color-contrast"]} }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: axe-label
+    title: "Bind every form control to a visible persistent label and avoid redundant entry"
+    title_ja: "すべてのフォーム入力に常時表示のラベルを紐付け、重複入力を回避する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: explicit-persistent-form-labels
+    check: { kind: axe, params: {"rules": ["label"]} }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: review-accessible-dialogs-and-drawers
+    title: "Enforce focus trapping, Escape dismissal, background inertness, and focus restoration in dialogs"
+    title_ja: "モーダルダイアログ・ドロワーでフォーカストラップ、Esc閉鎖、背景無効化、フォーカス復帰を実装する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: accessible-dialogs-and-drawers
+    check: { kind: manual }
+    sources: [{"title": "W3C WAI-ARIA Authoring Practices Guide (APG)", "type": "w3c-note-or-guide", "url": "https://www.w3.org/WAI/ARIA/apg/"}]
+  - id: review-reduced-motion-and-non-dragging-alternatives
+    title: "Honor prefers-reduced-motion and provide single-pointer alternatives for dragging interactions"
+    title_ja: "prefers-reduced-motionを尊重し、ドラッグ操作には単一ポインタ・キーボード代替手段を提供する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: reduced-motion-and-non-dragging-alternatives
+    check: { kind: manual }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: review-visible-unobstructed-focus-and-keyboard-access
+    title: "Ensure full keyboard operability and visible, unobstructed focus indicators"
+    title_ja: "全操作のキーボード操作性と、ヘッダー等で隠れない明確なフォーカス表示を保証する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: visible-unobstructed-focus-and-keyboard-access
+    check: { kind: manual }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: review-never-convey-state-by-color-alone
+    title: "Never convey status, errors, or interactive meaning by color alone"
+    title_ja: "エラーやステータス、リンク等の意味を色のみに依存して伝達しない"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: never-convey-state-by-color-alone
+    check: { kind: manual }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: review-restrained-neutral-surface-layering
+    title: "Use restrained low-chroma neutral surfaces so dense UI and kanji strokes breathe"
+    title_ja: "低彩度のニュートラル背景階層を保ち、高密度UIや漢字の視認性を確保する"
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: restrained-neutral-surface-layering
+    check: { kind: manual }
+    sources: [{"title": "Local Empirical EN↔JA CSS Token Priors (locales/en-ja-token-priors.json)", "type": "empirical-priors"}]
+  - id: review-token-only-color-declarations
+    title: "Reference semantic color tokens only and ban raw hex or RGB literals in components"
+    title_ja: "コンポーネント実装での生16進数・RGB直書きを禁止し、セマンティックトークンを参照する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: token-only-color-declarations
+    check: { kind: manual }
+    sources: [{"title": "W3C Design Tokens Community Group Specification 2025.10", "type": "community-spec", "url": "https://www.designtokens.org/tr/2025.10/"}]
+  - id: review-accessible-inline-validation-and-error-summary
+    title: "Pair accessible inline validation with a focus-receiving error summary that preserves input"
+    title_ja: "入力内容を保持したまま、フォーカス移動するエラーサマリーと項目別エラー表示を併用する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: accessible-inline-validation-and-error-summary
+    check: { kind: manual }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: review-destructive-action-confirmation-and-undo
+    title: "Protect destructive or irreversible actions with undo or explicit confirmation dialogs"
+    title_ja: "削除や取り消し不能な重要操作にはUndoまたは対象明示の確認ダイアログを設ける"
+    severity: must
+    locales: [both]
+    surface_scope: web-app
+    guardrail_id: destructive-action-confirmation-and-undo
+    check: { kind: manual }
+    sources: [{"title": "W3C WCAG 2.2 / ISO/IEC 40500:2025", "type": "normative-standard", "url": "https://www.w3.org/TR/WCAG22/"}]
+  - id: review-japanese-ime-and-form-ergonomics
+    title: "Guard IME Enter composition and support Japanese form normalization, furigana, postal lookup, and era clarity"
+    title_ja: "IME変換確定Enterの誤送信を防ぎ、全角/半角変換・ふりがな・郵便番号自動入力・和暦/西暦に対応する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check: { kind: manual }
+    sources: [{"title": "Digital Agency Design System (DADS)", "type": "government-guideline", "url": "https://design.digital.go.jp/dads/"}]
+  - id: review-avoid-nested-card-clutter
+    title: "Avoid nesting bordered or shadowed cards inside other cards"
+    title_ja: "枠線や影付きカードの中にさらにカードを入れ子にする構造を避ける"
+    severity: avoid
+    locales: [both]
+    surface_scope: web-app
+    guardrail_id: avoid-nested-card-clutter
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-hierarchy-via-multi-signal-contrast
+    title: "Establish visual hierarchy using contrast, weight, and spacing rather than size alone"
+    title_ja: "文字サイズだけでなくコントラスト・ウェイト・余白を組み合わせて視覚階層を構築する"
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: hierarchy-via-multi-signal-contrast
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-proximity-spacing-scale-and-surface-density
+    title: "Use a 4px/8px proximity spacing scale and separate web-app density from marketing scales"
+    title_ja: "4px/8px基準の近接スペーシングを適用し、業務アプリとマーケティングWebの密度を分離する"
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: proximity-spacing-scale-and-surface-density
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-single-primary-action-per-region
+    title: "Limit each decision region to one primary action button"
+    title_ja: "1つの操作領域におけるプライマリアクションボタンは原則1つに制限する"
+    severity: should
+    locales: [both]
+    surface_scope: web-app
+    guardrail_id: single-primary-action-per-region
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-consistent-terminology-and-japanese-microcopy
+    title: "Maintain consistent domain terminology and polite, orthographic-consistent Japanese microcopy"
+    title_ja: "ドメイン用語を統一し、日本語UIでは「です・ます調」と表記ゆれの排除を徹底する"
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: consistent-terminology-and-japanese-microcopy
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-error-prevention-and-safe-defaults
+    title: "Prevent user slips with constrained inputs, safe defaults, and pre-commit review summaries"
+    title_ja: "入力制約・安全な初期値・送信前確認画面によりユーザーの操作ミスを未然に防ぐ"
+    severity: should
+    locales: [both]
+    surface_scope: web-app
+    guardrail_id: error-prevention-and-safe-defaults
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-recognition-over-recall-and-explicit-affordances
+    title: "Signal active context and interactive affordances visibly rather than relying on user recall"
+    title_ja: "操作可能な要素と現在の状態・選択コンテキストを視覚的に明示し、記憶への依存を減らす"
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: recognition-over-recall-and-explicit-affordances
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]
+  - id: review-visibility-of-system-status-across-states
+    title: "Design explicit loading, optimistic, empty, error, and permission UI states with live announcements"
+    title_ja: "読み込み・楽観的更新・空・エラー・権限不足の5状態を明示設計し、aria-liveで通知する"
+    severity: must
+    locales: [both]
+    surface_scope: web-app
+    guardrail_id: visibility-of-system-status-across-states
+    check: { kind: manual }
+    sources: [{"title": "ISO 9241-110:2020 Ergonomics of human-system interaction — Part 110: Interaction principles", "type": "normative-standard"}]

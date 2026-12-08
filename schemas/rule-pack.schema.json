@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://design-system-benchmarks.local/schemas/rule-pack.schema.json",
+  "title": "Rule Pack",
+  "description": "A list of checkable rules shared by built-in and team-local packs. Each rule names its severity, the locales and surface it applies to, an optional guardrail card it implements, and the check that verifies it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rules"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1, "description": "Optional human-readable pack name." },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "title_ja", "severity", "locales", "surface_scope", "check", "sources"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Unique kebab-case rule id within the resolved set of packs."
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "title_ja": { "type": "string", "minLength": 1 },
+        "severity": {
+          "type": "string",
+          "enum": ["must", "should", "avoid"],
+          "description": "Matches guardrail.schema.json severity."
+        },
+        "locales": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["en", "ja", "both"] },
+          "description": "Locales the rule applies to; both means every locale being checked."
+        },
+        "surface_scope": {
+          "type": "string",
+          "enum": ["web-app", "marketing", "both"],
+          "description": "Matches guardrail.schema.json surface_scope."
+        },
+        "guardrail_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Guardrail card this rule implements, if any."
+        },
+        "playbook": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "section"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Playbook file name without extension under playbooks/."
+            },
+            "section": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the playbook heading the rule comes from."
+            }
+          },
+          "description": "Playbook section this rule was derived from, if any."
+        },
+        "check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["snapshot", "axe", "interaction", "dom", "text", "manual"],
+              "description": "Which engine runs the rule. manual rules become a review checklist and are never reported as passed."
+            },
+            "params": {
+              "type": "object",
+              "description": "Kind-specific parameters, validated by the matching check engine."
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "type"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "normative-standard",
+                  "community-spec",
+                  "w3c-note-or-guide",
+                  "government-guideline",
+                  "empirical-priors",
+                  "hci-literature"
+                ]
+              },
+              "url": { "type": "string", "format": "uri" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

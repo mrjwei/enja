@@ -167,5 +167,18 @@
     "priors": "実測プライア（Web CSS）",
     "app-ui-priors": "アプリUIプライア",
     "guardrail": "ガードレールカード"
+  },
+  "rule_check_kind": {
+    "snapshot": "スナップショット",
+    "axe": "axe-core",
+    "interaction": "インタラクション",
+    "dom": "DOM",
+    "text": "テキスト",
+    "manual": "手動レビュー"
+  },
+  "rule_locale": {
+    "en": "英語",
+    "ja": "日本語",
+    "both": "両方"
   }
 }

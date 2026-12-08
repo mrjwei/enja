@@ -1,0 +1,50 @@
+# Machine-checkable rules from the public-sector-civic playbook.
+# Fixtures: tests/fixtures/pages/public-sector-{bad,good}.html.
+name: public-sector
+rules:
+  - id: public-sector-language-switch-native-script
+    title: "Language switch links are labelled in their own language"
+    title_ja: "言語切替リンクには各言語の表記でlang属性を付ける"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: semantic-landmarks-and-native-html-first
+    playbook: { id: public-sector-civic, section: "C. Bilingual & Multilingual Civic Parity (`canada-design-system`, `wikimedia-codex`)" }
+    check:
+      kind: dom
+      params:
+        selector: "a[hreflang]"
+        attribute: "lang"
+    sources:
+      - title: "WCAG 2.2 SC 3.1.2 Language of Parts"
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#language-of-parts
+  - id: public-sector-no-sovereign-banner-text
+    title: "Pages do not reuse a government trust-banner phrase"
+    title_ja: "政府公式サイトを示すバナー文言を流用しない"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    playbook: { id: public-sector-civic, section: "4. Anti-Patterns & Cross-Domain Guardrails" }
+    check:
+      kind: text
+      params:
+        pattern: "An official website of the United States government|公式ウェブサイトです。政府"
+    sources:
+      - title: "Playbook (clean-room distillation of the cited open standards)"
+        type: community-spec
+  - id: public-sector-avoid-legalese
+    title: "Civic Japanese avoids bureaucratic legalese (当該, 貼付, 遅滞なく)"
+    title_ja: "行政文書特有の難語（当該・貼付・遅滞なく）を避ける"
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: consistent-terminology-and-japanese-microcopy
+    playbook: { id: public-sector-civic, section: "Japanese Civic Form & Plain-Language Standards (`digital-agency-jp`)" }
+    check:
+      kind: text
+      params:
+        pattern: "当該|貼付|遅滞なく"
+    sources:
+      - title: "Playbook (clean-room distillation of the cited open standards)"
+        type: community-spec

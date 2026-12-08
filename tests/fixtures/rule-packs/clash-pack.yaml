@@ -1,0 +1,16 @@
+# Reuses a built-in rule id with different content; loading it next to ja-microcopy must be an error.
+name: clash
+rules:
+  - id: ja-microcopy-glossary-variants
+    title: Different rule, same id
+    title_ja: 同じIDの別ルール
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    check:
+      kind: dom
+      params:
+        selector: "h1"
+    sources:
+      - title: test
+        type: community-spec

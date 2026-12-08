@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "id": "dup", "title": "A", "title_ja": "あ", "severity": "must", "locales": ["en"], "surface_scope": "both", "check": { "kind": "manual" }, "sources": [{ "title": "t", "type": "community-spec" }] },
+    { "id": "dup", "title": "B", "title_ja": "い", "severity": "must", "locales": ["en"], "surface_scope": "both", "check": { "kind": "manual" }, "sources": [{ "title": "t", "type": "community-spec" }] }
+  ]
+}

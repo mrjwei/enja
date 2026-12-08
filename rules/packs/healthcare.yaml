@@ -1,0 +1,55 @@
+# Machine-checkable rules from the healthcare-welfare playbook.
+# Fixtures: tests/fixtures/pages/healthcare-{bad,good}.html. Markup contract: sensitive inputs carry data-sensitive.
+name: healthcare
+rules:
+  - id: healthcare-no-uk-emergency-numbers-in-ja
+    title: "Japanese screens do not show the UK emergency numbers 999 or 111"
+    title_ja: "日本語画面に英国の緊急番号（999・111）を載せない"
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: error-prevention-and-safe-defaults
+    playbook: { id: healthcare-welfare, section: "A. Clinical Triage & Escalation Hierarchy" }
+    check:
+      kind: text
+      params:
+        # 999 / 111 only in a phone context (電話, TEL, call, dial, ダイヤル before; に電話, にかける after), never inside amounts, counts or longer numbers
+        pattern: '(?:(?:電話|TEL|call|dial|ダイヤル|☎)[^\n]{0,20}?(?<![0-9,，.\-－])(?:999|111)(?![0-9,，.\-－]|\s*[円件人%％])|(?<![0-9,，.\-－])(?:999|111)(?![0-9,，.\-－]|\s*[円件人%％])[^\n]{0,20}?(?:に電話|へ電話|に発信|にかけ|に連絡|に通報|をダイヤル|にダイヤル|にコール|番へ))'
+        flags: iu
+    sources:
+      - title: "Playbook (clean-room distillation of the cited open standards)"
+        type: community-spec
+  - id: healthcare-sensitive-field-explains-why
+    title: "Sensitive fields link an explanation of why the data is asked"
+    title_ja: "センシティブな項目には、質問する理由の説明を関連付ける"
+    severity: should
+    locales: [both]
+    surface_scope: both
+    guardrail_id: recognition-over-recall-and-explicit-affordances
+    playbook: { id: healthcare-welfare, section: "C. Empathetic Forms, Proxy Consent & Privacy Reassurance" }
+    check:
+      kind: dom
+      params:
+        selector: "[data-sensitive]"
+        attribute: "aria-describedby"
+    sources:
+      - title: "WCAG 2.2 SC 3.3.2 Labels or Instructions"
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#labels-or-instructions
+  - id: healthcare-ja-plain-term-gloss
+    title: "Statutory medical terms are glossed in plain Japanese or ruby"
+    title_ja: "法定・専門の医療用語にはやさしい言い換えまたはルビを付ける"
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: consistent-terminology-and-japanese-microcopy
+    playbook: { id: healthcare-welfare, section: "Japanese Healthcare & Welfare Localization Rules (`cjk-ja`)" }
+    check:
+      kind: dom
+      params:
+        selector: "[data-medical-term]"
+        requires: "ruby, [data-gloss]"
+        or_text: "（.+）|\\(.+\\)"
+    sources:
+      - title: "Playbook (clean-room distillation of the cited open standards)"
+        type: community-spec

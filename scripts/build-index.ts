@@ -398,9 +398,9 @@ function main() {
         }
       }
       const exceptions =
-        (normalizedManifest.exceptions as Array<{ guardrail_id: string }> | undefined) ?? [];
+        (normalizedManifest.exceptions as Array<{ guardrail_id?: string }> | undefined) ?? [];
       for (const ex of exceptions) {
-        if (!seenGuardrailIds.has(ex.guardrail_id)) {
+        if (ex.guardrail_id !== undefined && !seenGuardrailIds.has(ex.guardrail_id)) {
           throw new Error(
             `templates/project-guardrails.yaml references unknown guardrail_id "${ex.guardrail_id}" in exceptions`
           );

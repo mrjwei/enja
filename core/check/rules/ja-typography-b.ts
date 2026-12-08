@@ -97,6 +97,9 @@ const JA_FAMILY = new RegExp(
   "i",
 );
 
+/** True when a font-family list names at least one known Japanese-capable family. */
+export const hasJapaneseFamily = (families: readonly string[]): boolean => families.some((f) => JA_FAMILY.test(f.trim().replace(/^["']|["']$/g, "")));
+
 export const jaLatinOnlyFontStack: Rule = {
   id: "ja-latin-only-font-stack",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",

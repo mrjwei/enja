@@ -1,0 +1,54 @@
+# Machine-checkable rules from the fintech-banking playbook.
+# Fixtures: tests/fixtures/pages/fintech-{bad,good}.html. Markup contract: amounts carry data-amount and data-sign.
+name: fintech
+rules:
+  - id: fintech-no-number-input-for-identifiers
+    title: "Account, card and postal numbers do not use type=number"
+    title_ja: "口座・カード・郵便番号の入力にtype=numberを使わない"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: explicit-persistent-form-labels
+    playbook: { id: fintech-banking, section: "4. Anti-Patterns & Cross-Domain Guardrails" }
+    check:
+      kind: dom
+      params:
+        selector: "input[type=\"number\"][name*=\"account\" i], input[type=\"number\"][name*=\"card\" i], input[type=\"number\"][name*=\"postal\" i]"
+        forbidden: true
+    sources:
+      - title: "HTML Standard: input type=number"
+        type: normative-standard
+        url: https://html.spec.whatwg.org/multipage/input.html#number-state-(type=number)
+  - id: fintech-negative-amount-not-color-only
+    title: "Negative amounts carry a minus sign, ▲ or parentheses, not colour alone"
+    title_ja: "マイナスの金額は色だけでなく−・▲・括弧で示す"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: never-convey-state-by-color-alone
+    playbook: { id: fintech-banking, section: "B. Numeric, Currency & Ledger Integrity" }
+    check:
+      kind: dom
+      params:
+        selector: "[data-amount][data-sign=\"negative\"]"
+        text_matches: "^(?:[−-]|▲|△|\\(|（)"
+    sources:
+      - title: "WCAG 2.2 SC 1.4.1 Use of Color"
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#use-of-color
+  - id: fintech-yen-amount-format
+    title: "Yen amounts use thousands separators and a 円 or ¥ unit"
+    title_ja: "円の金額は桁区切りと単位（円または¥）で表記する"
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: tabular-nums-for-numeric-data
+    playbook: { id: fintech-banking, section: "B. Numeric, Currency & Ledger Integrity" }
+    check:
+      kind: dom
+      params:
+        selector: "[data-amount][data-currency=\"JPY\"]"
+        text_matches: "^(?:[−\\-▲△]?\\s?)(?:[¥￥]\\s?\\d{1,3}(?:,\\d{3})*|\\d{1,3}(?:,\\d{3})*\\s?円|\\d+(?:\\.\\d+)?\\s?(?:万|億|兆)円)$"
+    sources:
+      - title: "Playbook (clean-room distillation of the cited open standards)"
+        type: community-spec

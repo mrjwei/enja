@@ -44,3 +44,11 @@ jobs:
       - name: dsb check - bad.html exits 1, good.html exits 0
         timeout-minutes: 5
         run: npm run test:cli-check
+
+      - name: ja-form fixtures - good clears, bad triggers
+        timeout-minutes: 2
+        run: npm run test:ja-form-fixtures
+
+      - name: dispatch regressions
+        timeout-minutes: 5
+        run: npm run test:dispatch

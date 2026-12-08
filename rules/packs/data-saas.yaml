@@ -1,0 +1,57 @@
+# Machine-checkable rules from the data-intensive-saas playbook.
+# Fixtures: tests/fixtures/pages/data-saas-{bad,good}.html. Markup contract: the batch bar carries data-batch-bar.
+name: data-saas
+rules:
+  - id: data-saas-batch-bar-announces-count
+    title: "The batch action bar announces the selected count politely"
+    title_ja: "一括操作バーは選択件数をaria-live=\"polite\"で通知する"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: visibility-of-system-status-across-states
+    playbook: { id: data-intensive-saas, section: "B. Industrial-Grade Data Tables & Filtering" }
+    check:
+      kind: dom
+      params:
+        selector: "[data-batch-bar]"
+        attribute: "aria-live"
+        attribute_equals: "polite"
+    sources:
+      - title: "WCAG 2.2 SC 4.1.3 Status Messages"
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#status-messages
+  - id: data-saas-icon-buttons-named
+    title: "Icon-only toolbar buttons have an accessible name"
+    title_ja: "アイコンのみのツールバーボタンにはアクセシブルネームを付ける"
+    severity: must
+    locales: [both]
+    surface_scope: both
+    guardrail_id: semantic-landmarks-and-native-html-first
+    playbook: { id: data-intensive-saas, section: "A. Shell Topology & Context Preservation" }
+    check:
+      kind: dom
+      params:
+        selector: "button[data-icon-only]"
+        attribute: "aria-label"
+    sources:
+      - title: "WCAG 2.2 SC 4.1.2 Name, Role, Value"
+        type: normative-standard
+        url: https://www.w3.org/TR/WCAG22/#name-role-value
+  - id: data-saas-ja-no-mixed-button-verbs
+    title: "Japanese button labels do not mix 〜する and the bare noun for the same action"
+    title_ja: "同じ操作のボタン表記で「〜する」と名詞形を混在させない"
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: consistent-terminology-and-japanese-microcopy
+    playbook: { id: data-intensive-saas, section: "Japanese B2B SaaS & Admin UX Rules (`cjk-ja`)" }
+    check:
+      kind: text
+      params:
+        glossary: [{"preferred": "作成する", "variants": ["作成"]}, {"preferred": "削除する", "variants": ["削除"]}]
+        scope: "button"
+        # a bare noun is only inconsistent when the page also uses the 〜する form for that action
+        mixed_only: true
+    sources:
+      - title: "Playbook (clean-room distillation of the cited open standards)"
+        type: community-spec
