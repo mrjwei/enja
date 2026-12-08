@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { withContrastWarnings } from "../model/contrast.js";
 import {
   parseDimension,
@@ -193,24 +191,4 @@ export function importFigmaModes(files: Array<{ mode: string; doc: unknown }>): 
     tokens: sortTokens(tokens),
     warnings,
   });
-}
-
-/** Load a DTCG `.json` file, or a directory of per-mode `.json` files (Figma export). */
-export function importDtcgPath(p: string, defaultMode?: string): TokenSet {
-  if (fs.statSync(p).isDirectory()) {
-    const names = fs
-      .readdirSync(p)
-      .filter((n) => n.endsWith(".json"))
-      .sort();
-    const ordered = defaultMode
-      ? [...names.filter((n) => path.basename(n, ".json") === defaultMode), ...names.filter((n) => path.basename(n, ".json") !== defaultMode)]
-      : names;
-    return importFigmaModes(
-      ordered.map((n) => ({
-        mode: path.basename(n, ".json"),
-        doc: JSON.parse(fs.readFileSync(path.join(p, n), "utf8")),
-      }))
-    );
-  }
-  return importDtcg(JSON.parse(fs.readFileSync(p, "utf8")));
 }

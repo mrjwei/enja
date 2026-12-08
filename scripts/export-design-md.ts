@@ -16,10 +16,7 @@ import {
 } from "../core/calibrate/en-to-ja.js";
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 import { resolveBrand, type ResolvedBrand } from "../core/brand/resolve-brand.js";
-import { importDtcgPath } from "../core/importers/dtcg.js";
-import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
-import { importCssVarsFile } from "../core/importers/css-vars.js";
-import { importDesignMdFile } from "../core/importers/design-md.js";
+import { importDtcgPath, importTailwindV4File, importCssVarsFile, importDesignMdFile } from "../cli/io/importers.js";
 import { emitGoogleDesignMd } from "../core/emitters/design-md-google.js";
 import { BASE_CONTROL_RADIUS_PX, buildDesignMd, round3 } from "../core/emitters/design-md-legacy.js";
 export { buildDesignMd };

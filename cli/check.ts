@@ -16,13 +16,14 @@ import type { StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
 import { dispatchRules, ruleAppliesTo, type ManualItem } from "../core/check/dispatch.js";
-import { loadPacks, type PackRule } from "../core/rules/load.js";
-import { loadManifestRuleConfig, type ManifestException } from "../core/rules/manifest.js";
+import { loadPacks, loadManifestRuleConfig } from "./io/rules.js";
+import type { PackRule } from "../core/rules/load.js";
+import type { ManifestException } from "../core/rules/manifest.js";
+import { assetPath, readAssetJson } from "./io/assets.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
 import { anthropicClient, JUDGE_MAX_HEIGHT, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export type LocaleMode =
   | { kind: "single" }
@@ -106,7 +107,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
 }
 
 async function collect(options: CheckOptions): Promise<{ result: CheckResult; judgeInput?: Omit<Parameters<typeof runJudge>[0], "client"> }> {
-  const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
+  const readJson = (...p: string[]) => readAssetJson(...p) as any;
   const guardrails = readJson("guardrails.json").guardrails as GuardrailRef[];
   const thresholds = thresholdsFromPriors(readJson("locales", "en-ja-token-priors.json") as PriorsForChecks);
   const url = normalizeUrl(options.url);
@@ -293,7 +294,7 @@ async function main() {
   };
   fs.writeFileSync(parsed.out, JSON.stringify(report, null, 2) + "\n");
   const htmlPath = parsed.out.replace(/\.json$/i, "") + ".html";
-  const details = JSON.parse(fs.readFileSync(path.join(ROOT, "guardrails.json"), "utf8")).guardrails as GuardrailDetail[];
+  const details = readAssetJson<any>("guardrails.json").guardrails as GuardrailDetail[];
   fs.writeFileSync(
     htmlPath,
     renderHtmlReport({
@@ -304,7 +305,7 @@ async function main() {
       guardrails: details,
       manual: result.manual,
       complianceHtml: result.compliance ? renderComplianceHtml(result.compliance) : undefined,
-      guardrailBase: pathToFileURL(ROOT).href + "/",
+      guardrailBase: pathToFileURL(assetPath()).href + "/",
     }),
   );
   for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);

@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import {
   buildCssTokenSet,
   extractBlocks,
@@ -75,6 +74,3 @@ export function importTailwindV4(css: string): TokenSet {
   return buildCssTokenSet(entries, "tailwind-v4", warnings);
 }
 
-export function importTailwindV4File(file: string): TokenSet {
-  return importTailwindV4(fs.readFileSync(file, "utf8"));
-}

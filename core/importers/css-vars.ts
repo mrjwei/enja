@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import {
   buildCssTokenSet,
   extractBlocks,
@@ -92,6 +91,3 @@ export function importCssVars(css: string): TokenSet {
   return buildCssTokenSet(entries, "css-vars", warnings);
 }
 
-export function importCssVarsFile(file: string): TokenSet {
-  return importCssVars(fs.readFileSync(file, "utf8"));
-}

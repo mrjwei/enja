@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadPack, loadPacks } from "../core/rules/load.js";
+import { loadPack, loadPacks } from "../cli/io/rules.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fx = path.join(ROOT, "tests", "fixtures", "rule-packs");
@@ -87,7 +87,7 @@ for (const id of ["fintech", "healthcare", "public-sector", "data-saas"]) {
 
 // Team-local pack loads through a manifest, resolved relative to the manifest, and uses the shared schema.
 {
-  const { loadManifestRuleConfig } = await import("../core/rules/manifest.js");
+  const { loadManifestRuleConfig } = await import("../cli/io/rules.js");
   const cfg = loadManifestRuleConfig(path.join(ROOT, "tests", "fixtures", "rules", "acme-manifest.yaml"));
   assert.deepEqual(cfg.rulePacks, ["ja-microcopy", "./acme.yaml"]);
   const rules = loadPacks(cfg.rulePacks, cfg.baseDir);
