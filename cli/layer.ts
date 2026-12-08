@@ -66,7 +66,7 @@ export function loadAndValidateManifest(
   return validateManifest(
     yaml.load(fs.readFileSync(resolvedManifest, "utf8")),
     {
-      registry: readAssetJson<RegistryData>("registry.json"),
+      registry: readAssetJson<RegistryData>("data", "registry-slice.json"),
       guardrailsIndex: readAssetJson<GuardrailsIndex>("guardrails.json"),
       priors: readAssetJson<EnJaPriors>("locales", "en-ja-token-priors.json"),
     },

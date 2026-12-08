@@ -2,7 +2,6 @@
  * Dispatch rule-pack rules to a check engine by `check.kind`, per locale, against
  * one already-loaded Playwright page. Kinds: snapshot, axe, interaction, dom, text, manual.
  */
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "playwright";
 import type { PackRule } from "../rules/load.js";
 import type { StyleSnapshot } from "./snapshot.js";
@@ -25,7 +24,17 @@ export interface DispatchContext {
   thresholds: Thresholds;
   /** Reloads the snapshot page (same URL, same forced lang) so interaction rules never leave state behind. */
   reload?: () => Promise<void>;
+  /**
+   * Imports an optional peer (textlint, @axe-core/playwright). The CLI passes one that resolves from the
+   * user's project first; the default is a plain import from this module's location.
+   */
+  importPeer?: (pkg: string) => Promise<any>;
 }
+
+const defaultImportPeer = (pkg: string) => import(/* @vite-ignore */ pkg);
+
+const isModuleNotFound = (e: unknown) =>
+  (e as NodeJS.ErrnoException)?.code === "ERR_MODULE_NOT_FOUND" || /Cannot find (module|package)/.test(String((e as Error)?.message));
 
 export interface DispatchResult {
   findings: Finding[];
@@ -220,15 +229,15 @@ export function glossaryHits(text: string, glossary: GlossaryEntry[]): Array<{ v
 type TextlintFn = (text: string, ruleIds: string[]) => Promise<Array<{ ruleId: string; message: string; line: number }>>;
 
 /** Loads textlint lazily: it is an optional peer dependency, so a missing install returns undefined. */
-async function loadTextlint(): Promise<TextlintFn | undefined> {
+async function loadTextlint(importPeer: (pkg: string) => Promise<any>): Promise<TextlintFn | undefined> {
   try {
-    const { TextlintKernel } = (await import("@textlint/kernel")) as any;
-    const plugin = (await import("@textlint/textlint-plugin-text")) as any;
+    const { TextlintKernel } = (await importPeer("@textlint/kernel")) as any;
+    const plugin = (await importPeer("@textlint/textlint-plugin-text")) as any;
     const unwrap = (m: any) => m?.default?.default ?? m?.default ?? m;
     const kernel = new TextlintKernel();
     return async (text, ruleIds) => {
       const rules = [];
-      for (const id of ruleIds) rules.push({ ruleId: id, rule: unwrap(await import(`textlint-rule-${id}`)) });
+      for (const id of ruleIds) rules.push({ ruleId: id, rule: unwrap(await importPeer(`textlint-rule-${id}`)) });
       const res = await kernel.lintText(text, { ext: ".txt", filePath: "microcopy.txt", plugins: [{ pluginId: "text", plugin: unwrap(plugin) }], rules });
       return res.messages;
     };
@@ -251,7 +260,7 @@ async function runText(rule: PackRule, ctx: DispatchContext, manual: ManualItem[
   const out: Finding[] = [];
 
   if (param<string>(rule, "engine") === "textlint") {
-    const lint = await loadTextlint();
+    const lint = await loadTextlint(ctx.importPeer ?? defaultImportPeer);
     if (!lint) {
       manual.push({ ruleId: rule.id, title: `${rule.title} (textlint not installed; run npm i -D @textlint/kernel @textlint/textlint-plugin-text ${(param<string[]>(rule, "textlint_rules") ?? []).map((r) => `textlint-rule-${r}`).join(" ")})`, title_ja: rule.title_ja, severity: sev(rule.severity), lang: ctx.locale });
       return out;
@@ -393,8 +402,17 @@ async function runInteraction(rule: PackRule, ctx: DispatchContext, manual: Manu
   }
 }
 
-async function runAxe(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
+async function runAxe(rule: PackRule, ctx: DispatchContext, manual: ManualItem[]): Promise<Finding[]> {
   const rules = requireParam<string[]>(rule, "rules");
+  let AxeBuilder: typeof import("@axe-core/playwright").default;
+  try {
+    AxeBuilder = (await (ctx.importPeer ?? defaultImportPeer)("@axe-core/playwright")).default;
+  } catch (e) {
+    if (!isModuleNotFound(e)) throw e;
+    // Optional peer: report the rule as needs-review with the install command, never as passed.
+    manual.push({ ruleId: rule.id, title: `${rule.title} (@axe-core/playwright not installed; run npm i -D @axe-core/playwright)`, title_ja: rule.title_ja, severity: sev(rule.severity), lang: ctx.locale });
+    return [];
+  }
   const { violations } = await new AxeBuilder({ page: ctx.page }).withRules(rules).analyze();
   return violations.flatMap((v) =>
     v.nodes.slice(0, 5).map((n) => finding(rule, ctx, n.target.map(String).join(" "), v.help, { observed: v.id })),
@@ -437,7 +455,7 @@ export async function dispatchRules(rules: PackRule[], ctx: DispatchContext): Pr
         result.findings.push(...(await runInteraction(rule, ctx, result.manual)));
         break;
       case "axe":
-        result.findings.push(...(await runAxe(rule, ctx)));
+        result.findings.push(...(await runAxe(rule, ctx, result.manual)));
         break;
       case "snapshot":
         result.findings.push(...runSnapshot(rule, ctx));

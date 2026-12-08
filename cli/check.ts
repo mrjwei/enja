@@ -6,9 +6,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { chromium, type Page } from "playwright";
-import AxeBuilder from "@axe-core/playwright";
+import { pathToFileURL } from "node:url";
+import type { Page } from "playwright";
+import { importOptional, importPeer } from "./io/optional.js";
 import { axeFindings, WCAG_TAGS } from "../core/check/axe.js";
 import { collectorScript } from "../core/check/collect.js";
 import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
@@ -19,7 +19,7 @@ import { dispatchRules, ruleAppliesTo, type ManualItem } from "../core/check/dis
 import { loadPacks, loadManifestRuleConfig } from "./io/rules.js";
 import type { PackRule } from "../core/rules/load.js";
 import type { ManifestException } from "../core/rules/manifest.js";
-import { assetPath, readAssetJson } from "./io/assets.js";
+import { readAssetJson } from "./io/assets.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
 import { anthropicClient, JUDGE_MAX_HEIGHT, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
@@ -81,6 +81,12 @@ function withParam(url: string, name: string, value: string): string {
   return u.href;
 }
 
+/** Guardrail cards live in the public repo; reports link there rather than to a local file:// path. */
+const GUARDRAIL_BASE_URL = "https://github.com/mrjwei/enja/blob/main/";
+
+const axeBuilder = async () =>
+  ((await importOptional("@axe-core/playwright", "--a11y")) as typeof import("@axe-core/playwright")).default;
+
 async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, judge: boolean, forceLang?: string) {
   await page.goto(url, { waitUntil: "load" });
   if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
@@ -93,7 +99,7 @@ async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean
     const clip = { x: 0, y: 0, width: Math.max(1, w), height: Math.max(1, Math.min(h, JUDGE_MAX_HEIGHT)) };
     judgeShot = `data:image/jpeg;base64,${(await page.screenshot({ fullPage: true, clip, type: "jpeg", quality: 80 })).toString("base64")}`;
   }
-  const axe = a11y ? (await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()).violations : undefined;
+  const axe = a11y ? (await new (await axeBuilder())({ page }).withTags(WCAG_TAGS).analyze()).violations : undefined;
   return { snapshot, screenshot, judgeShot, axe };
 }
 
@@ -112,6 +118,7 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
   const thresholds = thresholdsFromPriors(readJson("locales", "en-ja-token-priors.json") as PriorsForChecks);
   const url = normalizeUrl(options.url);
 
+  const { chromium } = (await importOptional<typeof import("playwright")>("playwright", "enja check"));
   const browser = await chromium.launch();
   try {
     // axe-core requires a page created from an explicit context
@@ -156,7 +163,7 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
           await page.goto(u, { waitUntil: "load" });
           if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
         };
-        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds, reload });
+        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds, reload, importPeer });
         // with --a11y the full axe run already reports these violations; keep one finding per axe rule + element
         const seen = new Set((axeNative ?? []).map((f) => `${f.ruleId.slice(4)}|${f.selector}`));
         const kindOf = new Map(packRules.map((x) => [x.id, x.check.kind]));
@@ -309,20 +316,11 @@ export async function checkMain(argv: string[]): Promise<number> {
       guardrails: details,
       manual: result.manual,
       complianceHtml: result.compliance ? renderComplianceHtml(result.compliance) : undefined,
-      guardrailBase: pathToFileURL(assetPath()).href + "/",
+      guardrailBase: GUARDRAIL_BASE_URL,
     }),
   );
   for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
   for (const j of result.advisory ?? []) console.log(`ADVISORY ${j.ruleId}  ${j.verdict}  ${j.rationale}`);
   console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}, ${htmlPath}`);
   return result.summary.must > 0 ? 1 : 0;
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  checkMain(process.argv.slice(2)).then((code) => {
-    process.exitCode = code;
-  }, (e) => {
-    console.error(e instanceof Error ? e.message : e);
-    process.exitCode = 2;
-  });
 }

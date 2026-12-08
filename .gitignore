@@ -17,3 +17,5 @@ enja-report.html
 
 # Local planning notes
 PLAN_V3.md
+dist/
+*.tgz
