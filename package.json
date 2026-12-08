@@ -43,6 +43,7 @@
     "test:judge": "tsx scripts/test-judge.ts",
     "test:dispatch": "tsx scripts/test-dispatch.ts",
     "test:action": "tsx scripts/test-action.ts",
+    "test:pack-smoke": "tsx scripts/test-pack-smoke.ts",
     "test:cli": "tsx scripts/test-cli.ts && tsx scripts/test-init.ts && tsx scripts/test-explain.ts",
     "test:ja-form-fixtures": "tsx scripts/test-ja-form-fixtures.ts",
     "capture:snapshots": "tsx scripts/capture-snapshots.ts",
