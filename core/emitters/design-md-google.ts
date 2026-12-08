@@ -4,7 +4,7 @@
  * typography tokens plus prose (see docs/DECISION-google-design-md-ja-layer.md).
  */
 
-export const MODES_KEY = "dev.dsb.modes";
+export const MODES_KEY = "dev.enja.modes";
 
 export interface GoogleGuardrail {
   id: string;

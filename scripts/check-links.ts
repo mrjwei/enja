@@ -111,7 +111,7 @@ async function fetchWithTimeout(
       signal: controller.signal,
       headers: {
         "user-agent":
-          "design-system-benchmarks-link-checker/1.0 (+https://github.com/design-system-benchmarks)",
+          "enja-link-checker/1.0 (+https://github.com/mrjwei/enja)",
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       },
     });

@@ -1,6 +1,8 @@
 **English** | [日本語](./README.ja.md)
 
-# Design System Benchmarks
+# enja
+
+> Formerly "Design System Benchmarks". The npm package, CLI command and GitHub repo are all named `enja`.
 
 An open-source, Git-backed knowledge base and executable EN↔JA design harness of **92 vetted global and Japanese design system benchmarks**, **26 clean-room atomic guardrail cards**, **5 domain & localization playbooks**, **6 ecosystem directories**, **drop-in Stylelint/Playwright audit templates**, and a **deterministic `DESIGN.md` + W3C DTCG 2025.10 token exporter**—serving both human designers (Obsidian-compatible Markdown + static web gallery) and AI coding/design agents (`SKILL.md` progressive disclosure).
 
@@ -36,7 +38,7 @@ An open-source, Git-backed knowledge base and executable EN↔JA design harness 
 ### Install as an Agent Skill
 
 ```bash
-npx skills add mrjwei/design-system-benchmarks
+npx skills add mrjwei/enja
 ```
 
 ### Query Benchmarks & Guardrails Programmatically

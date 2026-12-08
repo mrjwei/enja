@@ -1,6 +1,6 @@
 /** Shared helpers for emitters that turn a DTCG token object into CSS custom properties. */
 
-export const MODES_KEY = "dev.dsb.modes";
+export const MODES_KEY = "dev.enja.modes";
 
 type Json = Record<string, any>;
 

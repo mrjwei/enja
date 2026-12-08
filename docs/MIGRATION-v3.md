@@ -4,13 +4,13 @@ v3 uses **one set of semantic token names** and a `ja` mode that overrides only 
 
 ## How modes are encoded
 
-Each token keeps its base (EN/default) value in `$value`. Where Japanese differs, the override sits in the DTCG extension `dev.dsb.modes`:
+Each token keeps its base (EN/default) value in `$value`. Where Japanese differs, the override sits in the DTCG extension `dev.enja.modes`:
 
 ```json
 "heading": {
   "$type": "number",
   "$value": 1.16,
-  "$extensions": { "dev.dsb.modes": { "ja": 1.4 } }
+  "$extensions": { "dev.enja.modes": { "ja": 1.4 } }
 }
 ```
 

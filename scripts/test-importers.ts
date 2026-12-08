@@ -230,7 +230,7 @@ function runTests() {
   console.log("PASS [7] WCAG contrast ratios and low-contrast import warnings");
 
   // 8. Brand-aware export
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-export-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-export-"));
   try {
     const brandRun = exportStarter({
       manifestPath: path.join(BRANDS, "export", "project-guardrails.yaml"),
@@ -247,7 +247,7 @@ function runTests() {
     assert.ok(!brandTokens.includes("1d4ed8") && !brandMd.includes("#1d4ed8"), "no stock blue-700 value remains");
     assert.ok(brandMd.includes("#2b5fd9"));
     assert.deepEqual(tokens.font.family.sans.$value, ["Inter", "system-ui", "sans-serif"], "brand latin stack");
-    const ext = tokens.$extensions["com.design-system-benchmarks"];
+    const ext = tokens.$extensions["dev.enja"];
     assert.equal(ext.layer_overrides.length, 1, "missing brand.fonts.ja records one fallback override");
     assert.equal(ext.layer_overrides[0].class, "script-dependent");
     assert.equal(ext.layer_overrides[0].evidence.source, "guardrail");

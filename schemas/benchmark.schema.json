@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://design-system-benchmarks.local/schemas/benchmark.schema.json",
+  "$id": "https://enja.local/schemas/benchmark.schema.json",
   "title": "Design System Benchmark Card Metadata",
   "description": "Strict YAML frontmatter schema for canonical BENCHMARK.md cards. English canonical core with bilingual Japanese retrieval metadata.",
   "type": "object",

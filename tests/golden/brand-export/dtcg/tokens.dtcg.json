@@ -1,7 +1,7 @@
 {
   "$description": "W3C Design Tokens Community Group (DTCG) 2025.10 starter token set calibrated with empirical EN<->JA CSS priors (scope: public-web-css).",
   "$extensions": {
-    "com.design-system-benchmarks": {
+    "dev.enja": {
       "spec": "W3C DTCG 2025.10",
       "spec_url": "https://www.designtokens.org/tr/2025.10/",
       "project_name": "Kanade Console",
@@ -304,7 +304,7 @@
         ],
         "$description": "Base UI family. The ja mode swaps in a cross-OS Japanese gothic fallback stack paired with Latin UI metrics.",
         "$extensions": {
-          "dev.dsb.modes": {
+          "dev.enja.modes": {
             "ja": [
               "Inter",
               "Hiragino Kaku Gothic ProN",
@@ -351,7 +351,7 @@
         "$value": 600,
         "$description": "Heading and primary-button weight.",
         "$extensions": {
-          "dev.dsb.modes": {
+          "dev.enja.modes": {
             "ja": 700
           }
         }
@@ -380,7 +380,7 @@
         },
         "$description": "Display cap calibrated for surface_scope=web-app (marketing: 48px EN / 36px JA; web-app: 32px EN / 28px JA).",
         "$extensions": {
-          "dev.dsb.modes": {
+          "dev.enja.modes": {
             "ja": {
               "value": 28,
               "unit": "px"
@@ -394,7 +394,7 @@
         "$type": "number",
         "$value": 1.16,
         "$extensions": {
-          "dev.dsb.modes": {
+          "dev.enja.modes": {
             "ja": 1.4,
             "ja_description": "Calibrated from tech sector median (1.4) within Tier-1 1.35-1.50 range."
           }
@@ -404,7 +404,7 @@
         "$type": "number",
         "$value": 1.5,
         "$extensions": {
-          "dev.dsb.modes": {
+          "dev.enja.modes": {
             "ja": 1.7,
             "ja_description": "Calibrated from tech sector median (1.7) with >= 1.60 floor."
           }
@@ -425,7 +425,7 @@
         },
         "$description": "Latin display negative tracking (-0.02em equivalent at 16px root).",
         "$extensions": {
-          "dev.dsb.modes": {
+          "dev.enja.modes": {
             "ja": {
               "value": 0,
               "unit": "rem"
@@ -446,7 +446,7 @@
       "$type": "number",
       "$value": 2,
       "$extensions": {
-        "dev.dsb.modes": {
+        "dev.enja.modes": {
           "ja": 1.75
         }
       }

@@ -61,7 +61,7 @@ ${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> 
 </ul>`
     : "";
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>dsb check report</title>
+<html lang="en"><head><meta charset="utf-8"><title>enja check report</title>
 <style>
   body{font:15px/1.6 system-ui,sans-serif;margin:24px;color:#111827}
   .shots{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
@@ -71,7 +71,7 @@ ${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> 
   .st-pass{color:#15803d}.st-fail{color:#b91c1c;font-weight:700}.st-waived{color:#b45309}.st-needs-review{color:#6b7280}
   tr.waived td:first-child{color:#b45309}tr.must td:first-child{color:#b91c1c;font-weight:700}tr.should td:first-child{color:#b45309;font-weight:700}
 </style></head><body>
-<h1>dsb check report / チェックレポート</h1>
+<h1>enja check report / チェックレポート</h1>
 <p><code>${esc(input.url)}</code> — ${input.summary.total} finding(s): ${input.summary.must} must, ${input.summary.should} should, ${input.summary.may} may</p>
 <div class="shots">
 ${shots}

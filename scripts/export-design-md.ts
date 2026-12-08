@@ -354,7 +354,7 @@ export function resolveProjectGuardrails(
   return { active, waived };
 }
 
-export const MODES_EXTENSION = "dev.dsb.modes";
+export const MODES_EXTENSION = "dev.enja.modes";
 
 /** Attach a `ja` mode override to a base DTCG token; the base value stays the EN/default value. */
 function withJaMode<T extends object>(
@@ -412,7 +412,7 @@ export function buildDtcgTokens(
     $description:
       "W3C Design Tokens Community Group (DTCG) 2025.10 starter token set calibrated with empirical EN<->JA CSS priors (scope: public-web-css).",
     $extensions: {
-      "com.design-system-benchmarks": {
+      "dev.enja": {
         spec: "W3C DTCG 2025.10",
         spec_url: "https://www.designtokens.org/tr/2025.10/",
         project_name: manifest.project_name,

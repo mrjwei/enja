@@ -8,7 +8,7 @@ import { exportStarter } from "./export-design-md.js";
 const MANIFEST = path.join("tests", "fixtures", "brands", "export", "project-guardrails.yaml");
 const BIN = path.join(process.cwd(), "node_modules", ".bin", "design.md");
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-lint-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-lint-"));
 try {
   const { files } = exportStarter({ manifestPath: MANIFEST, outDir: tmp, formats: ["design-md-google"] });
   const out = execFileSync(BIN, ["lint", files[0]], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });

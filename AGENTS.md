@@ -27,7 +27,7 @@ Never edit generated artifacts by hand:
 
 Executable harness & template files:
 - `guardrails/<category>/<id>.md`: Atomic clean-room guardrail cards indexed into `guardrails.json` and filtered via `npm run query:guardrails`.
-- `templates/`: Drop-in `project-guardrails.yaml` manifest starter, `stylelint-cjk-guardrails.json` (only `color-no-hex` outside token files and `word-break: break-all`; locale-aware typography checks live in `dsb check`, `cli/check.ts`), and `playwright-a11y.spec.ts` (`@axe-core/playwright`, optional add-on to `dsb check --a11y`).
+- `templates/`: Drop-in `project-guardrails.yaml` manifest starter, `stylelint-cjk-guardrails.json` (only `color-no-hex` outside token files and `word-break: break-all`; locale-aware typography checks live in `enja check`, `cli/check.ts`), and `playwright-a11y.spec.ts` (`@axe-core/playwright`, optional add-on to `enja check --a11y`).
 - `npm run export:starter -- --out <dir>`: Deterministically exports 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json` from a validated manifest.
 
 Before every commit or PR, run:

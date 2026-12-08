@@ -1,11 +1,11 @@
 ---
-name: design-system-benchmarks
+name: enja
 description: >-
   Selects vetted EN/JA design system benchmarks, applies empirical EN<->JA CSS token priors,
   queries 26 UX/CJK guardrails, and exports DESIGN.md + W3C DTCG tokens for UI design or audits.
 ---
 
-# Design System Benchmarks & Executable EN↔JA Harness
+# enja: Design System Benchmarks & Executable EN↔JA Harness
 
 This knowledge base gives AI coding and design agents structured access to **92 design system benchmarks**, **26 clean-room atomic guardrail cards** (`guardrails/`), **6 external ecosystem directories**, **5 domain playbooks**, **empirically calibrated EN↔JA CSS token priors** (`n = 758` matched snapshots), and **deterministic starter exporters** (`DESIGN.md` + W3C DTCG 2025.10 `tokens.dtcg.json`).
 

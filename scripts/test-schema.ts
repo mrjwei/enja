@@ -709,7 +709,7 @@ async function runTests() {
   // Deduplication unit test for collectGuardrailSourceTargets
   const tmpGuardrailsPath = path.join(
     os.tmpdir(),
-    `dsb-guardrails-test-${process.pid}-${Date.now()}.json`
+    `enja-guardrails-test-${process.pid}-${Date.now()}.json`
   );
   try {
     fs.writeFileSync(
@@ -790,7 +790,7 @@ async function runTests() {
   // 13. SKILL.md frontmatter & routing description length check
   const skillPath = path.join(ROOT, "SKILL.md");
   const parsedSkill = matter(fs.readFileSync(skillPath, "utf8"));
-  assert.equal(parsedSkill.data.name, "design-system-benchmarks");
+  assert.equal(parsedSkill.data.name, "enja");
   assert.equal(typeof parsedSkill.data.description, "string");
   const descLen = String(parsedSkill.data.description).trim().length;
   assert.ok(
@@ -1027,7 +1027,7 @@ async function runTests() {
 
   // 22. Golden-file harness: every registered emitter vs tests/golden/<fixture>/<format>/
   const update = updateRequested();
-  const goldenTmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-golden-"));
+  const goldenTmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-golden-"));
   try {
     for (const format of EMIT_FORMATS) {
       const names = checkGolden({

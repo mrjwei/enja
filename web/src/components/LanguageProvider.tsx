@@ -13,7 +13,7 @@ const LanguageContext = createContext<LanguageContextValue>({
   setLang: () => {},
 });
 
-const STORAGE_KEY = "dsb-lang";
+const STORAGE_KEY = "enja-lang";
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");

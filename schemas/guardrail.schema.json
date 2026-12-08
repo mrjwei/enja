@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://design-system-benchmarks.local/schemas/guardrail.schema.json",
+  "$id": "https://enja.local/schemas/guardrail.schema.json",
   "title": "Design System Guardrail Card Metadata",
   "description": "Strict YAML frontmatter schema for clean-room atomic guardrail cards in guardrails/<category>/<id>.md. English canonical core with bilingual Japanese retrieval metadata.",
   "type": "object",

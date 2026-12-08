@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://design-system-benchmarks.local/schemas/rule-pack.schema.json",
+  "$id": "https://enja.local/schemas/rule-pack.schema.json",
   "title": "Rule Pack",
   "description": "A list of checkable rules shared by built-in and team-local packs. Each rule names its severity, the locales and surface it applies to, an optional guardrail card it implements, and the check that verifies it.",
   "type": "object",

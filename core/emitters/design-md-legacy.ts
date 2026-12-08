@@ -239,7 +239,7 @@ Use the following instructions when prompting an AI coding agent to implement or
    - Lint CSS with \`templates/stylelint-cjk-guardrails.json\`.
    - Audit rendered states (initial load, \`:lang(ja)\`, dialog open/close, form validation errors, keyboard focus) with \`templates/playwright-a11y.spec.ts\` (\`@axe-core/playwright\` tags \`wcag2a\`, \`wcag2aa\`, \`wcag21aa\`, \`wcag22aa\`).
 4. **Complete Manual Accessibility Sign-Off:** Automated scans cover only a subset of accessibility criteria (~57% by volume in a Deque Systems study). Verify keyboard-only flows, Japanese IME composition, and screen-reader announcements before release.
-5. **Attribution & Clean-Room Note:** Generated structure follows MIT-licensed starter tooling from \`design-system-benchmarks\`; referenced benchmark trademarks belong to their respective owners and Japan Digital Agency (DADS) references carry PDL 1.0 attribution without implying endorsement.
+5. **Attribution & Clean-Room Note:** Generated structure follows MIT-licensed starter tooling from \`enja\`; referenced benchmark trademarks belong to their respective owners and Japan Digital Agency (DADS) references carry PDL 1.0 attribution without implying endorsement.
 `;
 }
 

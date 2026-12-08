@@ -557,7 +557,7 @@
     }
   },
   "$extensions": {
-    "com.design-system-benchmarks": {
+    "dev.enja": {
       "spec": "W3C DTCG 2025.10",
       "spec_url": "https://www.designtokens.org/tr/2025.10/",
       "project_name": "Kanade Console",
