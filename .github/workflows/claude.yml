@@ -32,7 +32,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Full history so Claude can merge the base branch and resolve conflicts.
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -46,8 +47,14 @@ jobs:
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           additional_permissions: |
             actions: read
           claude_args: |
-            --allowedTools "Bash(npm run:*),Bash(npm ci),Bash(git:*),Bash(rg:*),Bash(ls:*)"
+            --allowedTools "Bash(npm run:*),Bash(npm ci),Bash(git:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(rg:*),Bash(ls:*)"
+            --append-system-prompt "When asked to fix or resolve merge conflicts on a PR:
+            1. Run git fetch origin <base branch> and git merge origin/<base branch> into the PR branch. Never rebase or force-push.
+            2. Resolve each conflict by keeping the intent of both sides. Do not hand-merge generated files: for registry.json and guardrails.json take either side and then run npm run build:index; for locales/en-ja-token-priors.json and data/measured-web-tokens.json run npm run extract:priors; for data/external-resources.json run npm run import:master (if the raw sources it needs are missing, say so instead of guessing).
+            3. Run npm run ci and fix any failures the merge caused.
+            4. Commit with a message like 'Merge <base> into <branch> and resolve conflicts', push to the PR branch, and reply listing each conflicted file and how it was resolved.
+            If a conflict needs a product decision you cannot infer, stop and ask in the comment instead of pushing."
