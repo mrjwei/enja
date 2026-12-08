@@ -151,26 +151,8 @@ function roundCi(ci: { mid: number; lo: number; hi: number }) {
   };
 }
 
-export function assertNoForbiddenKeys(obj: unknown, trail = "$"): void {
-  if (Array.isArray(obj)) {
-    obj.forEach((item, idx) => assertNoForbiddenKeys(item, `${trail}[${idx}]`));
-    return;
-  }
-  if (obj && typeof obj === "object") {
-    for (const [key, val] of Object.entries(obj)) {
-      if (
-        key === "mood" ||
-        key === "trans" ||
-        key === "translations" ||
-        key === "points" ||
-        key.startsWith("m_")
-      ) {
-        throw new Error(`Forbidden key "${key}" detected at ${trail}.${key}`);
-      }
-      assertNoForbiddenKeys(val, `${trail}.${key}`);
-    }
-  }
-}
+import { assertNoForbiddenKeys } from "../core/layer/forbidden-keys.js";
+export { assertNoForbiddenKeys };
 
 function extractSnapshot(pt: RawPoint) {
   return {

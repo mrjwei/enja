@@ -3,13 +3,13 @@
  */
 import { computeCalibratedMetrics as computeCoreMetrics, JA_FONT_STACK, LATIN_FONT_STACK } from "../calibrate/en-to-ja.js";
 import type { ResolvedBrand } from "../brand/resolve-brand.js";
-import type { GuardrailIndexEntry } from "../../scripts/build-index.js";
 import type {
   BenchmarkIndexRecord,
   EnJaPriors,
+  GuardrailIndexEntry,
   ProjectManifest,
   ResolvedGuardrails,
-} from "../../scripts/export-design-md.js";
+} from "../layer/types.js";
 
 export const BASE_CONTROL_RADIUS_PX = 8;
 

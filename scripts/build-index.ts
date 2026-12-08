@@ -48,38 +48,8 @@ export interface GuardrailSchema {
   };
 }
 
-export interface GuardrailIndexEntry {
-  id: string;
-  title: string;
-  title_ja: string;
-  category: string;
-  severity: string;
-  surface_scope: string;
-  check_type: string;
-  ui_archetypes: string[];
-  scripts: string[];
-  cjk_override: boolean;
-  automation: {
-    tool: string;
-    rule_id?: string;
-    wcag_sc?: string[];
-  };
-  summary_en: string;
-  summary_ja: string;
-  keywords_ja: string[];
-  sources: Array<{
-    title: string;
-    type: string;
-    url?: string;
-  }>;
-  path: string;
-}
-
-export interface GuardrailsIndex {
-  schema_version: string;
-  guardrail_count: number;
-  guardrails: GuardrailIndexEntry[];
-}
+import type { GuardrailIndexEntry, GuardrailsIndex } from "../core/layer/types.js";
+export type { GuardrailIndexEntry, GuardrailsIndex };
 
 function compareAscii(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -148,37 +118,8 @@ export function normalizeFrontmatter(raw: Record<string, unknown>): Record<strin
   return out;
 }
 
-/** Normalize Date fields parsed by js-yaml in project-guardrails.yaml before Ajv validation. */
-export function normalizeProjectManifest(raw: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...raw };
-  const brand = raw.brand;
-  if (brand && typeof brand === "object" && !Array.isArray(brand)) {
-    const b = { ...(brand as Record<string, unknown>) };
-    const colors = b.colors;
-    if (colors && typeof colors === "object" && !Array.isArray(colors)) {
-      b.colors = Object.fromEntries(
-        Object.entries(colors as Record<string, unknown>).map(([k, v]) => [
-          k,
-          typeof v === "string" ? v.trim().toLowerCase() : v,
-        ])
-      );
-    }
-    out.brand = b;
-  }
-  if (Array.isArray(raw.exceptions)) {
-    out.exceptions = raw.exceptions.map((item) => {
-      if (!item || typeof item !== "object" || Array.isArray(item)) {
-        return item;
-      }
-      const ex = { ...(item as Record<string, unknown>) };
-      if (ex.expires instanceof Date) {
-        ex.expires = ex.expires.toISOString().slice(0, 10);
-      }
-      return ex;
-    });
-  }
-  return out;
-}
+import { normalizeProjectManifest } from "../core/layer/manifest.js";
+export { normalizeProjectManifest };
 
 function main() {
   const checkOnly = process.argv.includes("--check");
