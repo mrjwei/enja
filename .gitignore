@@ -14,3 +14,6 @@ web/next-env.d.ts
 # enja check output
 enja-report.json
 enja-report.html
+
+# Local planning notes
+PLAN_V3.md
