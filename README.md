@@ -59,14 +59,27 @@ console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_read
 '
 ```
 
-### Export Starter `DESIGN.md` + W3C DTCG 2025.10 Tokens & Run Audits
+### Start a Project: `init` → `layer` → `check` → `explain`
 
-1. Copy and customize [`templates/project-guardrails.yaml`](./templates/project-guardrails.yaml) (validated against [`schemas/project-guardrails.schema.json`](./schemas/project-guardrails.schema.json)).
-2. Export deterministic starter specs (`DESIGN.md` + `tokens.dtcg.json`):
-   ```bash
-   npm run export:starter -- --manifest templates/project-guardrails.yaml --out ./starter-out
-   ```
-3. Lint stylesheets with [`templates/stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) (raw hex outside token files and `word-break: break-all` only), check computed EN/JA typography and parity on a rendered page with `npm run check -- <url> --lang-param lang` (see `enja check`; add `--a11y` for axe-core), and run WCAG 2.2 AA browser checks with [`templates/playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`@axe-core/playwright`, paired with manual keyboard/IME/screen-reader testing).
+```bash
+# 1. Detect your tokens (Tailwind v4 @theme, DTCG tokens*.json, DESIGN.md, :root vars), answer 3 questions
+#    (locales, surface, sector), write project-guardrails.yaml and export DESIGN.md + tokens to ./enja-layer
+npx enja init                       # add --yes --locales bilingual --surface web-app --sector tech for CI/agents
+
+# 2. Re-export after editing the manifest (DESIGN.md, tokens.dtcg.json, tokens.css, theme.css, figma.*.json, ...)
+npx enja layer --manifest project-guardrails.yaml --out enja-layer
+
+# 3. Audit a rendered page in EN and JA (needs `npm i -D playwright`; add @axe-core/playwright for --a11y)
+npx enja check http://localhost:3000 --lang-param lang --manifest project-guardrails.yaml
+
+# 4. See the evidence behind a token or rule
+npx enja explain font.lineHeight.heading --lang ja
+npx enja explain ja-heading-leading-too-tight
+```
+
+`check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI (it builds the CLI from the action's own checkout, so the `uses:` ref pins the version). The package is not on npm yet: in a clone of this repo run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`), or `npm pack` and install the tarball.
+
+Also in [`templates/`](./templates/): [`stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) (raw hex outside token files and `word-break: break-all` only) and [`playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`@axe-core/playwright` WCAG 2.2 AA; pair with manual keyboard, IME and screen-reader testing). The agent workflow is in [`SKILL.md`](./SKILL.md) and [`docs/agent-reference.md`](./docs/agent-reference.md).
 
 ### For Human Designers (Obsidian & Local Static Gallery)
 
@@ -126,6 +139,7 @@ Porting Western/Latin tokens directly into Japanese UI degrades legibility becau
 | `npm run ci` | Run TypeScript check (`typecheck`), Ajv Draft 2020-12 schema + locale + priors + exporter tests (`test:schema`), and deterministic `registry.json` + `guardrails.json` drift check (`validate:index`) |
 | `npm run build:index` | Validate cards/manifest and recompile `registry.json` and `guardrails.json` |
 | `npm run query:guardrails` | Filter `guardrails.json` by `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` |
+| `npm run enja -- <init\|layer\|check\|explain>` | Run the `enja` CLI from a clone (same commands as `npx enja`); `npm run build` bundles it to `dist/` |
 | `npm run export:starter` | Deterministically export 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json` from a `project-guardrails.yaml` manifest. Add repeatable `--format` (`design-md-legacy`, `design-md-google`, `dtcg`, `dtcg-modes`, `css-lang`, `tailwind-v4`, `figma-variables`) to pick emitters; default is `design-md-legacy` + `dtcg` |
 | `npm run check:links` | Check HTTP reachability of benchmark URLs, external resources, and deduplicated guardrail `sources[].url` links |
 | `cd web && npm run typecheck && npm run build` | Typecheck and build the static Next.js gallery to `web/out/` |
