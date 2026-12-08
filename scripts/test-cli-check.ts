@@ -96,7 +96,7 @@ try {
   assert.equal(mcGood.report.findings.length, 0, `ja-microcopy-good.html is clean (${JSON.stringify(mcGood.report.findings)})`);
   assert.equal(mcGood.report.manual.length, 0, "textlint is installed, so nothing is left needs-review");
   // Domain packs: every rule fails on <pack>-bad.html and none fire on <pack>-good.html
-  const { loadPack } = await import("../core/rules/load.js");
+  const { loadPack } = await import("../cli/io/rules.js");
   for (const pack of ["fintech", "healthcare", "public-sector", "data-saas"]) {
     const bad = await formRun(`${pack}-bad.html`, `${pack}-bad.json`, pack);
     const good = await formRun(`${pack}-good.html`, `${pack}-good.json`, pack);

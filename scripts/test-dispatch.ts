@@ -9,7 +9,8 @@ import { dispatchRules, extractText, glossaryHits } from "../core/check/dispatch
 import { collectorScript } from "../core/check/collect.js";
 import { renderHtmlReport } from "../core/check/report-html.js";
 import { thresholdsFromPriors } from "../core/check/thresholds.js";
-import { loadPack, type PackRule } from "../core/rules/load.js";
+import { loadPack } from "../cli/io/rules.js";
+import type { PackRule } from "../core/rules/load.js";
 import { runCheck } from "../cli/check.js";
 import type { StyleSnapshot } from "../core/check/snapshot.js";
 

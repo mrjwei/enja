@@ -12,12 +12,12 @@ import {
   wcagLevel,
 } from "../core/model/contrast.js";
 import { parseHexColor } from "../core/model/token-set.js";
-import { importDesignMd, importDesignMdFile } from "../core/importers/design-md.js";
+import { importDesignMd } from "../core/importers/design-md.js";
 import { exportStarter } from "./export-design-md.js";
 import { NO_BRAND_MESSAGE } from "../core/brand/resolve-brand.js";
-import { importCssVars, importCssVarsFile } from "../core/importers/css-vars.js";
-import { importTailwindV4File } from "../core/importers/tailwind-v4.js";
-import { importDtcg, importDtcgPath } from "../core/importers/dtcg.js";
+import { importCssVars } from "../core/importers/css-vars.js";
+import { importDesignMdFile, importCssVarsFile, importTailwindV4File, importDtcgPath } from "../cli/io/importers.js";
+import { importDtcg } from "../core/importers/dtcg.js";
 import type { TokenSet } from "../core/model/token-set.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

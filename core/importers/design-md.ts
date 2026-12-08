@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import yaml from "js-yaml";
 import { importDtcg } from "./dtcg.js";
 import { parseFontFamilies } from "./css-tokens.js";
@@ -136,6 +135,3 @@ export function importDesignMd(text: string): TokenSet {
   return { ...set, source_format: "design-md", warnings: [...warnings, ...set.warnings] };
 }
 
-export function importDesignMdFile(file: string): TokenSet {
-  return importDesignMd(fs.readFileSync(file, "utf8"));
-}
