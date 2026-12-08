@@ -115,3 +115,47 @@ for (const id of ["fintech", "healthcare", "public-sector", "data-saas"]) {
   assert.equal(c.parity[0].status, "fail");
   assert.equal(expiredWaiverFindings(waivers).length, 1);
 }
+
+// Layer-side enforcement: auto-fix script-dependent tokens, warn (never change) for brand colours.
+{
+  const { enforceLayer } = await import("../core/rules/enforce-layer.js");
+  const { calibrateEnToJa } = await import("../core/calibrate/en-to-ja.js");
+  const { thresholdsFromPriors } = await import("../core/check/thresholds.js");
+  const priors = readJson("locales", "en-ja-token-priors.json");
+  const thresholds = thresholdsFromPriors(priors);
+  const layer = calibrateEnToJa({ surface_scope: "web-app", empirical_sector: "tech" }, priors);
+
+  // A clean calibrated layer needs no fixes.
+  assert.equal(enforceLayer(layer, { thresholds, jaStack: ["Noto Sans JP", "sans-serif"] }).fixes.length, 0);
+
+  // Script-dependent tokens are repaired: heading leading, heading tracking, Latin-only stack.
+  const broken = structuredClone(layer);
+  const set = (path: string, v: unknown) => { broken.overrides.find((o) => o.path === path)!.target_value = v as never; };
+  set("font.lineHeight.heading", 1.1);
+  set("font.letterSpacing.heading", { value: -0.03, unit: "rem" });
+  const fixed = enforceLayer(broken, { thresholds, jaStack: ["Inter", "system-ui", "sans-serif"], brandColors: { primary: "#ffdd00" } });
+  const byPath = (p: string) => fixed.layer.overrides.find((o) => o.path === p)!;
+  assert.equal(byPath("font.lineHeight.heading").target_value, thresholds.jaHeadingLineHeightMin, "heading leading raised to the priors floor");
+  assert.deepEqual(byPath("font.letterSpacing.heading").target_value, { value: 0, unit: "rem" }, "negative heading tracking reset");
+  const stack = byPath("font.family.sans").target_value as string[];
+  assert.ok(stack.includes("Noto Sans JP") && stack[stack.length - 1] === "sans-serif", "Japanese families added before the generic fallback");
+  assert.deepEqual(fixed.fixes.map((f) => f.rule).sort(), ["ja-heading-leading-too-tight", "ja-heading-negative-tracking", "ja-latin-only-font-stack"]);
+  assert.equal(broken.overrides.find((o) => o.path === "font.lineHeight.heading")!.target_value, 1.1, "input layer is not mutated");
+
+  // A brand colour that fails contrast only warns; nothing about it is rewritten.
+  const warned = fixed.warnings.find((w) => w.code === "low-contrast");
+  assert.ok(warned && warned.path === "color.primary", "low-contrast brand primary warns");
+  assert.ok(!fixed.fixes.some((f) => f.path.startsWith("color.")), "brand colours are never fixed");
+
+  // A non-script-dependent override that breaks a rule is reported, not rewritten.
+  const review = structuredClone(layer);
+  review.overrides.push({ path: "font.lineHeight.heading", base_value: 1.2, target_value: 1.0, class: "review", evidence: { source: "guardrail", key: "x" } });
+  const r = enforceLayer({ ...review, overrides: review.overrides.slice(-1) }, { thresholds });
+  assert.equal(r.fixes.length, 0);
+  assert.equal(r.warnings[0].code, "not-script-dependent");
+}
+{
+  const { generateJaLayer } = await import("../core/rules/enforce-layer.js");
+  const out = generateJaLayer({ surface_scope: "web-app", empirical_sector: "tech" }, readJson("locales", "en-ja-token-priors.json"), { jaStack: ["Inter", "sans-serif"], brandColors: { primary: "#ffdd00" } });
+  assert.ok(out.fixes.some((f) => f.rule === "ja-latin-only-font-stack") && out.warnings.some((w) => w.code === "low-contrast"), "generateJaLayer enforces on generation");
+}
