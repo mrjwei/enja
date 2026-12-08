@@ -1,0 +1,68 @@
+/**
+ * Phase Accept: `npm pack`, install the tarball in a clean temp dir (no tsx, no repo checkout),
+ * run `enja init --yes`, then `enja check` against a locally served bad.html (exit 1) and good.html (exit 0).
+ * Needs network for npm install and an installed Chromium (the same playwright version as the repo).
+ */
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PAGES = path.join(ROOT, "tests", "fixtures", "pages");
+const started = Date.now();
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-pack-smoke-"));
+const app = path.join(tmp, "app");
+fs.mkdirSync(app);
+
+const sh = (cmd: string, args: string[], cwd: string) => {
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8" });
+  assert.equal(r.status, 0, `${cmd} ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
+  return r.stdout.trim();
+};
+
+// 1. pack (prepack runs the build)
+const tgzName = sh("npm", ["pack", "--silent", "--pack-destination", tmp], ROOT).split("\n").pop()!;
+const tgz = path.join(tmp, tgzName);
+assert.ok(fs.existsSync(tgz), "tarball exists");
+
+// 2. clean consumer project; playwright is an optional peer, so pin the repo's version (its Chromium is already installed)
+const playwrightVersion = JSON.parse(fs.readFileSync(path.join(ROOT, "node_modules", "playwright", "package.json"), "utf8")).version;
+fs.writeFileSync(path.join(app, "package.json"), JSON.stringify({ name: "enja-smoke-app", private: true, version: "0.0.0" }));
+sh("npm", ["install", "--no-audit", "--no-fund", tgz, `playwright@${playwrightVersion}`], app);
+const bin = path.join(app, "node_modules", ".bin", "enja");
+assert.ok(!fs.existsSync(path.join(app, "node_modules", ".bin", "tsx")), "tsx is not installed in the consumer project");
+
+// 3. init in the clean dir
+assert.match(sh(bin, ["--help"], app), /init\s+Scaffold/);
+sh(bin, ["init", "--yes", "--locales", "bilingual", "--surface", "web-app", "--sector", "tech", "--name", "smoke"], app);
+assert.ok(fs.existsSync(path.join(app, "project-guardrails.yaml")), "manifest written");
+assert.ok(fs.existsSync(path.join(app, "enja-layer", "DESIGN.md")), "layer written");
+assert.match(sh(bin, ["explain", "font.lineHeight.heading", "--lang", "ja"], app), /中央値/);
+
+// 4. check against served fixtures
+const server = http.createServer((req, res) => {
+  const file = path.join(PAGES, path.basename(new URL(req.url ?? "/", "http://x").pathname));
+  if (!fs.existsSync(file)) return void res.writeHead(404).end();
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(fs.readFileSync(file));
+});
+await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+const check = (page: string) =>
+  new Promise<number | null>((resolve) => {
+    // async: the in-process server must keep serving while the CLI runs
+    spawn(bin, ["check", `${base}/${page}`, "--lang-param", "lang", "--no-screenshots", "--manifest", "project-guardrails.yaml", "--out", path.join(tmp, `${page}.json`)], { cwd: app, stdio: "ignore" }).on("close", resolve);
+  });
+try {
+  assert.equal(await check("bad.html"), 1, "bad.html exits 1");
+  assert.equal(await check("good.html"), 0, "good.html exits 0");
+} finally {
+  server.close();
+}
+
+const seconds = Math.round((Date.now() - started) / 1000);
+console.log(`PASS pack smoke: ${tgzName} installed clean, init + explain + check (bad exits 1, good exits 0) in ${seconds}s`);
+fs.rmSync(tmp, { recursive: true, force: true });

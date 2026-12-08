@@ -1,0 +1,39 @@
+name: enja pack smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pack-smoke:
+    runs-on: ubuntu-latest
+    # Smoke-job budget: under 3 minutes of work; the timeout leaves headroom for a cold browser cache.
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium and system libraries
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install system libraries only (browser cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Pack, install in a clean dir, init, check (bad exits 1, good exits 0)
+        run: npm run test:pack-smoke
