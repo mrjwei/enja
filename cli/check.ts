@@ -19,7 +19,7 @@ import { dispatchRules, ruleAppliesTo, type ManualItem } from "../core/check/dis
 import { loadPacks, loadManifestRuleConfig } from "./io/rules.js";
 import type { PackRule } from "../core/rules/load.js";
 import type { ManifestException } from "../core/rules/manifest.js";
-import { readAssetJson } from "./io/assets.js";
+import { readAssetJson, REPO_BLOB_URL } from "./io/assets.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
 import { anthropicClient, JUDGE_MAX_HEIGHT, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
@@ -80,9 +80,6 @@ function withParam(url: string, name: string, value: string): string {
   u.searchParams.set(name, value);
   return u.href;
 }
-
-/** Guardrail cards live in the public repo; reports link there rather than to a local file:// path. */
-const GUARDRAIL_BASE_URL = "https://github.com/mrjwei/enja/blob/main/";
 
 const axeBuilder = async () =>
   ((await importOptional("@axe-core/playwright", "--a11y")) as typeof import("@axe-core/playwright")).default;
@@ -316,7 +313,7 @@ export async function checkMain(argv: string[]): Promise<number> {
       guardrails: details,
       manual: result.manual,
       complianceHtml: result.compliance ? renderComplianceHtml(result.compliance) : undefined,
-      guardrailBase: GUARDRAIL_BASE_URL,
+      guardrailBase: REPO_BLOB_URL,
     }),
   );
   for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);

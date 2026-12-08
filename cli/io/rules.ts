@@ -3,7 +3,7 @@ import path from "node:path";
 import yaml from "js-yaml";
 import { mergePacks, validatePack, type PackRule, type RulePack } from "../../core/rules/load.js";
 import { parseManifestRuleConfig, type ManifestRuleConfig } from "../../core/rules/manifest.js";
-import { builtinPackPath } from "./assets.js";
+import { assetPath, builtinPackPath } from "./assets.js";
 
 const isPath = (ref: string) => /[\\/]/.test(ref) || /\.(ya?ml|json)$/i.test(ref);
 
@@ -37,4 +37,14 @@ export function loadManifestRuleConfig(manifestPath: string): ManifestRuleConfig
   if (!fs.existsSync(file)) throw new Error(`Manifest not found: ${file}`);
   const raw = yaml.load(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
   return parseManifestRuleConfig(raw, path.dirname(file), file);
+}
+
+/** Every built-in pack (rules/packs/*.yaml), sorted by name. */
+export function loadBuiltinPacks(): Array<{ name: string; rules: PackRule[] }> {
+  return fs
+    .readdirSync(assetPath("rules", "packs"))
+    .filter((f) => f.endsWith(".yaml"))
+    .map((f) => f.slice(0, -".yaml".length))
+    .sort()
+    .map((name) => ({ name, rules: loadPack(name).rules }));
 }
