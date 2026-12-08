@@ -52,3 +52,7 @@ jobs:
       - name: dispatch regressions
         timeout-minutes: 5
         run: npm run test:dispatch
+
+      - name: advisory judge never changes findings
+        timeout-minutes: 5
+        run: npm run test:judge

@@ -19,6 +19,7 @@ import { dispatchRules, ruleAppliesTo, type ManualItem } from "../core/check/dis
 import { loadPacks, type PackRule } from "../core/rules/load.js";
 import { loadManifestRuleConfig, type ManifestException } from "../core/rules/manifest.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
+import { anthropicClient, JUDGE_MAX_HEIGHT, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,6 +44,10 @@ export interface CheckOptions {
   manifest?: string;
   /** ISO date used to judge waiver expiry; defaults to today. Set it for reproducible reports. */
   today?: string;
+  /** Advisory LLM-judge of visual-review rules from the screenshots. Never affects findings or the exit code. */
+  judge?: boolean;
+  /** Test seam: replaces the Anthropic client. */
+  judgeClient?: JudgeClient;
 }
 
 export interface CheckResult {
@@ -54,6 +59,8 @@ export interface CheckResult {
   findings: Finding[];
   /** Manual-kind rules to review by hand; never counted as findings or passes. */
   manual: ManualItem[];
+  /** Advisory judge output (only with `judge`); excluded from findings, summary and exit code. */
+  advisory?: Judgment[];
   /** Present when rule packs or a manifest were used. */
   compliance?: Compliance;
   summary: { must: number; should: number; may: number; total: number };
@@ -73,16 +80,32 @@ function withParam(url: string, name: string, value: string): string {
   return u.href;
 }
 
-async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, forceLang?: string) {
+async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, judge: boolean, forceLang?: string) {
   await page.goto(url, { waitUntil: "load" });
   if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
   const snapshot = (await page.evaluate(collectorScript())) as StyleSnapshot;
   const screenshot = shoot ? `data:image/png;base64,${(await page.screenshot({ fullPage: true })).toString("base64")}` : undefined;
+  // The judge gets its own top-of-page JPEG: a full-page PNG of a long page exceeds the API image limits.
+  let judgeShot: string | undefined;
+  if (judge) {
+    const { w, h } = await page.evaluate(() => ({ w: document.documentElement.clientWidth, h: document.documentElement.scrollHeight }));
+    const clip = { x: 0, y: 0, width: Math.max(1, w), height: Math.max(1, Math.min(h, JUDGE_MAX_HEIGHT)) };
+    judgeShot = `data:image/jpeg;base64,${(await page.screenshot({ fullPage: true, clip, type: "jpeg", quality: 80 })).toString("base64")}`;
+  }
   const axe = a11y ? (await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()).violations : undefined;
-  return { snapshot, screenshot, axe };
+  return { snapshot, screenshot, judgeShot, axe };
 }
 
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
+  const { result, judgeInput } = await collect(options);
+  if (!judgeInput) return result;
+  // Runs after Chromium has closed, so a slow judge never holds the browser open.
+  const advisory = await runJudge({ ...judgeInput, client: options.judgeClient ?? anthropicClient() });
+  const { compliance, summary, ...rest } = result;
+  return { ...rest, advisory, ...(compliance ? { compliance } : {}), summary };
+}
+
+async function collect(options: CheckOptions): Promise<{ result: CheckResult; judgeInput?: Omit<Parameters<typeof runJudge>[0], "client"> }> {
   const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
   const guardrails = readJson("guardrails.json").guardrails as GuardrailRef[];
   const thresholds = thresholdsFromPriors(readJson("locales", "en-ja-token-priors.json") as PriorsForChecks);
@@ -96,6 +119,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const snapshots: CheckResult["snapshots"] = {};
     const screenshots: CheckResult["screenshots"] = {};
     const shoot = options.screenshots ?? false;
+    const judgeShots: Partial<Record<"en" | "ja", string>> = {};
     const a11y = options.a11y ?? false;
     const packRules: PackRule[] = [];
     let exceptions: ManifestException[] = [];
@@ -120,10 +144,11 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const manual: ManualItem[] = [];
     const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
     const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
-      const r = await snapshotAt(page, u, shoot, a11y, forceLang);
+      const r = await snapshotAt(page, u, shoot, a11y, options.judge ?? false, forceLang);
       const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
+      if (r.judgeShot) judgeShots[locale] = r.judgeShot;
       const axeNative = r.axe ? axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails) : undefined;
       if (packRules.length) {
         const reload = async () => {
@@ -165,6 +190,13 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     }
     for (const f of Object.values(axeByLocale)) if (f) findings.push(...f);
     findings.push(...packFindings);
+    const judgeInput = options.judge
+      ? {
+          rules: packRules.length ? packRules : loadPacks(["core"]),
+          rubrics: Object.fromEntries(guardrails.map((g) => [g.id, (g as unknown as { summary_en?: string }).summary_en ?? g.id])),
+          screenshots: judgeShots,
+        }
+      : undefined;
     const today = options.today ?? new Date().toISOString().slice(0, 10);
     const waivers = toWaivers(exceptions, today);
     for (const f of findings) {
@@ -177,7 +209,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     findings.push(...expiredWaiverFindings(waivers));
     const counted = findings.filter((f) => !f.waived);
     const count = (s: string) => counted.filter((f) => f.severity === s).length;
-    return {
+    const result: CheckResult = {
       url,
       mode: mode.kind,
       locales: (Object.keys(snapshots) as Array<"en" | "ja">).sort(),
@@ -188,6 +220,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       ...(compliance ? { compliance } : {}),
       summary: { must: count("must"), should: count("should"), may: count("may"), total: counted.length },
     };
+    return { result, judgeInput };
   } finally {
     await browser.close();
   }
@@ -199,6 +232,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   let out = "dsb-report.json";
   let screenshots = true;
   let a11y = false;
+  let judge = false;
   const rulePacks: string[] = [];
   let manifest: string | undefined;
   let today: string | undefined;
@@ -216,6 +250,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--out") out = next();
     else if (a === "--no-screenshots") screenshots = false;
     else if (a === "--a11y") a11y = true;
+    else if (a === "--judge") judge = true;
     else if (a === "--rule-pack") rulePacks.push(next());
     else if (a === "--manifest") manifest = next();
     else if (a === "--today") today = next();
@@ -224,7 +259,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode, screenshots, a11y, rulePacks, manifest, today }, out };
+  return { options: { url, mode, screenshots, a11y, rulePacks, manifest, today, judge }, out };
 }
 
 const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -234,6 +269,7 @@ const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> 
   --set-lang           Load <url> twice and force <html lang> to en / ja
   --out <file>         JSON report path (default: dsb-report.json); the HTML report is written beside it
   --a11y               Also run axe-core (WCAG 2.2 AA) per locale; violations join the findings as axe:<rule>
+  --judge              Advisory LLM judge of visual-review rules from the screenshots (needs ANTHROPIC_API_KEY); never changes the exit code
   --rule-pack <ref>    Also run a rule pack (built-in id or .yaml/.json path); repeatable. manual rules are listed, not judged
   --manifest <file>    Use rule_packs from a project-guardrails.yaml (built-in ids or ./local.yaml paths relative to it)
   --today <YYYY-MM-DD> Date used to judge waiver expiry (default: today); expired waivers fail the run
@@ -252,6 +288,7 @@ async function main() {
     summary: result.summary,
     findings: result.findings,
     manual: result.manual,
+    ...(result.advisory ? { advisory: result.advisory } : {}),
     ...(result.compliance ? { compliance: result.compliance } : {}),
   };
   fs.writeFileSync(parsed.out, JSON.stringify(report, null, 2) + "\n");
@@ -271,6 +308,7 @@ async function main() {
     }),
   );
   for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
+  for (const j of result.advisory ?? []) console.log(`ADVISORY ${j.ruleId}  ${j.verdict}  ${j.rationale}`);
   console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}, ${htmlPath}`);
   process.exitCode = result.summary.must > 0 ? 1 : 0;
 }
