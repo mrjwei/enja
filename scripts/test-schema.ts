@@ -799,6 +799,8 @@ async function runTests() {
     descLen > 0 && descLen <= 200,
     `SKILL.md frontmatter description must be 1..200 chars, got ${descLen}`
   );
+  const skillLines = fs.readFileSync(skillPath, "utf8").split("\n").length - 1;
+  assert.ok(skillLines <= 80, `SKILL.md must stay <= 80 lines (details go to docs/agent-reference.md), got ${skillLines}`);
   console.log(`PASS [13/21] SKILL.md frontmatter verified (description ${descLen} chars <= 200)`);
 
   // 14. Deterministic DESIGN.md + W3C DTCG 2025.10 exporter tests
