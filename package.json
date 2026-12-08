@@ -19,12 +19,13 @@
     "test:rule-packs": "tsx scripts/test-rule-packs.ts",
     "check": "tsx cli/check.ts",
     "test:cli-check": "tsx scripts/test-cli-check.ts",
+    "test:judge": "tsx scripts/test-judge.ts",
     "test:dispatch": "tsx scripts/test-dispatch.ts",
     "test:ja-form-fixtures": "tsx scripts/test-ja-form-fixtures.ts",
     "capture:snapshots": "tsx scripts/capture-snapshots.ts",
     "lint:design-md": "tsx scripts/lint-design-md.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:rules && npm run test:rule-packs && npm run lint:design-md && npm run validate:index"
+    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:rules && npm run test:rule-packs && npm run test:judge && npm run lint:design-md && npm run validate:index"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
