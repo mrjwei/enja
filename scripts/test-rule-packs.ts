@@ -47,3 +47,20 @@ assert.deepEqual(rule.severity.enum, gSchema.properties.severity.enum);
 assert.deepEqual(rule.surface_scope.enum, gSchema.properties.surface_scope.enum);
 
 console.log("PASS rule-pack schema + loader");
+
+// Built-in core pack: every guardrail has a rule, severities match, snapshot rules exist, and every built-in snapshot rule is selected.
+{
+  const { ALL_RULES } = await import("../core/check/rules/all.js");
+  const guardrails = readJson("guardrails.json").guardrails as Array<{ id: string; severity: string }>;
+  const core = loadPack("core").rules;
+  for (const g of guardrails) {
+    const rules = core.filter((r) => r.guardrail_id === g.id);
+    assert.ok(rules.length > 0, `core pack has no rule for guardrail ${g.id}`);
+    for (const r of rules) assert.equal(r.severity, g.severity, `${r.id} severity must match ${g.id}`);
+  }
+  const snapshotIds = new Set(core.filter((r) => r.check.kind === "snapshot").map((r) => r.check.params?.rule));
+  for (const r of ALL_RULES) assert.ok(snapshotIds.has(r.id), `core pack is missing snapshot rule ${r.id}`);
+  for (const id of snapshotIds) assert.ok(ALL_RULES.some((r) => r.id === id), `core pack names unknown snapshot rule ${String(id)}`);
+  const kinds = core.reduce<Record<string, number>>((n, r) => ((n[r.check.kind] = (n[r.check.kind] ?? 0) + 1), n), {});
+  assert.ok(kinds.manual > 0 && kinds.axe > 0 && kinds.snapshot > 0, "core pack mixes snapshot, axe and manual rules");
+}

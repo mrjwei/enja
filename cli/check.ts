@@ -120,8 +120,11 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     }
 
     const findings: Finding[] = [];
+    // Snapshot rules a loaded pack already selects run through the pack, so they are not reported twice.
+    const packSnapshotIds = new Set(packRules.filter((r) => r.check.kind === "snapshot").map((r) => r.check.params?.rule));
+    const nativeRules = ALL_RULES.filter((r) => !packSnapshotIds.has(r.id));
     for (const snap of Object.values(snapshots)) {
-      if (snap) findings.push(...runRules(snap, { guardrails, thresholds, rules: ALL_RULES }));
+      if (snap) findings.push(...runRules(snap, { guardrails, thresholds, rules: nativeRules }));
     }
     if (snapshots.en && snapshots.ja) {
       findings.push(...runPairRules(snapshots.en, snapshots.ja, { guardrails, thresholds, rules: ALL_PAIR_RULES }));
@@ -209,6 +212,7 @@ async function main() {
       summary: result.summary,
       screenshots: result.screenshots,
       guardrails: details,
+      manual: result.manual,
       guardrailBase: pathToFileURL(ROOT).href + "/",
     }),
   );
