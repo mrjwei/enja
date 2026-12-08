@@ -1,0 +1,71 @@
+name: enja action dogfood
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      file: ${{ steps.pack.outputs.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Pack tarball (prepack builds dist/)
+        id: pack
+        run: echo "file=$(npm pack --silent --pack-destination "$RUNNER_TEMP")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enja-tarball
+          path: ${{ runner.temp }}/${{ steps.pack.outputs.file }}
+
+  good:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: enja-tarball
+          path: ${{ runner.temp }}/tgz
+      - name: good.html passes
+        uses: ./
+        with:
+          url: tests/fixtures/pages/good.html
+          screenshots: "false"
+          package: ${{ runner.temp }}/tgz/${{ needs.pack.outputs.file }}
+          report-name: enja-report-good
+
+  bad:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: enja-tarball
+          path: ${{ runner.temp }}/tgz
+      - name: bad.html fails
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          url: tests/fixtures/pages/bad.html
+          screenshots: "false"
+          package: ${{ runner.temp }}/tgz/${{ needs.pack.outputs.file }}
+          report-name: enja-report-bad
+      - name: The action step must have failed with exit code 1
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+          CODE: ${{ steps.bad.outputs.exit-code }}
+        run: |
+          [ "$OUTCOME" = "failure" ] && [ "$CODE" = "1" ] || { echo "expected failure with exit code 1, got outcome=$OUTCOME code=$CODE" >&2; exit 1; }
