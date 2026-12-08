@@ -1,0 +1,9 @@
+project_name: "Acme Console"
+locale_mode: "ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+rule_packs:
+  - "ja-microcopy"
+  - "./acme.yaml"

@@ -1,0 +1,45 @@
+# Team-local pack for the fictional "Acme" company: same schema as the built-in packs.
+name: acme
+rules:
+  - id: acme-banned-words
+    title: Copy avoids Acme's banned words
+    title_ja: Acme の禁止語を画面文言に使わない
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    check:
+      kind: text
+      params:
+        pattern: "(?:ご利用いただけません|不可能です)"
+    sources:
+      - title: Acme content style guide (internal)
+        type: community-spec
+  - id: acme-glossary
+    title: Copy uses Acme product terms
+    title_ja: Acme の製品用語に統一する
+    severity: should
+    locales: [ja]
+    surface_scope: both
+    check:
+      kind: text
+      params:
+        glossary:
+          - { preferred: ワークスペース, variants: [ワークスペイス, 作業スペース] }
+    sources:
+      - title: Acme content style guide (internal)
+        type: community-spec
+  - id: acme-primary-button-class
+    title: Primary buttons use the acme-button component
+    title_ja: 主要ボタンは acme-button コンポーネントを使う
+    severity: must
+    locales: [both]
+    surface_scope: both
+    check:
+      kind: dom
+      params:
+        selector: "button[data-primary]"
+        attribute: data-component
+        attribute_equals: acme-button
+    sources:
+      - title: Acme component rules (internal)
+        type: community-spec

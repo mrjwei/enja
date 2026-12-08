@@ -84,3 +84,12 @@ for (const id of ["fintech", "healthcare", "public-sector", "data-saas"]) {
     if (r.guardrail_id) assert.ok(ids.has(r.guardrail_id), `${r.id}: unknown guardrail ${r.guardrail_id}`);
   }
 }
+
+// Team-local pack loads through a manifest, resolved relative to the manifest, and uses the shared schema.
+{
+  const { loadManifestRuleConfig } = await import("../core/rules/manifest.js");
+  const cfg = loadManifestRuleConfig(path.join(ROOT, "tests", "fixtures", "rules", "acme-manifest.yaml"));
+  assert.deepEqual(cfg.rulePacks, ["ja-microcopy", "./acme.yaml"]);
+  const rules = loadPacks(cfg.rulePacks, cfg.baseDir);
+  assert.ok(rules.some((r) => r.id === "acme-banned-words") && rules.some((r) => r.id === "ja-microcopy-glossary-variants"));
+}
