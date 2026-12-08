@@ -65,6 +65,23 @@ try {
   const nonAxe = (r: any) => r.report.findings.filter((f: { ruleId: string }) => !f.ruleId.startsWith("axe")).length;
   assert.equal(nonAxe(core), nonAxe(bad), "core adds only axe findings to the native set");
   assert.ok(fs.readFileSync(path.join(tmp, "core.html"), "utf8").includes("Needs review"), "HTML report lists manual rules as needs-review");
+  // ja-forms DOM rules fail on ja-form-bad.html and pass on ja-form-good.html
+  const formRun = (page: string, out: string) =>
+    new Promise<{ status: number | null; report: any }>((resolve) => {
+      const reportPath = path.join(tmp, out);
+      spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--rule-pack", "ja-forms", "--no-screenshots", "--out", reportPath], { cwd: ROOT, stdio: "ignore" }).on("close", (status) =>
+        resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")) }),
+      );
+    });
+  const formBad = await formRun("ja-form-bad.html", "form-bad.json");
+  const formGood = await formRun("ja-form-good.html", "form-good.json");
+  const formIds = formBad.report.findings.map((f: { ruleId: string }) => f.ruleId);
+  for (const id of ["ja-form-name-needs-furigana", "ja-form-postal-autocomplete", "ja-form-postal-pattern", "ja-form-birthdate-era"]) {
+    assert.ok(formIds.includes(id), `ja-form-bad.html triggers ${id}`);
+  }
+  assert.equal(formBad.status, 1, "ja-form-bad.html exits 1");
+  assert.equal(formGood.report.findings.length, 0, `ja-form-good.html is clean (${JSON.stringify(formGood.report.findings)})`);
+  assert.equal(formGood.status, 0, "ja-form-good.html exits 0");
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
