@@ -50,6 +50,8 @@ rules:
       params:
         glossary: [{"preferred": "作成する", "variants": ["作成"]}, {"preferred": "削除する", "variants": ["削除"]}]
         scope: "button"
+        # a bare noun is only inconsistent when the page also uses the 〜する form for that action
+        mixed_only: true
     sources:
       - title: "Playbook (clean-room distillation of the cited open standards)"
         type: community-spec

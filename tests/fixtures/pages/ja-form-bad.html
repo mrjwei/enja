@@ -43,6 +43,10 @@
 <script>
   // Enter always submits, even while the IME is confirming a kanji conversion; no normalization.
   const form = document.getElementById("signup");
+  // No isComposing / keyCode 229 guard: Enter submits straight from keydown.
+  form.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); form.requestSubmit(); }
+  });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const out = document.getElementById("submit-count");

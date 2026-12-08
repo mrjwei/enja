@@ -48,3 +48,7 @@ jobs:
       - name: ja-form fixtures - good clears, bad triggers
         timeout-minutes: 2
         run: npm run test:ja-form-fixtures
+
+      - name: dispatch regressions
+        timeout-minutes: 5
+        run: npm run test:dispatch

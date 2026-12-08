@@ -65,6 +65,12 @@ try {
   const nonAxe = (r: any) => r.report.findings.filter((f: { ruleId: string }) => !f.ruleId.startsWith("axe")).length;
   assert.equal(nonAxe(core), nonAxe(bad), "core adds only axe findings to the native set");
   assert.ok(fs.readFileSync(path.join(tmp, "core.html"), "utf8").includes("Needs review"), "HTML report lists manual rules as needs-review");
+  // --a11y plus the core pack must not report the same axe violation twice (axe:<id> and the pack's axe rule)
+  const both = await run("bad.html", "core-a11y.json", ["--rule-pack", "core", "--a11y"]);
+  const axeKeys = both.report.findings
+    .filter((f: { ruleId: string }) => f.ruleId.startsWith("axe"))
+    .map((f: { ruleId: string; observed: string; selector: string; lang: string }) => `${f.ruleId.startsWith("axe:") ? f.ruleId.slice(4) : f.observed}|${f.selector}|${f.lang}`);
+  assert.ok(axeKeys.length > 0 && dupes(axeKeys) === 0, `no duplicate axe findings with --a11y and core: ${axeKeys.join(" ; ")}`);
   // ja-forms DOM rules fail on ja-form-bad.html and pass on ja-form-good.html
   const formRun = (page: string, out: string, pack = "ja-forms") =>
     new Promise<{ status: number | null; report: any }>((resolve) => {

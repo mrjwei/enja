@@ -19,6 +19,7 @@
     "test:rule-packs": "tsx scripts/test-rule-packs.ts",
     "check": "tsx cli/check.ts",
     "test:cli-check": "tsx scripts/test-cli-check.ts",
+    "test:dispatch": "tsx scripts/test-dispatch.ts",
     "test:ja-form-fixtures": "tsx scripts/test-ja-form-fixtures.ts",
     "capture:snapshots": "tsx scripts/capture-snapshots.ts",
     "lint:design-md": "tsx scripts/lint-design-md.ts",
