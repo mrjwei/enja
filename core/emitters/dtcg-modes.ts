@@ -1,4 +1,4 @@
-import { MODES_KEY } from "./css-vars-common.js";
+import { LEGACY_MODES_KEY, MODES_KEY, jaModes } from "./css-vars-common.js";
 
 type Json = Record<string, any>;
 
@@ -16,10 +16,11 @@ function project(node: Json, mode: "base" | "ja"): Json {
     }
     if ("$value" in child) {
       const { $extensions, ...token } = child as Json;
-      const modes = $extensions?.[MODES_KEY];
+      const modes = jaModes($extensions);
       const value = mode === "ja" && modes?.ja !== undefined ? modes.ja : token.$value;
       const rest: Json = { ...$extensions };
       delete rest[MODES_KEY];
+      delete rest[LEGACY_MODES_KEY];
       out[key] = {
         ...token,
         $value: value,

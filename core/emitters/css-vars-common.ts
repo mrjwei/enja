@@ -1,6 +1,13 @@
 /** Shared helpers for emitters that turn a DTCG token object into CSS custom properties. */
 
-export const MODES_KEY = "dev.dsb.modes";
+export const MODES_KEY = "dev.enja.modes";
+/** Key used before the rename to enja; still read so older token files keep their ja values. */
+export const LEGACY_MODES_KEY = "dev.dsb.modes";
+
+/** The ja/mode extension of a token, from the current key or the pre-rename one. */
+export function jaModes(extensions: Record<string, any> | undefined): Record<string, any> | undefined {
+  return extensions?.[MODES_KEY] ?? extensions?.[LEGACY_MODES_KEY];
+}
 
 type Json = Record<string, any>;
 
@@ -63,7 +70,7 @@ export function flattenTokens(tokens: Json, nameFor: NameFor = cssName): FlatTok
         const name = nameFor(path);
         const base = name === undefined ? undefined : formatValue(child.$type, child.$value, nameFor);
         if (name === undefined || base === undefined) continue;
-        const jaRaw = child.$extensions?.[MODES_KEY]?.ja;
+        const jaRaw = jaModes(child.$extensions)?.ja;
         const ja = jaRaw === undefined ? undefined : formatValue(child.$type, jaRaw, nameFor);
         out.push({ path, name, base, ...(ja !== undefined && ja !== base ? { ja } : {}) });
       } else {

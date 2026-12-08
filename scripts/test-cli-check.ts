@@ -19,7 +19,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-check-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-check-"));
 
 const run = (page: string, out: string, extra: string[] = []) =>
   new Promise<{ status: number | null; report: any }>((resolve) => {
@@ -143,7 +143,7 @@ try {
   const singlePath = path.join(tmp, "single.json");
   await new Promise<void>((resolve) => spawn("npx", ["tsx", "cli/check.ts", `${base}/good.html`, "--out", singlePath], { cwd: ROOT, stdio: "ignore" }).on("close", () => resolve()));
   assert.equal(hits.filter((h) => h === "/good.html").length, 1, `single mode loads page once (hits: ${hits.join(",")})`);
-  console.log(`PASS dsb check: bad.html exit 1 (${bad.report.summary.total} findings), good.html exit 0`);
+  console.log(`PASS enja check: bad.html exit 1 (${bad.report.summary.total} findings), good.html exit 0`);
 } finally {
   server.close();
   fs.rmSync(tmp, { recursive: true, force: true });

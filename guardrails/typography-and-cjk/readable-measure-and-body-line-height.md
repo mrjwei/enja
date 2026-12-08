@@ -19,7 +19,7 @@ scripts:
 cjk_override: true
 automation:
   tool: "stylelint"
-  rule_id: "dsb/body-line-height"
+  rule_id: "enja/body-line-height"
   wcag_sc:
     - "1.4.8"
     - "1.4.12"

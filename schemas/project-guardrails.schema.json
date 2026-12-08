@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://design-system-benchmarks.local/schemas/project-guardrails.schema.json",
+  "$id": "https://enja.local/schemas/project-guardrails.schema.json",
   "title": "Project Guardrails Manifest",
   "description": "Strict schema for downstream project-guardrails.yaml manifests pinning design system benchmarks, empirical EN<->JA sector calibration, required guardrails, and documented exceptions.",
   "type": "object",

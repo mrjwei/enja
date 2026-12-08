@@ -15,7 +15,7 @@ import type { StyleSnapshot } from "../core/check/snapshot.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const thresholds = thresholdsFromPriors(JSON.parse(fs.readFileSync(path.join(ROOT, "locales", "en-ja-token-priors.json"), "utf8")));
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dsb-dispatch-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-dispatch-"));
 
 const packRule = (pack: string, id: string) => loadPack(pack).rules.find((r) => r.id === id)!;
 const custom = (id: string, kind: PackRule["check"]["kind"], params: Record<string, unknown>): PackRule => ({

@@ -1,5 +1,5 @@
 /**
- * StyleSnapshot: the computed-style data every `dsb check` rule runs on.
+ * StyleSnapshot: the computed-style data every `enja check` rule runs on.
  * Pure types + a runtime validator; no DOM dependency, so rules and tests can
  * consume snapshots captured elsewhere (page.evaluate, saved JSON fixtures).
  */

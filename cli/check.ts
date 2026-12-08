@@ -1,8 +1,8 @@
 /**
- * dsb check <url> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
+ * enja check <url> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
  *
  * Loads a page in Chromium, collects style snapshots per locale, runs the rules
- * and writes dsb-report.json. Exits 1 when any `must` finding is reported.
+ * and writes enja-report.json. Exits 1 when any `must` finding is reported.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -229,7 +229,7 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
 export function parseArgs(argv: string[]): { options: CheckOptions; out: string } | { help: true } {
   let url: string | undefined;
   let mode: LocaleMode = { kind: "single" };
-  let out = "dsb-report.json";
+  let out = "enja-report.json";
   let screenshots = true;
   let a11y = false;
   let judge = false;
@@ -262,12 +262,12 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   return { options: { url, mode, screenshots, a11y, rulePacks, manifest, today, judge }, out };
 }
 
-const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
+const HELP = `Usage: enja check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
 
   --ja-url <url>       Page in Japanese; <url> is the English page
   --lang-param <name>  Load <url> with ?<name>=en and ?<name>=ja
   --set-lang           Load <url> twice and force <html lang> to en / ja
-  --out <file>         JSON report path (default: dsb-report.json); the HTML report is written beside it
+  --out <file>         JSON report path (default: enja-report.json); the HTML report is written beside it
   --a11y               Also run axe-core (WCAG 2.2 AA) per locale; violations join the findings as axe:<rule>
   --judge              Advisory LLM judge of visual-review rules from the screenshots (needs ANTHROPIC_API_KEY); never changes the exit code
   --rule-pack <ref>    Also run a rule pack (built-in id or .yaml/.json path); repeatable. manual rules are listed, not judged

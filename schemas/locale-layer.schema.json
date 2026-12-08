@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://design-system-benchmarks.local/schemas/locale-layer.schema.json",
+  "$id": "https://enja.local/schemas/locale-layer.schema.json",
   "title": "Locale Layer",
   "description": "Overrides a target locale applies on top of a base design system. Every override names a token path, its base and target values, its script-dependence class, and the evidence behind it.",
   "type": "object",

@@ -4,7 +4,8 @@
  * typography tokens plus prose (see docs/DECISION-google-design-md-ja-layer.md).
  */
 
-export const MODES_KEY = "dev.dsb.modes";
+export { MODES_KEY } from "./css-vars-common.js";
+import { jaModes } from "./css-vars-common.js";
 
 export interface GoogleGuardrail {
   id: string;
@@ -34,7 +35,7 @@ function resolveRef(root: Json, value: unknown, jaMode = false): unknown {
   for (let i = 0; i < 8 && typeof v === "string" && /^\{[^}]+\}$/.test(v); i++) {
     const tok = at(root, v.slice(1, -1));
     if (!tok) return undefined;
-    const ja = jaMode ? tok.$extensions?.[MODES_KEY]?.ja : undefined;
+    const ja = jaMode ? jaModes(tok.$extensions)?.ja : undefined;
     v = ja ?? tok.$value;
   }
   return v;
