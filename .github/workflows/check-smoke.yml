@@ -1,4 +1,4 @@
-name: dsb check smoke
+name: enja check smoke
 
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
         timeout-minutes: 5
         run: npm run test:check
 
-      - name: dsb check - bad.html exits 1, good.html exits 0
+      - name: enja check - bad.html exits 1, good.html exits 0
         timeout-minutes: 5
         run: npm run test:cli-check
 

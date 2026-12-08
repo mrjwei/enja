@@ -29,14 +29,14 @@ jobs:
 
       - name: Smoke test starter exporter (DESIGN.md + W3C DTCG tokens)
         run: |
-          npm run export:starter -- --out /tmp/dsb-smoke-test
+          npm run export:starter -- --out /tmp/enja-smoke-test
           node -e '
             const fs = require("node:fs");
-            const designMd = fs.readFileSync("/tmp/dsb-smoke-test/DESIGN.md", "utf8");
+            const designMd = fs.readFileSync("/tmp/enja-smoke-test/DESIGN.md", "utf8");
             if (!designMd.includes(":lang(ja)") || !designMd.includes("## 9. ")) {
               throw new Error("Starter DESIGN.md missing required sections");
             }
-            const dtcg = JSON.parse(fs.readFileSync("/tmp/dsb-smoke-test/tokens.dtcg.json", "utf8"));
+            const dtcg = JSON.parse(fs.readFileSync("/tmp/enja-smoke-test/tokens.dtcg.json", "utf8"));
             const heading = dtcg.font && dtcg.font.lineHeight && dtcg.font.lineHeight.heading;
             const jaMode = heading && heading.$extensions && heading.$extensions["dev.enja.modes"];
             if (!jaMode || typeof jaMode.ja !== "number") {

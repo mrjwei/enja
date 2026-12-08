@@ -14,6 +14,8 @@ Each token keeps its base (EN/default) value in `$value`. Where Japanese differs
 }
 ```
 
+Token files exported before the project was renamed to enja use `dev.dsb.modes` (and `com.design-system-benchmarks` for the top-level extension). The emitters still read `dev.dsb.modes` as a fallback, so those files keep their `ja` values; re-export them to move to the new keys.
+
 Only paths classified `script-dependent` or `review` in `locales/script-dependence.json` may carry a `ja` mode. Control radius and every other `invariant` token have a single value.
 
 ## Old → new paths

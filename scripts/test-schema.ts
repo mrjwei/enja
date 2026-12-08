@@ -28,6 +28,8 @@ import type { LocaleLayer } from "../core/model/locale-layer.js";
 import { findParityViolations } from "../core/model/layer-parity.js";
 import { classifyTokenPath, createTokenClassifier } from "../core/model/token-classes.js";
 import { filterGuardrails, type GuardrailRecord } from "./query-guardrails.js";
+import { emitCssLang } from "../core/emitters/css-lang.js";
+import { emitDtcgModes } from "../core/emitters/dtcg-modes.js";
 
 const Ajv2020 = Ajv2020Module.default ?? Ajv2020Module;
 const addFormats = addFormatsModule.default ?? addFormatsModule;
@@ -1084,6 +1086,14 @@ async function runTests() {
   assert.equal(figmaJa.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
   assert.ok(fs.existsSync(path.join(figmaDir, "FIGMA.md")));
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
+
+  // Token files exported before the rename carry ja modes under dev.dsb.modes; emitters must still read them.
+  const legacy = { font: { lineHeight: { heading: { $type: "number", $value: 1.16, $extensions: { "dev.dsb.modes": { ja: 1.4 } } } } } };
+  assert.match(emitCssLang(legacy), /:lang\(ja\)[^}]*--font-line-height-heading: 1\.4;/s, "css-lang reads legacy dev.dsb.modes");
+  const legacyJa = emitDtcgModes(legacy).ja;
+  assert.equal(legacyJa.font.lineHeight.heading.$value, 1.4, "dtcg-modes promotes legacy dev.dsb.modes");
+  assert.equal(legacyJa.font.lineHeight.heading.$extensions, undefined, "legacy modes key is stripped from the projection");
+  console.log("PASS legacy dev.dsb.modes key still read by emitters");
 }
 
 runTests().catch((err) => {

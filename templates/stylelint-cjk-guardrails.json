@@ -13,7 +13,7 @@
         ]
       },
       {
-        "message": "Disallow word-break: break-all (guardrail: cjk-kinsoku-line-breaking-and-scoped-palt); use line-break: strict + overflow-wrap: break-word. Locale-aware typography checks (tracking, leading, italic, weights) run in `dsb check`, which sees computed styles per language."
+        "message": "Disallow word-break: break-all (guardrail: cjk-kinsoku-line-breaking-and-scoped-palt); use line-break: strict + overflow-wrap: break-word. Locale-aware typography checks (tracking, leading, italic, weights) run in `enja check`, which sees computed styles per language."
       }
     ]
   },

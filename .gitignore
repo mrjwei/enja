@@ -11,6 +11,6 @@ web/next-env.d.ts
 *.tsbuildinfo
 *.log
 
-# dsb check output
-dsb-report.json
-dsb-report.html
+# enja check output
+enja-report.json
+enja-report.html
