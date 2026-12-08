@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { anthropicClient, judgeableRules, parseJudgeReply, runJudge, type JudgeClient } from "../core/check/judge.js";
-import { loadPacks } from "../core/rules/load.js";
+import { loadPacks } from "../cli/io/rules.js";
 import { runCheck } from "../cli/check.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
