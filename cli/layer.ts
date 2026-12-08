@@ -21,6 +21,13 @@ import { readAssetJson } from "./io/assets.js";
 import { importCssVarsFile, importDesignMdFile, importDtcgPath, importTailwindV4File } from "./io/importers.js";
 
 export const DEFAULT_MANIFEST_PATH = path.join("templates", "project-guardrails.yaml");
+/** Where `enja init` writes the manifest; `enja layer` prefers it over the repo template when it exists. */
+export const PROJECT_MANIFEST_PATH = "project-guardrails.yaml";
+
+/** Manifest used when --manifest is not given: ./project-guardrails.yaml if present, else the repo template. */
+export function defaultManifestPath(rootDir = process.cwd()): string {
+  return fs.existsSync(path.join(rootDir, PROJECT_MANIFEST_PATH)) ? PROJECT_MANIFEST_PATH : DEFAULT_MANIFEST_PATH;
+}
 
 /** Pick the importer from `brand.tokens_format` (or infer json/md from the extension) and read the token file. */
 export function loadBrandTokenSet(brand: ManifestBrand | undefined, baseDir: string): TokenSet | undefined {
@@ -90,7 +97,7 @@ export function exportStarter(options: {
   warnings: ImportWarning[];
 } {
   const rootDir = options.rootDir ?? process.cwd();
-  const manifestPath = options.manifestPath ?? DEFAULT_MANIFEST_PATH;
+  const manifestPath = options.manifestPath ?? defaultManifestPath(rootDir);
   const { manifest, benchmarks, guardrailsIndex, priors } = loadAndValidateManifest(manifestPath, rootDir);
 
   const resolved = resolveProjectGuardrails(manifest, guardrailsIndex.guardrails);
@@ -117,15 +124,15 @@ function printHelp() {
   console.log(`Usage: tsx scripts/export-design-md.ts --out <dir> [--manifest <path>] [--format <name>]...
 
 Options:
-  --manifest <path>  Path to project-guardrails.yaml (default: ${DEFAULT_MANIFEST_PATH})
+  --manifest <path>  Path to project-guardrails.yaml (default: ./${PROJECT_MANIFEST_PATH} if it exists, else ${DEFAULT_MANIFEST_PATH})
   --out <dir>        Output directory (required)
   --format <name>    Emitter to run; repeatable or comma-separated (default: ${DEFAULT_EMIT_FORMATS.join(", ")}; all: ${EMIT_FORMATS.join(", ")})
   -h, --help         Show this help message`);
 }
 
-function parseCliArgs(argv: string[]): { help: boolean; manifestPath: string; outDir: string; formats: string[] } {
+function parseCliArgs(argv: string[]): { help: boolean; manifestPath?: string; outDir: string; formats: string[] } {
   let help = false;
-  let manifestPath = DEFAULT_MANIFEST_PATH;
+  let manifestPath: string | undefined;
   let outDir = "";
   const formats: string[] = [];
 

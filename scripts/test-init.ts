@@ -59,6 +59,24 @@ for (const [fixture, file, format] of [
   assert.equal(manifest(d).brand.tokens_format, format);
 }
 
+// A previous layer in another directory is enja output, not the project's token source
+{
+  const d = tmp();
+  assert.equal(run(d, "--yes").status, 0);
+  const r = run(d, "--yes", "--force", "--out", "design");
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(manifest(d).brand, undefined, `enja-layer/ output must not be detected: ${r.stdout}`);
+}
+
+// `enja layer` without --manifest uses the ./project-guardrails.yaml that init wrote
+{
+  const d = tmp();
+  assert.equal(run(d, "--yes", "--no-layer", "--name", "layer-default").status, 0);
+  const r = spawnSync(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "index.ts"), "layer", "--out", "out"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(d, "out", "DESIGN.md"), "utf8"), /layer-default/);
+}
+
 // Usage errors exit 2
 assert.equal(run(tmp(), "--yes", "--sector", "nope").status, 2);
 assert.equal(run(tmp(), "--yes", "--locales", "fr").status, 2);
