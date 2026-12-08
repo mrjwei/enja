@@ -7,6 +7,23 @@
   "bin": {
     "enja": "./dist/index.js"
   },
+  "files": [
+    "dist/",
+    "schemas/",
+    "locales/",
+    "guardrails.json",
+    "data/registry-slice.json",
+    "rules/packs/",
+    "templates/",
+    "LICENSE",
+    "LICENSE-DATA",
+    "README.md",
+    "README.ja.md",
+    "SKILL.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "import:master": "tsx scripts/import-master.ts",
     "extract:priors": "tsx scripts/extract-en-ja-priors.ts",
@@ -21,7 +38,7 @@
     "test:rules": "tsx scripts/test-rules.ts",
     "test:rule-packs": "tsx scripts/test-rule-packs.ts",
     "enja": "tsx cli/index.ts",
-    "check": "tsx cli/check.ts",
+    "check": "tsx cli/index.ts check",
     "test:cli-check": "tsx scripts/test-cli-check.ts",
     "test:judge": "tsx scripts/test-judge.ts",
     "test:dispatch": "tsx scripts/test-dispatch.ts",
@@ -30,7 +47,38 @@
     "capture:snapshots": "tsx scripts/capture-snapshots.ts",
     "lint:design-md": "tsx scripts/lint-design-md.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:rules && npm run test:rule-packs && npm run test:cli && npm run lint:design-md && npm run validate:index"
+    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:rules && npm run test:rule-packs && npm run test:cli && npm run lint:design-md && npm run validate:index",
+    "build": "tsup",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "js-yaml": "^4.1.0"
+  },
+  "peerDependencies": {
+    "playwright": "^1.50.0",
+    "@axe-core/playwright": "^4.10.0",
+    "@textlint/kernel": "^16.0.0",
+    "@textlint/textlint-plugin-text": "^16.0.0",
+    "textlint-rule-no-mix-dearu-desumasu": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    },
+    "@axe-core/playwright": {
+      "optional": true
+    },
+    "@textlint/kernel": {
+      "optional": true
+    },
+    "@textlint/textlint-plugin-text": {
+      "optional": true
+    },
+    "textlint-rule-no-mix-dearu-desumasu": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -39,13 +87,11 @@
     "@textlint/textlint-plugin-text": "^16.1.4",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.2",
-    "ajv": "^8.17.1",
-    "ajv-formats": "^3.0.1",
     "exceljs": "^4.4.0",
     "gray-matter": "^4.0.3",
-    "js-yaml": "^4.1.0",
     "playwright": "^1.65.2",
     "textlint-rule-no-mix-dearu-desumasu": "^6.0.4",
+    "tsup": "^9.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

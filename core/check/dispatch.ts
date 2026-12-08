@@ -2,7 +2,6 @@
  * Dispatch rule-pack rules to a check engine by `check.kind`, per locale, against
  * one already-loaded Playwright page. Kinds: snapshot, axe, interaction, dom, text, manual.
  */
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "playwright";
 import type { PackRule } from "../rules/load.js";
 import type { StyleSnapshot } from "./snapshot.js";
@@ -395,6 +394,7 @@ async function runInteraction(rule: PackRule, ctx: DispatchContext, manual: Manu
 
 async function runAxe(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
   const rules = requireParam<string[]>(rule, "rules");
+  const AxeBuilder = (await import("@axe-core/playwright")).default;
   const { violations } = await new AxeBuilder({ page: ctx.page }).withRules(rules).analyze();
   return violations.flatMap((v) =>
     v.nodes.slice(0, 5).map((n) => finding(rule, ctx, n.target.map(String).join(" "), v.help, { observed: v.id })),

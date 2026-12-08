@@ -6,7 +6,7 @@
  *   check    audit a page against the guardrails
  *   explain  show a guardrail or rule in full (P5-6)
  */
-import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import pkg from "../package.json" with { type: "json" };
 import { checkMain } from "./check.js";
@@ -65,7 +65,7 @@ export async function main(argv: string[]): Promise<number> {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });

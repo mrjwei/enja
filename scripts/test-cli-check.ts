@@ -1,4 +1,4 @@
-/** Serves tests/fixtures/pages locally and checks `cli/check.ts` exit codes. Needs Chromium. */
+/** Serves tests/fixtures/pages locally and checks `enja check` exit codes. Needs Chromium. */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -25,7 +25,7 @@ const run = (page: string, out: string, extra: string[] = []) =>
   new Promise<{ status: number | null; report: any }>((resolve) => {
     const reportPath = path.join(tmp, out);
     // async spawn: the in-process server must keep serving while the CLI runs
-    const p = spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--lang-param", "lang", "--out", reportPath, ...extra], { cwd: ROOT, stdio: "ignore" });
+    const p = spawn("npx", ["tsx", "cli/index.ts", "check", `${base}/${page}`, "--lang-param", "lang", "--out", reportPath, ...extra], { cwd: ROOT, stdio: "ignore" });
     p.on("close", (status) => resolve({ status, report: fs.existsSync(reportPath) ? JSON.parse(fs.readFileSync(reportPath, "utf8")) : null }));
   });
 
@@ -75,7 +75,7 @@ try {
   const formRun = (page: string, out: string, pack = "ja-forms") =>
     new Promise<{ status: number | null; report: any }>((resolve) => {
       const reportPath = path.join(tmp, out);
-      spawn("npx", ["tsx", "cli/check.ts", `${base}/${page}`, "--rule-pack", pack, "--no-screenshots", "--out", reportPath], { cwd: ROOT, stdio: "ignore" }).on("close", (status) =>
+      spawn("npx", ["tsx", "cli/index.ts", "check", `${base}/${page}`, "--rule-pack", pack, "--no-screenshots", "--out", reportPath], { cwd: ROOT, stdio: "ignore" }).on("close", (status) =>
         resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")) }),
       );
     });
@@ -108,7 +108,7 @@ try {
   const manifestRun = (page: string, out: string) =>
     new Promise<{ status: number | null; report: any }>((resolve) => {
       const reportPath = path.join(tmp, out);
-      spawn(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "check.ts"), `${base}/${page}`, "--manifest", path.join(ROOT, "tests", "fixtures", "rules", "acme-manifest.yaml"), "--no-screenshots", "--out", reportPath], { cwd: tmp, stdio: "ignore" }).on("close", (status) =>
+      spawn(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "index.ts"), "check", `${base}/${page}`, "--manifest", path.join(ROOT, "tests", "fixtures", "rules", "acme-manifest.yaml"), "--no-screenshots", "--out", reportPath], { cwd: tmp, stdio: "ignore" }).on("close", (status) =>
         resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")) }),
       );
     });
@@ -121,7 +121,7 @@ try {
   const waiverRun = (today: string, out: string) =>
     new Promise<{ status: number | null; report: any; html: string }>((resolve) => {
       const reportPath = path.join(tmp, out);
-      spawn(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "check.ts"), `${base}/acme-bad.html`, "--manifest", path.join(ROOT, "tests", "fixtures", "rules", "acme-waiver-manifest.yaml"), "--today", today, "--no-screenshots", "--out", reportPath], { cwd: tmp, stdio: "ignore" }).on("close", (status) =>
+      spawn(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "index.ts"), "check", `${base}/acme-bad.html`, "--manifest", path.join(ROOT, "tests", "fixtures", "rules", "acme-waiver-manifest.yaml"), "--today", today, "--no-screenshots", "--out", reportPath], { cwd: tmp, stdio: "ignore" }).on("close", (status) =>
         resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")), html: fs.readFileSync(reportPath.replace(/\.json$/, ".html"), "utf8") }),
       );
     });
@@ -141,7 +141,7 @@ try {
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
-  await new Promise<void>((resolve) => spawn("npx", ["tsx", "cli/check.ts", `${base}/good.html`, "--out", singlePath], { cwd: ROOT, stdio: "ignore" }).on("close", () => resolve()));
+  await new Promise<void>((resolve) => spawn("npx", ["tsx", "cli/index.ts", "check", `${base}/good.html`, "--out", singlePath], { cwd: ROOT, stdio: "ignore" }).on("close", () => resolve()));
   assert.equal(hits.filter((h) => h === "/good.html").length, 1, `single mode loads page once (hits: ${hits.join(",")})`);
   console.log(`PASS enja check: bad.html exit 1 (${bad.report.summary.total} findings), good.html exit 0`);
 } finally {

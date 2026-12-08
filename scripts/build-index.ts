@@ -352,6 +352,24 @@ function main() {
 
   const serializedRegistry = JSON.stringify(registry, null, 2) + "\n";
   const serializedGuardrails = JSON.stringify(guardrailsIndex, null, 2) + "\n";
+  // Slice of registry.json that the packaged CLI needs (pinned benchmarks in the exporter); shipped instead of the full registry.
+  const SLICE_FIELDS = [
+    "id", "name", "name_ja", "organization", "organization_ja", "url", "status", "industry", "sub_sector",
+    "ui_archetypes", "layers_covered", "scripts", "a11y_bar", "summary_en", "summary_ja", "ai_readiness",
+  ] as const;
+  const serializedSlice =
+    JSON.stringify(
+      {
+        schema_version: registry.schema_version,
+        benchmark_count: entries.length,
+        benchmarks: (entries as Array<Record<string, unknown>>).map((e) =>
+          Object.fromEntries(SLICE_FIELDS.filter((k) => e[k] !== undefined).map((k) => [k, e[k]])),
+        ),
+      },
+      null,
+      2,
+    ) + "\n";
+  const slicePath = path.join(ROOT, "data", "registry-slice.json");
   const registryPath = path.join(ROOT, "registry.json");
   const guardrailsPath = path.join(ROOT, "guardrails.json");
 
@@ -370,6 +388,9 @@ function main() {
     if (existingGuardrails !== serializedGuardrails) {
       throw new Error("guardrails.json is out of date with workspace files. Run npm run build:index.");
     }
+    if (!fs.existsSync(slicePath) || fs.readFileSync(slicePath, "utf8") !== serializedSlice) {
+      throw new Error("data/registry-slice.json is out of date with workspace files. Run npm run build:index.");
+    }
     console.log(
       `validate:index OK — ${entries.length} benchmarks, ${guardrailEntries.length} guardrails, ${externalResources.length} external resources, ${localeSummary.totalSlugsChecked} locale slugs verified.`
     );
@@ -378,6 +399,7 @@ function main() {
 
   fs.writeFileSync(registryPath, serializedRegistry, "utf8");
   fs.writeFileSync(guardrailsPath, serializedGuardrails, "utf8");
+  fs.writeFileSync(slicePath, serializedSlice, "utf8");
   console.log(
     `Built registry.json & guardrails.json — ${entries.length} benchmarks, ${guardrailEntries.length} guardrails, ${externalResources.length} external resources, ${localeSummary.totalSlugsChecked} locale slugs verified.`
   );
