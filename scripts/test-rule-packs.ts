@@ -93,3 +93,25 @@ for (const id of ["fintech", "healthcare", "public-sector", "data-saas"]) {
   const rules = loadPacks(cfg.rulePacks, cfg.baseDir);
   assert.ok(rules.some((r) => r.id === "acme-banned-words") && rules.some((r) => r.id === "ja-microcopy-glossary-variants"));
 }
+
+// Compliance matrix: pass / fail / waived / needs-review, n/a per locale, and a separate parity section.
+{
+  const { buildCompliance, toWaivers, activeWaiverFor, expiredWaiverFindings } = await import("../core/check/compliance.js");
+  const mk = (id: string, locales: Array<"en" | "ja" | "both">, kind: "dom" | "manual") => ({
+    id, title: id, title_ja: id, severity: "must" as const, locales, surface_scope: "both" as const, check: { kind }, sources: [{ title: "t", type: "community-spec" }],
+  });
+  const rules = [mk("r-ja", ["ja"], "dom"), mk("r-both", ["both"], "dom"), mk("r-man", ["both"], "manual")];
+  const waivers = toWaivers([{ rule_id: "r-both", reason: "documented waiver reason", owner: "team", expires: "2026-12-31" }, { rule_id: "gone", reason: "documented waiver reason", owner: "team", expires: "2026-01-01" }], "2026-12-07");
+  assert.deepEqual(waivers.map((w) => w.expired), [false, true]);
+  const f = (ruleId: string, lang: string) => ({ ruleId, guardrailId: "", severity: "must" as const, selector: "x", lang, message: "m" });
+  const findings = [f("r-ja", "ja"), { ...f("r-both", "en"), waived: activeWaiverFor(f("r-both", "en"), waivers) }, f("locale-parity-drift", "ja")];
+  const c = buildCompliance({ rules, locales: ["en", "ja"], findings, manual: [{ ruleId: "r-man", title: "", title_ja: "", severity: "must", lang: "en" }], waivers, pairRules: [{ id: "locale-parity-drift", description: "d" }], today: "2026-12-07" });
+  const cell = (id: string, l: "en" | "ja") => c.rows.find((r) => r.ruleId === id)!.cells[l];
+  assert.equal(cell("r-ja", "en"), "n/a");
+  assert.equal(cell("r-ja", "ja"), "fail");
+  assert.equal(cell("r-both", "en"), "waived");
+  assert.equal(cell("r-both", "ja"), "pass");
+  assert.equal(cell("r-man", "ja"), "needs-review");
+  assert.equal(c.parity[0].status, "fail");
+  assert.equal(expiredWaiverFindings(waivers).length, 1);
+}

@@ -111,6 +111,27 @@ try {
   const acmeFired = new Set(acmeBad.report.findings.map((f: { ruleId: string }) => f.ruleId));
   for (const id of ["acme-banned-words", "acme-glossary", "acme-primary-button-class"]) assert.ok(acmeFired.has(id), `acme-bad.html triggers local rule ${id}`);
   assert.equal(acmeGood.report.findings.length, 0, `acme-good.html is clean (${JSON.stringify(acmeGood.report.findings)})`);
+  // Compliance: waivers show owner/expiry and stop counting; expired waivers fail the run
+  const waiverRun = (today: string, out: string) =>
+    new Promise<{ status: number | null; report: any; html: string }>((resolve) => {
+      const reportPath = path.join(tmp, out);
+      spawn(path.join(ROOT, "node_modules", ".bin", "tsx"), [path.join(ROOT, "cli", "check.ts"), `${base}/acme-bad.html`, "--manifest", path.join(ROOT, "tests", "fixtures", "rules", "acme-waiver-manifest.yaml"), "--today", today, "--no-screenshots", "--out", reportPath], { cwd: tmp, stdio: "ignore" }).on("close", (status) =>
+        resolve({ status, report: JSON.parse(fs.readFileSync(reportPath, "utf8")), html: fs.readFileSync(reportPath.replace(/\.json$/, ".html"), "utf8") }),
+      );
+    });
+  const live = await waiverRun("2026-12-07", "waiver-live.json");
+  const rowOf = (r: any, id: string) => r.report.compliance.rows.find((x: { ruleId: string }) => x.ruleId === id);
+  assert.equal(rowOf(live, "acme-banned-words").cells.ja, "waived", "unexpired waiver marks the rule waived");
+  assert.equal(rowOf(live, "acme-banned-words").waiver.owner, "content-team");
+  assert.equal(rowOf(live, "acme-banned-words").waiver.expires, "2026-12-31");
+  assert.equal(rowOf(live, "acme-glossary").cells.ja, "fail", "unwaived rule fails");
+  assert.ok(live.html.includes("content-team") && live.html.includes("2026-12-31"), "HTML matrix shows waiver owner and expiry");
+  const liveMust = live.report.findings.filter((f: { severity: string; waived?: unknown }) => f.severity === "must" && !f.waived).length;
+  assert.equal(live.report.summary.must, liveMust, "waived findings are not counted");
+  const expired = await waiverRun("2027-01-01", "waiver-expired.json");
+  assert.equal(rowOf(expired, "acme-banned-words").cells.ja, "fail", "expired waiver no longer waives");
+  assert.ok(expired.report.findings.some((f: { ruleId: string }) => f.ruleId === "waiver-expired:acme-banned-words"), "expired waiver is reported");
+  assert.ok(expired.report.summary.must > live.report.summary.must && expired.status === 1, "expired waiver fails the run");
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");

@@ -1,0 +1,13 @@
+project_name: "Acme Console"
+locale_mode: "ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+rule_packs:
+  - "./acme.yaml"
+exceptions:
+  - rule_id: "acme-banned-words"
+    reason: "Legacy error pages keep the old wording until the content migration lands."
+    owner: "content-team"
+    expires: 2026-12-31
