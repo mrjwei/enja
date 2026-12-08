@@ -30,21 +30,16 @@ jobs:
           path: ${{ runner.temp }}/${{ steps.pack.outputs.file }}
 
   good:
-    needs: pack
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: enja-tarball
-          path: ${{ runner.temp }}/tgz
+      # no `package` input: the action builds enja from its own checkout (the default path for consumers)
       - name: good.html passes
         uses: ./
         with:
           url: tests/fixtures/pages/good.html
           screenshots: "false"
-          package: ${{ runner.temp }}/tgz/${{ needs.pack.outputs.file }}
           report-name: enja-report-good
 
   bad:

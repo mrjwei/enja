@@ -34,9 +34,12 @@ inputs:
     required: false
     default: "true"
   package:
-    description: What to install for the enja CLI (npm spec or path to a tarball).
+    description: >-
+      What to install for the enja CLI (npm spec or path to a tarball). Empty (the default) builds enja from
+      this action's own checkout, so the CLI always matches the ref in `uses:`. enja is not published to npm yet:
+      do not set this to a bare package name.
     required: false
-    default: enja
+    default: ""
   node-version:
     description: Node.js version.
     required: false
@@ -74,15 +77,23 @@ runs:
       env:
         PACKAGE: ${{ inputs.package }}
         A11Y: ${{ inputs.a11y }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
         dir="$RUNNER_TEMP/enja"
         mkdir -p "$dir"
         peers=(playwright)
         [ "$A11Y" = "true" ] && peers+=(@axe-core/playwright)
-        # Resolve a relative tarball/path against the caller's workspace, not the temp dir.
-        spec="$PACKAGE"
-        if [ -e "$PACKAGE" ]; then spec="$(cd "$(dirname "$PACKAGE")" && pwd)/$(basename "$PACKAGE")"; fi
+        if [ -z "$PACKAGE" ]; then
+          # Build from the action's own checkout (prepack runs the tsup build); never fetch a registry name.
+          (cd "$ACTION_PATH" && npm ci --no-audit --no-fund && npm pack --silent --pack-destination "$dir" > "$dir/pack.log")
+          spec="$dir/$(tail -n 1 "$dir/pack.log")"
+        elif [ -e "$PACKAGE" ]; then
+          # Resolve a relative tarball/path against the caller's workspace, not the temp dir.
+          spec="$(cd "$(dirname "$PACKAGE")" && pwd)/$(basename "$PACKAGE")"
+        else
+          spec="$PACKAGE"
+        fi
         npm install --prefix "$dir" --no-audit --no-fund "$spec" "${peers[@]}"
         echo "bin=$dir/node_modules/.bin/enja" >> "$GITHUB_OUTPUT"
         echo "playwright=$(node -p "require('$dir/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"

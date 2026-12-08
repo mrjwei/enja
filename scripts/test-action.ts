@@ -12,6 +12,10 @@ const action = yaml.load(fs.readFileSync(path.join(ROOT, "action.yml"), "utf8"))
 assert.equal(action.runs.using, "composite");
 assert.equal(action.inputs.url.required, true);
 for (const o of ["exit-code", "report-json", "report-html"]) assert.ok(action.outputs[o], o);
+// enja is not on npm: the default must build from the action's checkout, never install a registry name
+assert.equal(action.inputs.package.default, "", "package defaults to building from the action checkout");
+const installStep = action.runs.steps.find((s: any) => s.id === "install");
+assert.ok(String(installStep.run).includes('-z "$PACKAGE"') && installStep.env.ACTION_PATH, "install step builds from github.action_path when package is empty");
 const checkStep = action.runs.steps.find((s: any) => s.id === "check");
 assert.ok(String(checkStep.run).includes("run-check.sh"));
 for (const input of Object.keys(action.inputs)) {
