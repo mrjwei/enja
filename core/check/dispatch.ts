@@ -164,12 +164,58 @@ async function runText(rule: PackRule, ctx: DispatchContext): Promise<Finding[]>
   return out;
 }
 
+/**
+ * interaction params: selector (required) and action:
+ *  - focus | click | hover (default focus): then expect_selector must be visible
+ *  - ime-enter: dispatch compositionstart on the match, press Enter, and require that no
+ *    submit event fired and the URL did not change
+ *  - normalize: type `input` into every match, blur, and require the value not to match
+ *    `reject_pattern` (e.g. full-width digits)
+ */
 async function runInteraction(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
   const selector = requireParam<string>(rule, "selector");
   const action = param<string>(rule, "action") ?? "focus";
+  const targets = ctx.page.locator(selector);
+  const count = await targets.count();
+  if (count === 0) return [finding(rule, ctx, selector, `${rule.title}: no element matches "${selector}"`)];
+
+  if (action === "ime-enter") {
+    const target = targets.first();
+    await ctx.page.evaluate(() => {
+      const w = window as unknown as { __dsbSubmits?: number };
+      w.__dsbSubmits = 0;
+      document.addEventListener("submit", () => { w.__dsbSubmits = (w.__dsbSubmits ?? 0) + 1; }, true);
+    });
+    const before = ctx.page.url();
+    await target.focus();
+    await target.dispatchEvent("compositionstart");
+    await ctx.page.keyboard.press("Enter");
+    await target.dispatchEvent("compositionend");
+    const submits = await ctx.page.evaluate(() => (window as unknown as { __dsbSubmits?: number }).__dsbSubmits ?? 0);
+    const navigated = ctx.page.url() !== before;
+    return submits > 0 || navigated
+      ? [finding(rule, ctx, selector, `${rule.title}: Enter during IME composition ${navigated ? "navigated" : "submitted the form"}`, { observed: navigated ? "navigation" : `${submits} submit(s)`, expected: "no submit" })]
+      : [];
+  }
+
+  if (action === "normalize") {
+    const input = requireParam<string>(rule, "input");
+    const reject = new RegExp(requireParam<string>(rule, "reject_pattern"), "u");
+    const out: Finding[] = [];
+    for (let i = 0; i < count; i++) {
+      const el = targets.nth(i);
+      await el.fill(input);
+      await el.blur();
+      const value = await el.inputValue();
+      if (reject.test(value)) {
+        out.push(finding(rule, ctx, `${selector} [${i}]`, `${rule.title}: full-width input was not normalised`, { observed: value, expected: "half-width value" }));
+      }
+    }
+    return out;
+  }
+
   const expect = requireParam<string>(rule, "expect_selector");
-  const target = ctx.page.locator(selector).first();
-  if ((await target.count()) === 0) return [finding(rule, ctx, selector, `${rule.title}: no element matches "${selector}"`)];
+  const target = targets.first();
   if (action === "click") await target.click();
   else if (action === "hover") await target.hover();
   else await target.focus();

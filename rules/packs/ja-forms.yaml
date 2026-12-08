@@ -1,4 +1,4 @@
-# Static DOM checks for Japanese forms. Behavioural checks (IME Enter, normalisation) arrive in a later pack revision.
+# Japanese form rules: static DOM checks plus behavioural interaction checks (IME Enter, full-width normalisation).
 name: ja-forms
 rules:
   - id: ja-form-name-needs-furigana
@@ -63,6 +63,58 @@ rules:
         selector: 'input[name*="birth" i], input[autocomplete^="bday"]'
         requires: 'select[name*="era" i], [data-era]'
         or_text: '和暦|西暦'
+    sources:
+      - title: Digital Agency Design System (DADS)
+        type: government-guideline
+        url: https://design.digital.go.jp/dads/
+  - id: ja-form-ime-enter-no-submit
+    title: Enter during IME composition does not submit the form
+    title_ja: IME変換中のEnterでフォームを送信しない
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: interaction
+      params:
+        selector: 'form input[type="text"]'
+        action: ime-enter
+    sources:
+      - title: Digital Agency Design System (DADS)
+        type: government-guideline
+        url: https://design.digital.go.jp/dads/
+  - id: ja-form-phone-normalizes-fullwidth
+    title: Phone fields normalise full-width input on blur
+    title_ja: 電話番号欄は全角入力をフォーカス離脱時に半角へ変換する
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: interaction
+      params:
+        selector: 'input[type="tel"], input[name*="phone" i]'
+        action: normalize
+        input: "０３ー１２３４ー５６７８"
+        reject_pattern: "[０-９ー－−‐]"
+    sources:
+      - title: Digital Agency Design System (DADS)
+        type: government-guideline
+        url: https://design.digital.go.jp/dads/
+  - id: ja-form-bank-normalizes-fullwidth
+    title: Bank account fields normalise full-width input on blur
+    title_ja: 口座番号欄は全角入力をフォーカス離脱時に半角へ変換する
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    guardrail_id: japanese-ime-and-form-ergonomics
+    check:
+      kind: interaction
+      params:
+        selector: 'input[name*="bank" i], input[name*="account" i]'
+        action: normalize
+        input: "１２３４５６７"
+        reject_pattern: "[０-９]"
     sources:
       - title: Digital Agency Design System (DADS)
         type: government-guideline
