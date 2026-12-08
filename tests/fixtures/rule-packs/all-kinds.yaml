@@ -1,0 +1,50 @@
+name: all-kinds
+rules:
+  - id: pk-dom-heading-marker
+    title: Heading carries a data-marker attribute
+    title_ja: 見出しに data-marker 属性を付ける
+    severity: should
+    locales: [both]
+    surface_scope: both
+    check: { kind: dom, params: { selector: h1, attribute: data-marker } }
+    sources: [{ title: Fixture, type: community-spec }]
+  - id: pk-text-ascii-colon
+    title: No ASCII colon after Japanese text
+    title_ja: 日本語の直後に半角コロンを置かない
+    severity: avoid
+    locales: [ja]
+    surface_scope: both
+    check: { kind: text, params: { pattern: "[ぁ-んァ-ヶ一-龠]:" } }
+    sources: [{ title: Fixture, type: community-spec }]
+  - id: pk-interaction-focus-reveals
+    title: Focusing the heading reveals a hint
+    title_ja: 見出しにフォーカスするとヒントが表示される
+    severity: should
+    locales: [en]
+    surface_scope: both
+    check: { kind: interaction, params: { selector: h1, action: focus, expect_selector: "#hint" } }
+    sources: [{ title: Fixture, type: community-spec }]
+  - id: pk-axe-contrast
+    title: Text meets contrast minimum
+    title_ja: テキストのコントラストを満たす
+    severity: must
+    locales: [both]
+    surface_scope: both
+    check: { kind: axe, params: { rules: [color-contrast] } }
+    sources: [{ title: WCAG 2.2, type: normative-standard }]
+  - id: pk-snapshot-break-all
+    title: No word-break break-all on Japanese prose
+    title_ja: 日本語本文に break-all を使わない
+    severity: must
+    locales: [ja]
+    surface_scope: both
+    check: { kind: snapshot, params: { rule: ja-break-all } }
+    sources: [{ title: JLReq, type: w3c-note-or-guide }]
+  - id: pk-manual-review
+    title: One primary action per view
+    title_ja: 画面ごとに主要アクションは一つ
+    severity: should
+    locales: [both]
+    surface_scope: both
+    check: { kind: manual }
+    sources: [{ title: Fixture, type: community-spec }]

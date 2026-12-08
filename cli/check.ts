@@ -15,6 +15,8 @@ import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-htm
 import type { StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
+import { dispatchRules, type ManualItem } from "../core/check/dispatch.js";
+import { loadPacks, type PackRule } from "../core/rules/load.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,6 +35,8 @@ export interface CheckOptions {
   screenshots?: boolean;
   /** Run axe-core (WCAG 2.2 AA) in the same session and merge its violations. */
   a11y?: boolean;
+  /** Rule packs (built-in ids or file paths) whose rules run per locale in the same session. */
+  rulePacks?: string[];
 }
 
 export interface CheckResult {
@@ -42,6 +46,8 @@ export interface CheckResult {
   snapshots: Partial<Record<"en" | "ja", StyleSnapshot>>;
   screenshots: Partial<Record<"en" | "ja", string>>;
   findings: Finding[];
+  /** Manual-kind rules to review by hand; never counted as findings or passes. */
+  manual: ManualItem[];
   summary: { must: number; should: number; may: number; total: number };
 }
 
@@ -83,12 +89,20 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const screenshots: CheckResult["screenshots"] = {};
     const shoot = options.screenshots ?? false;
     const a11y = options.a11y ?? false;
+    const packRules: PackRule[] = options.rulePacks?.length ? loadPacks(options.rulePacks) : [];
+    const packFindings: Finding[] = [];
+    const manual: ManualItem[] = [];
     const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
     const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
       const r = await snapshotAt(page, u, shoot, a11y, forceLang);
       const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
+      if (packRules.length) {
+        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds });
+        packFindings.push(...d.findings);
+        manual.push(...d.manual);
+      }
       if (r.axe) axeByLocale[locale] = axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails);
     };
     const mode = options.mode;
@@ -113,6 +127,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       findings.push(...runPairRules(snapshots.en, snapshots.ja, { guardrails, thresholds, rules: ALL_PAIR_RULES }));
     }
     for (const f of Object.values(axeByLocale)) if (f) findings.push(...f);
+    findings.push(...packFindings);
     const count = (s: string) => findings.filter((f) => f.severity === s).length;
     return {
       url,
@@ -121,6 +136,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       snapshots,
       screenshots,
       findings,
+      manual,
       summary: { must: count("must"), should: count("should"), may: count("may"), total: findings.length },
     };
   } finally {
@@ -134,6 +150,7 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   let out = "dsb-report.json";
   let screenshots = true;
   let a11y = false;
+  const rulePacks: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -148,12 +165,13 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--out") out = next();
     else if (a === "--no-screenshots") screenshots = false;
     else if (a === "--a11y") a11y = true;
+    else if (a === "--rule-pack") rulePacks.push(next());
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (!url) url = a;
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode, screenshots, a11y }, out };
+  return { options: { url, mode, screenshots, a11y, rulePacks }, out };
 }
 
 const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -163,6 +181,7 @@ const HELP = `Usage: dsb check <url|file> [--ja-url <url> | --lang-param <name> 
   --set-lang           Load <url> twice and force <html lang> to en / ja
   --out <file>         JSON report path (default: dsb-report.json); the HTML report is written beside it
   --a11y               Also run axe-core (WCAG 2.2 AA) per locale; violations join the findings as axe:<rule>
+  --rule-pack <ref>    Also run a rule pack (built-in id or .yaml/.json path); repeatable. manual rules are listed, not judged
   --no-screenshots     Skip screenshots (HTML report has the findings table only)
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;
@@ -177,6 +196,7 @@ async function main() {
     locales: result.locales,
     summary: result.summary,
     findings: result.findings,
+    manual: result.manual,
   };
   fs.writeFileSync(parsed.out, JSON.stringify(report, null, 2) + "\n");
   const htmlPath = parsed.out.replace(/\.json$/i, "") + ".html";
