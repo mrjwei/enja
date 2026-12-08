@@ -115,7 +115,7 @@ const L = {
 
 const num = (n: number) => String(Math.round(n * 1000) / 1000);
 const range = (r: Range | number, unit: string, lang: Lang) => {
-  const u = unit === "px" || unit === "x" ? unit : "";
+  const u = unit === "px" || unit === "x" || unit === "%" ? unit : "";
   if (typeof r === "number") return `${L.median[lang]} ${num(r)}${u}`;
   const rng = r.lo !== undefined && r.hi !== undefined ? ` (${L.range[lang]} ${num(r.lo)}–${num(r.hi)}${u})` : "";
   return `${L.median[lang]} ${num(r.mid)}${u}${rng}`;

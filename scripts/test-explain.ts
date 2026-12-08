@@ -27,6 +27,12 @@ const explain = (...args: string[]) =>
   assert.match(r.stdout, /中央値 1\.2 \(範囲 1\.2–1\.2\)/);
   assert.match(r.stdout, /ガードレール: /);
 }
+// Share statistics carry their % unit
+{
+  const r = explain("font.letterSpacing.heading");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /EN median 44\.2% \(range 41\.1–48\.8%\)/);
+}
 // Rule id, EN and JA
 {
   const en = explain("ja-heading-leading-too-tight");
