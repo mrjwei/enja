@@ -1,0 +1,149 @@
+name: enja check
+description: Audit a page against the EN/JA design guardrails and upload the JSON and HTML reports.
+author: enja
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  url:
+    description: URL or local file path of the page to check (the English page when ja-url is set).
+    required: true
+  ja-url:
+    description: Japanese version of the page.
+    required: false
+  lang-param:
+    description: Query parameter that switches language (loads url with ?<name>=en and ?<name>=ja).
+    required: false
+  set-lang:
+    description: Load url twice and force <html lang> to en and ja.
+    required: false
+    default: "false"
+  manifest:
+    description: Path to a project-guardrails.yaml (its rule_packs and exceptions apply).
+    required: false
+  rule-packs:
+    description: Extra rule packs, comma or newline separated (built-in ids or .yaml/.json paths).
+    required: false
+  a11y:
+    description: Also run axe-core (WCAG 2.2 AA) per locale.
+    required: false
+    default: "false"
+  screenshots:
+    description: Embed screenshots in the HTML report.
+    required: false
+    default: "true"
+  package:
+    description: >-
+      What to install for the enja CLI (npm spec or path to a tarball). Empty (the default) builds enja from
+      this action's own checkout, so the CLI always matches the ref in `uses:`. enja is not published to npm yet:
+      do not set this to a bare package name.
+    required: false
+    default: ""
+  node-version:
+    description: Node.js version.
+    required: false
+    default: "22"
+  working-directory:
+    description: Directory to run in (relative file paths in url, manifest and rule-packs resolve against it).
+    required: false
+    default: .
+  report-name:
+    description: Name of the uploaded artifact.
+    required: false
+    default: enja-report
+
+outputs:
+  exit-code:
+    description: Exit code of enja check (0 clean, 1 must findings, 2 usage error).
+    value: ${{ steps.check.outputs.exit-code }}
+  report-json:
+    description: Path to the JSON report.
+    value: ${{ steps.check.outputs.report-json }}
+  report-html:
+    description: Path to the HTML report.
+    value: ${{ steps.check.outputs.report-html }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install enja and its browser peers
+      id: install
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        A11Y: ${{ inputs.a11y }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/enja"
+        mkdir -p "$dir"
+        peers=(playwright)
+        [ "$A11Y" = "true" ] && peers+=(@axe-core/playwright)
+        if [ -z "$PACKAGE" ]; then
+          # Build from the action's own checkout (prepack runs the tsup build); never fetch a registry name.
+          (cd "$ACTION_PATH" && npm ci --no-audit --no-fund && npm pack --silent --pack-destination "$dir" > "$dir/pack.log")
+          spec="$dir/$(tail -n 1 "$dir/pack.log")"
+        elif [ -e "$PACKAGE" ]; then
+          # Resolve a relative tarball/path against the caller's workspace, not the temp dir.
+          spec="$(cd "$(dirname "$PACKAGE")" && pwd)/$(basename "$PACKAGE")"
+        else
+          spec="$PACKAGE"
+        fi
+        npm install --prefix "$dir" --no-audit --no-fund "$spec" "${peers[@]}"
+        echo "bin=$dir/node_modules/.bin/enja" >> "$GITHUB_OUTPUT"
+        echo "playwright=$(node -p "require('$dir/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Chromium
+      id: browsers
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: enja-chromium-${{ runner.os }}-${{ steps.install.outputs.playwright }}
+
+    - name: Install Chromium
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.browsers.outputs.cache-hit }}
+      run: |
+        set -euo pipefail
+        pw="$RUNNER_TEMP/enja/node_modules/.bin/playwright"
+        if [ "$CACHE_HIT" = "true" ]; then "$pw" install-deps chromium; else "$pw" install --with-deps chromium; fi
+
+    - name: Run enja check
+      id: check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ENJA_BIN: ${{ steps.install.outputs.bin }}
+        REPORT_DIR: ${{ runner.temp }}/enja-report
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_JA_URL: ${{ inputs.ja-url }}
+        INPUT_LANG_PARAM: ${{ inputs.lang-param }}
+        INPUT_SET_LANG: ${{ inputs.set-lang }}
+        INPUT_MANIFEST: ${{ inputs.manifest }}
+        INPUT_RULE_PACKS: ${{ inputs.rule-packs }}
+        INPUT_A11Y: ${{ inputs.a11y }}
+        INPUT_SCREENSHOTS: ${{ inputs.screenshots }}
+      run: ${{ github.action_path }}/action/run-check.sh
+
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.report-name }}
+        path: ${{ runner.temp }}/enja-report/
+        if-no-files-found: warn
+
+    - name: Fail when enja check did
+      if: always() && steps.check.outputs.exit-code != '' && steps.check.outputs.exit-code != '0'
+      shell: bash
+      env:
+        CODE: ${{ steps.check.outputs.exit-code }}
+      run: |
+        echo "enja check exited with $CODE (see the uploaded report)" >&2
+        exit "$CODE"

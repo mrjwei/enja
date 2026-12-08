@@ -45,6 +45,10 @@ jobs:
         timeout-minutes: 5
         run: npm run test:cli-check
 
+      - name: action run-check.sh - good.html exits 0, bad.html exits 1
+        timeout-minutes: 3
+        run: npm run test:action
+
       - name: ja-form fixtures - good clears, bad triggers
         timeout-minutes: 2
         run: npm run test:ja-form-fixtures
