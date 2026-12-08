@@ -27,3 +27,6 @@ export const assetPath = (...parts: string[]) => path.join(assetRoot(), ...parts
 export const readAssetJson = <T = unknown>(...parts: string[]): T => JSON.parse(fs.readFileSync(assetPath(...parts), "utf8")) as T;
 
 export const builtinPackPath = (id: string) => assetPath("rules", "packs", `${id}.yaml`);
+
+/** Guardrail cards and rule packs live in the public repo; reports and `explain` link there instead of to local files. */
+export const REPO_BLOB_URL = "https://github.com/mrjwei/enja/blob/main/";

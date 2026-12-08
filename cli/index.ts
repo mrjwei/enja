@@ -4,12 +4,13 @@
  *   init     scaffold a project-guardrails manifest
  *   layer    export tokens and DESIGN.md from a manifest
  *   check    audit a page against the guardrails
- *   explain  show a guardrail or rule in full (P5-6)
+ *   explain  show the evidence behind a token or rule
  */
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import pkg from "../package.json" with { type: "json" };
 import { checkMain } from "./check.js";
+import { explainMain } from "./explain.js";
 import { initMain } from "./init.js";
 import { runLayerCli } from "./layer.js";
 
@@ -18,16 +19,11 @@ interface Command {
   run: (argv: string[]) => number | Promise<number>;
 }
 
-const notYet = (name: string) => (): number => {
-  console.error(`enja ${name} is not available yet.`);
-  return 2;
-};
-
 export const COMMANDS: Record<string, Command> = {
   init: { summary: "Scaffold a project-guardrails.yaml for this project", run: initMain },
   layer: { summary: "Export DESIGN.md and tokens from a project-guardrails.yaml", run: runLayerCli },
   check: { summary: "Audit a page against the EN/JA guardrails", run: checkMain },
-  explain: { summary: "Explain a guardrail or rule", run: notYet("explain") },
+  explain: { summary: "Explain a guardrail or rule", run: explainMain },
 };
 
 export const helpText = () =>
