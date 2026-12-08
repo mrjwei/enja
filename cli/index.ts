@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+/**
+ * enja <command>
+ *   init     scaffold a project-guardrails manifest (P5-5)
+ *   layer    export tokens and DESIGN.md from a manifest
+ *   check    audit a page against the guardrails
+ *   explain  show a guardrail or rule in full (P5-6)
+ */
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import pkg from "../package.json" with { type: "json" };
+import { checkMain } from "./check.js";
+import { runLayerCli } from "./layer.js";
+
+interface Command {
+  summary: string;
+  run: (argv: string[]) => number | Promise<number>;
+}
+
+const notYet = (name: string) => (): number => {
+  console.error(`enja ${name} is not available yet.`);
+  return 2;
+};
+
+export const COMMANDS: Record<string, Command> = {
+  init: { summary: "Scaffold a project-guardrails.yaml for this project", run: notYet("init") },
+  layer: { summary: "Export DESIGN.md and tokens from a project-guardrails.yaml", run: runLayerCli },
+  check: { summary: "Audit a page against the EN/JA guardrails", run: checkMain },
+  explain: { summary: "Explain a guardrail or rule", run: notYet("explain") },
+};
+
+export const helpText = () =>
+  `Usage: enja <command> [options]
+
+Commands:
+${Object.entries(COMMANDS)
+  .map(([name, c]) => `  ${name.padEnd(8)} ${c.summary}`)
+  .join("\n")}
+
+Options:
+  -h, --help       Show help (also: enja <command> --help)
+  -v, --version    Print the version`;
+
+/** Dispatch argv (without node and script) and return the exit code. Unknown command: 2. */
+export async function main(argv: string[]): Promise<number> {
+  const [cmd, ...rest] = argv;
+  if (cmd === undefined || cmd === "-h" || cmd === "--help" || cmd === "help") {
+    console.log(helpText());
+    return cmd === undefined ? 2 : 0;
+  }
+  if (cmd === "-v" || cmd === "--version") {
+    console.log(pkg.version);
+    return 0;
+  }
+  const command = Object.hasOwn(COMMANDS, cmd) ? COMMANDS[cmd] : undefined;
+  if (!command) {
+    console.error(`Unknown command "${cmd}".\n\n${helpText()}`);
+    return 2;
+  }
+  try {
+    return await command.run(rest);
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : e);
+    return 2;
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
+}

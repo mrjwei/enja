@@ -278,9 +278,13 @@ const HELP = `Usage: enja check <url|file> [--ja-url <url> | --lang-param <name>
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;
 
-async function main() {
-  const parsed = parseArgs(process.argv.slice(2));
-  if ("help" in parsed) return void console.log(HELP);
+/** `enja check` entry; returns the process exit code (0 clean, 1 must findings). Throws on usage errors. */
+export async function checkMain(argv: string[]): Promise<number> {
+  const parsed = parseArgs(argv);
+  if ("help" in parsed) {
+    console.log(HELP);
+    return 0;
+  }
   const result = await runCheck(parsed.options);
   const report = {
     url: result.url,
@@ -311,11 +315,13 @@ async function main() {
   for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
   for (const j of result.advisory ?? []) console.log(`ADVISORY ${j.ruleId}  ${j.verdict}  ${j.rationale}`);
   console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}, ${htmlPath}`);
-  process.exitCode = result.summary.must > 0 ? 1 : 0;
+  return result.summary.must > 0 ? 1 : 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((e) => {
+  checkMain(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  }, (e) => {
     console.error(e instanceof Error ? e.message : e);
     process.exitCode = 2;
   });
