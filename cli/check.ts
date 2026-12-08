@@ -15,7 +15,7 @@ import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-htm
 import type { StyleSnapshot } from "../core/check/snapshot.js";
 import { thresholdsFromPriors, type PriorsForChecks } from "../core/check/thresholds.js";
 import { ALL_PAIR_RULES, ALL_RULES } from "../core/check/rules/all.js";
-import { dispatchRules, type ManualItem } from "../core/check/dispatch.js";
+import { dispatchRules, ruleAppliesTo, type ManualItem } from "../core/check/dispatch.js";
 import { loadPacks, type PackRule } from "../core/rules/load.js";
 import { loadManifestRuleConfig, type ManifestException } from "../core/rules/manifest.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
@@ -105,8 +105,16 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       packRules.push(...loadPacks(cfg.rulePacks, cfg.baseDir));
     }
     if (options.rulePacks?.length) {
-      const have = new Set(packRules.map((r) => r.id));
-      packRules.push(...loadPacks(options.rulePacks).filter((r) => !have.has(r.id)));
+      const have = new Map(packRules.map((r) => [r.id, r]));
+      for (const r of loadPacks([...new Set(options.rulePacks)])) {
+        const prev = have.get(r.id);
+        if (!prev) {
+          have.set(r.id, r);
+          packRules.push(r);
+        } else if (JSON.stringify(prev) !== JSON.stringify(r)) {
+          throw new Error(`Rule id "${r.id}" from --rule-pack differs from the rule with the same id loaded from the manifest`);
+        } // an identical rule (same pack named in both places) is loaded once
+      }
     }
     const packFindings: Finding[] = [];
     const manual: ManualItem[] = [];
@@ -116,12 +124,20 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
+      const axeNative = r.axe ? axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails) : undefined;
       if (packRules.length) {
-        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds });
-        packFindings.push(...d.findings);
+        const reload = async () => {
+          await page.goto(u, { waitUntil: "load" });
+          if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
+        };
+        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds, reload });
+        // with --a11y the full axe run already reports these violations; keep one finding per axe rule + element
+        const seen = new Set((axeNative ?? []).map((f) => `${f.ruleId.slice(4)}|${f.selector}`));
+        const kindOf = new Map(packRules.map((x) => [x.id, x.check.kind]));
+        packFindings.push(...d.findings.filter((f) => !(kindOf.get(f.ruleId) === "axe" && seen.has(`${f.observed}|${f.selector}`))));
         manual.push(...d.manual);
       }
-      if (r.axe) axeByLocale[locale] = axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails);
+      if (axeNative) axeByLocale[locale] = axeNative;
     };
     const mode = options.mode;
     if (mode.kind === "single") {
@@ -139,10 +155,10 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
 
     const findings: Finding[] = [];
     // Snapshot rules a loaded pack already selects run through the pack, so they are not reported twice.
-    const packSnapshotIds = new Set(packRules.filter((r) => r.check.kind === "snapshot").map((r) => r.check.params?.rule));
-    const nativeRules = ALL_RULES.filter((r) => !packSnapshotIds.has(r.id));
-    for (const snap of Object.values(snapshots)) {
-      if (snap) findings.push(...runRules(snap, { guardrails, thresholds, rules: nativeRules }));
+    // Only for the locales the pack rule covers: a pack copy limited to ja does not run on an en page that holds a lang=ja section.
+    for (const [loc, snap] of Object.entries(snapshots) as Array<["en" | "ja", StyleSnapshot]>) {
+      const covered = new Set(packRules.filter((r) => r.check.kind === "snapshot" && ruleAppliesTo(r, loc)).map((r) => r.check.params?.rule));
+      findings.push(...runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => !covered.has(r.id)) }));
     }
     if (snapshots.en && snapshots.ja) {
       findings.push(...runPairRules(snapshots.en, snapshots.ja, { guardrails, thresholds, rules: ALL_PAIR_RULES }));
