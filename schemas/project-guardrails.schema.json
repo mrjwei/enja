@@ -130,18 +130,37 @@
       },
       "description": "Optional specific guardrail IDs from guardrails.json explicitly pinned for this project."
     },
+    "rule_packs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?:[a-z0-9]+(?:-[a-z0-9]+)*|\\.{1,2}/.+\\.(?:ya?ml|json))$"
+      },
+      "description": "Optional rule packs to enable: built-in pack ids (e.g. core, ja-forms, ja-microcopy, fintech) or local pack file paths relative to the manifest (e.g. ./rules/acme.yaml)."
+    },
     "exceptions": {
       "type": "array",
       "description": "Documented, owner-approved exceptions to individual guardrails.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["guardrail_id", "reason", "owner"],
+        "required": ["reason", "owner"],
+        "oneOf": [
+          { "required": ["guardrail_id"], "properties": { "guardrail_id": true } },
+          { "required": ["rule_id"], "properties": { "rule_id": true } }
+        ],
         "properties": {
           "guardrail_id": {
             "type": "string",
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "description": "ID of the guardrail being waived or scoped."
+            "description": "ID of the guardrail being waived or scoped. Exactly one of guardrail_id or rule_id is required."
+          },
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "ID of the executable rule (from a rule pack) being waived. Exactly one of guardrail_id or rule_id is required."
           },
           "reason": {
             "type": "string",

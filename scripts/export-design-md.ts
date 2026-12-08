@@ -36,7 +36,8 @@ const ROOT = process.cwd();
 const DEFAULT_MANIFEST_PATH = path.join("templates", "project-guardrails.yaml");
 
 export interface ManifestException {
-  guardrail_id: string;
+  guardrail_id?: string;
+  rule_id?: string;
   reason: string;
   owner: string;
   expires?: string;
@@ -278,7 +279,7 @@ export function loadAndValidateManifest(
   }
 
   for (const ex of manifest.exceptions ?? []) {
-    if (!guardrailById.has(ex.guardrail_id)) {
+    if (ex.guardrail_id !== undefined && !guardrailById.has(ex.guardrail_id)) {
       throw new Error(
         `Manifest references unknown guardrail_id "${ex.guardrail_id}" in exceptions.`
       );
@@ -312,7 +313,9 @@ export function resolveProjectGuardrails(
   const requiredCategories = new Set(manifest.required_guardrail_categories);
   const pinnedIds = new Set(manifest.pinned_guardrails ?? []);
   const exceptionMap = new Map(
-    (manifest.exceptions ?? []).map((ex) => [ex.guardrail_id, ex])
+    (manifest.exceptions ?? []).flatMap((ex) =>
+      ex.guardrail_id !== undefined ? [[ex.guardrail_id, ex] as const] : []
+    )
   );
 
   const active: GuardrailIndexEntry[] = [];
