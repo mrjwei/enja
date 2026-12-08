@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * enja <command>
- *   init     scaffold a project-guardrails manifest (P5-5)
+ *   init     scaffold a project-guardrails manifest
  *   layer    export tokens and DESIGN.md from a manifest
  *   check    audit a page against the guardrails
  *   explain  show a guardrail or rule in full (P5-6)
@@ -10,6 +10,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import pkg from "../package.json" with { type: "json" };
 import { checkMain } from "./check.js";
+import { initMain } from "./init.js";
 import { runLayerCli } from "./layer.js";
 
 interface Command {
@@ -23,7 +24,7 @@ const notYet = (name: string) => (): number => {
 };
 
 export const COMMANDS: Record<string, Command> = {
-  init: { summary: "Scaffold a project-guardrails.yaml for this project", run: notYet("init") },
+  init: { summary: "Scaffold a project-guardrails.yaml for this project", run: initMain },
   layer: { summary: "Export DESIGN.md and tokens from a project-guardrails.yaml", run: runLayerCli },
   check: { summary: "Audit a page against the EN/JA guardrails", run: checkMain },
   explain: { summary: "Explain a guardrail or rule", run: notYet("explain") },
