@@ -67,21 +67,22 @@ function requireParam<T>(rule: PackRule, key: string): T {
 /** Text of every text node grouped by its nearest lang, so text rules can be applied per language. */
 export async function extractText(page: Page, scope = "body"): Promise<TextChunk[]> {
   return page.evaluate((sel) => {
-    const root = document.querySelector(sel);
-    if (!root) return [];
+    const roots = Array.from(document.querySelectorAll(sel));
     const out: Array<{ lang: string; text: string; selector: string }> = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const text = (n.textContent ?? "").trim();
-      const el = n.parentElement;
-      if (!text || !el || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(el.tagName)) continue;
-      // inline path building: a named inner helper would pull tsx's __name into the page context
-      const parts: string[] = [];
-      for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) {
-        const same = e.parentElement ? Array.from(e.parentElement.children).filter((c) => c.tagName === e!.tagName) : [e];
-        parts.unshift(e.tagName.toLowerCase() + (same.length > 1 ? ":nth-of-type(" + (same.indexOf(e) + 1) + ")" : ""));
+    for (const root of roots) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const text = (n.textContent ?? "").trim();
+        const el = n.parentElement;
+        if (!text || !el || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(el.tagName)) continue;
+        // inline path building: a named inner helper would pull tsx's __name into the page context
+        const parts: string[] = [];
+        for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) {
+          const same = e.parentElement ? Array.from(e.parentElement.children).filter((c) => c.tagName === e!.tagName) : [e];
+          parts.unshift(e.tagName.toLowerCase() + (same.length > 1 ? ":nth-of-type(" + (same.indexOf(e) + 1) + ")" : ""));
+        }
+        out.push({ lang: el.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? "", text, selector: parts.join(" > ") });
       }
-      out.push({ lang: el.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? "", text, selector: parts.join(" > ") });
     }
     return out;
   }, scope);
@@ -101,6 +102,7 @@ interface DomProblem {
  * dom params: selector (required) plus any of
  *  - attribute: each match must have it non-empty (attribute_equals: and it must equal this value)
  *  - pattern_accepts: each match's `pattern` attribute must fully match every sample string
+ *  - text_matches: each match's text must match this regex
  *  - requires: when something matches, this selector must also exist in the document
  *    (or_text: regex alternatively satisfied by the text of the match's fieldset/form)
  *  - forbidden: any match is a finding
@@ -112,6 +114,7 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
     attribute: param<string>(rule, "attribute"),
     equals: param<string>(rule, "attribute_equals"),
     samples: param<string[]>(rule, "pattern_accepts"),
+    textMatches: param<string>(rule, "text_matches"),
     requires: param<string>(rule, "requires"),
     orText: param<string>(rule, "or_text"),
     forbidden: param<boolean>(rule, "forbidden") ?? false,
@@ -120,7 +123,7 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
     const out: Array<{ selector: string; problem: string }> = [];
     const els = Array.from(document.querySelectorAll(a.selector));
     if (!els.length) {
-      const bare = !a.attribute && !a.samples && !a.requires && !a.forbidden;
+      const bare = !a.attribute && !a.samples && !a.requires && !a.forbidden && !a.textMatches;
       return bare ? [{ selector: a.selector, problem: 'no element matches "' + a.selector + '"' }] : out;
     }
     const required = a.requires ? document.querySelector(a.requires) : null;
@@ -131,6 +134,9 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
         const v = (el.getAttribute(a.attribute) ?? "").trim();
         if (v === "") out.push({ selector: name, problem: "missing " + a.attribute });
         else if (a.equals !== undefined && v !== a.equals) out.push({ selector: name, problem: a.attribute + '="' + v + '", expected "' + a.equals + '"' });
+      }
+      if (a.textMatches && !new RegExp(a.textMatches, "u").test((el.textContent ?? "").trim())) {
+        out.push({ selector: name, problem: 'text "' + (el.textContent ?? "").trim() + '" does not match /' + a.textMatches + "/" });
       }
       if (a.samples) {
         const pat = el.getAttribute("pattern");

@@ -89,6 +89,15 @@ try {
   assert.ok(mcIds.includes("ja-microcopy-glossary-variants") && mcIds.includes("ja-microcopy-desu-masu-consistency"), `ja-microcopy-bad.html triggers both rules (${mcIds})`);
   assert.equal(mcGood.report.findings.length, 0, `ja-microcopy-good.html is clean (${JSON.stringify(mcGood.report.findings)})`);
   assert.equal(mcGood.report.manual.length, 0, "textlint is installed, so nothing is left needs-review");
+  // Domain packs: every rule fails on <pack>-bad.html and none fire on <pack>-good.html
+  const { loadPack } = await import("../core/rules/load.js");
+  for (const pack of ["fintech", "healthcare", "public-sector", "data-saas"]) {
+    const bad = await formRun(`${pack}-bad.html`, `${pack}-bad.json`, pack);
+    const good = await formRun(`${pack}-good.html`, `${pack}-good.json`, pack);
+    const fired = new Set(bad.report.findings.map((f: { ruleId: string }) => f.ruleId));
+    for (const r of loadPack(pack).rules) assert.ok(fired.has(r.id), `${pack}-bad.html triggers ${r.id}`);
+    assert.equal(good.report.findings.length, 0, `${pack}-good.html is clean (${JSON.stringify(good.report.findings)})`);
+  }
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");

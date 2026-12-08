@@ -30,6 +30,7 @@ export interface PackRule {
   locales: RuleLocale[];
   surface_scope: "web-app" | "marketing" | "both";
   guardrail_id?: string;
+  playbook?: { id: string; section: string };
   check: { kind: CheckKind; params?: Record<string, unknown> };
   sources: RuleSource[];
 }

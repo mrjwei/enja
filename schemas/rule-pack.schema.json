@@ -49,6 +49,24 @@
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
           "description": "Guardrail card this rule implements, if any."
         },
+        "playbook": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "section"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "description": "Playbook file name without extension under playbooks/."
+            },
+            "section": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text of the playbook heading the rule comes from."
+            }
+          },
+          "description": "Playbook section this rule was derived from, if any."
+        },
         "check": {
           "type": "object",
           "additionalProperties": false,
