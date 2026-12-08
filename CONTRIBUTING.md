@@ -26,6 +26,8 @@ Thank you for helping keep this bilingual EN/JA design system knowledge base acc
 
 ## 2. Adding or Updating a Benchmark Card
 
+> **The catalogue is frozen except for two cases.** `enja` is a layer-and-check tool, not a directory of design systems. New benchmark cards are accepted only if they add a `cjk-ja` system, or add measured tokens (CSS values from public docs or Storybooks) that feed `locales/en-ja-token-priors.json`. Cards that only add another Latin-script system will be declined.
+
 1. Create `benchmarks/<id>/BENCHMARK.md` (where `<id>` matches the `id` field in YAML frontmatter).
 2. Validate your frontmatter fields against [`schemas/benchmark.schema.json`](./schemas/benchmark.schema.json):
    - Required fields: `id`, `name`, `name_ja`, `organization`, `organization_ja`, `url`, `status`, `last_verified` (`YYYY-MM-DD`), `provenance`, `industry`, `sub_sector`, `ui_archetypes`, `layers_covered`, `scripts`, `a11y_bar`, `summary_en` (20–320 chars), `summary_ja` (10–200 chars), `keywords_ja` (3–6 items).

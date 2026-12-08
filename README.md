@@ -4,11 +4,44 @@
 
 > Formerly "Design System Benchmarks". The npm package, CLI command and GitHub repo are all named `enja`.
 
-An open-source, Git-backed knowledge base and executable EN↔JA design harness of **92 vetted global and Japanese design system benchmarks**, **26 clean-room atomic guardrail cards**, **5 domain & localization playbooks**, **6 ecosystem directories**, **drop-in Stylelint/Playwright audit templates**, and a **deterministic `DESIGN.md` + W3C DTCG 2025.10 token exporter**—serving both human designers (Obsidian-compatible Markdown + static web gallery) and AI coding/design agents (`SKILL.md` progressive disclosure).
+**Make your design system read right in Japanese, and keep it one system in both languages.**
+
+`enja` takes the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Colour, radius and spacing stay yours. Then it checks the rendered page in English and Japanese and tells you what drifted.
+
+### Before / after
+
+Same brand, same tokens. The Japanese layer is a `:lang(ja)` block that overrides a handful of properties (values from the exporter's golden output):
+
+| Property | Base (EN) | `:lang(ja)` layer | Why |
+| :--- | :--- | :--- | :--- |
+| Heading `line-height` | `1.16` | `1.4` | Kanji need vertical room; tight Latin leading makes strokes collide |
+| Body `line-height` | `1.5` | `1.7` | Dense kanji prose reads better with more leading |
+| Heading `letter-spacing` | `-0.02rem` | `0` | Negative tracking squeezes full-width glyphs |
+| `line-break` | (default) | `strict` | Keeps 禁則処理 rules for small kana and punctuation |
+| Colour, radius, spacing | yours | unchanged | One system, two scripts |
+
+Every override carries its evidence; run `npx enja explain <token-path>` to see it.
+
+### Quick start
+
+```bash
+npx enja init                                   # detect your tokens, answer 3 questions, write the layer
+npx enja check http://localhost:3000            # audit the rendered page in EN and JA (needs `npm i -D playwright`)
+npx enja explain ja-heading-leading-too-tight   # see the evidence behind a rule
+```
+
+More commands, flags and CI usage are under [Start a Project](#start-a-project-init--layer--check--explain) below. For AI coding agents, install the skill with `npx skills add mrjwei/enja`.
+
+### When not to use this
+
+- You want a **catalogue of design systems or visual inspiration**. Try aidesign.guide or awesome-design-md-jp instead.
+- You want **generic "anti-slop" checks** for AI-generated UI that aren't about Japanese. Try impeccable.
+- Your product is **English-only** and will stay that way. The layer and the JA rules won't do anything for you.
+- You want **brand or visual design decisions**. `enja` never changes your colours or components; it only adapts script-dependent typography and checks the result.
 
 ---
 
-## Snapshot at a Glance
+## Evidence Library (Snapshot at a Glance)
 
 - **92 Design System Benchmarks** (`76` `active`, `6` `figma-only`, `4` `restricted`, `6` `archived`; **8** with live-verified `ai_readiness` metadata for MCP, Agent Skills, `llms.txt`, DTCG tokens, and `DESIGN.md`)
 - **26 Clean-Room Executable Guardrails** ([`guardrails/`](./guardrails/) + [`guardrails.json`](./guardrails.json)) across 6 categories (`hierarchy-and-layout`, `typography-and-cjk`, `color-and-contrast`, `forms-and-validation`, `accessibility-and-aria`, `usability-and-feedback`), queryable via `npm run query:guardrails`
