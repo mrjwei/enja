@@ -19,7 +19,7 @@ import { dispatchRules, ruleAppliesTo, type ManualItem } from "../core/check/dis
 import { loadPacks, type PackRule } from "../core/rules/load.js";
 import { loadManifestRuleConfig, type ManifestException } from "../core/rules/manifest.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
-import { anthropicClient, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
+import { anthropicClient, JUDGE_MAX_HEIGHT, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -80,16 +80,32 @@ function withParam(url: string, name: string, value: string): string {
   return u.href;
 }
 
-async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, forceLang?: string) {
+async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, judge: boolean, forceLang?: string) {
   await page.goto(url, { waitUntil: "load" });
   if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
   const snapshot = (await page.evaluate(collectorScript())) as StyleSnapshot;
   const screenshot = shoot ? `data:image/png;base64,${(await page.screenshot({ fullPage: true })).toString("base64")}` : undefined;
+  // The judge gets its own top-of-page JPEG: a full-page PNG of a long page exceeds the API image limits.
+  let judgeShot: string | undefined;
+  if (judge) {
+    const { w, h } = await page.evaluate(() => ({ w: document.documentElement.clientWidth, h: document.documentElement.scrollHeight }));
+    const clip = { x: 0, y: 0, width: Math.max(1, w), height: Math.max(1, Math.min(h, JUDGE_MAX_HEIGHT)) };
+    judgeShot = `data:image/jpeg;base64,${(await page.screenshot({ fullPage: true, clip, type: "jpeg", quality: 80 })).toString("base64")}`;
+  }
   const axe = a11y ? (await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()).violations : undefined;
-  return { snapshot, screenshot, axe };
+  return { snapshot, screenshot, judgeShot, axe };
 }
 
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
+  const { result, judgeInput } = await collect(options);
+  if (!judgeInput) return result;
+  // Runs after Chromium has closed, so a slow judge never holds the browser open.
+  const advisory = await runJudge({ ...judgeInput, client: options.judgeClient ?? anthropicClient() });
+  const { compliance, summary, ...rest } = result;
+  return { ...rest, advisory, ...(compliance ? { compliance } : {}), summary };
+}
+
+async function collect(options: CheckOptions): Promise<{ result: CheckResult; judgeInput?: Omit<Parameters<typeof runJudge>[0], "client"> }> {
   const readJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
   const guardrails = readJson("guardrails.json").guardrails as GuardrailRef[];
   const thresholds = thresholdsFromPriors(readJson("locales", "en-ja-token-priors.json") as PriorsForChecks);
@@ -103,6 +119,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const snapshots: CheckResult["snapshots"] = {};
     const screenshots: CheckResult["screenshots"] = {};
     const shoot = options.screenshots ?? false;
+    const judgeShots: Partial<Record<"en" | "ja", string>> = {};
     const a11y = options.a11y ?? false;
     const packRules: PackRule[] = [];
     let exceptions: ManifestException[] = [];
@@ -127,10 +144,11 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     const manual: ManualItem[] = [];
     const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
     const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
-      const r = await snapshotAt(page, u, shoot, a11y, forceLang);
+      const r = await snapshotAt(page, u, shoot, a11y, options.judge ?? false, forceLang);
       const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
+      if (r.judgeShot) judgeShots[locale] = r.judgeShot;
       const axeNative = r.axe ? axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails) : undefined;
       if (packRules.length) {
         const reload = async () => {
@@ -172,11 +190,13 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     }
     for (const f of Object.values(axeByLocale)) if (f) findings.push(...f);
     findings.push(...packFindings);
-    let advisory: Judgment[] | undefined;
-    if (options.judge) {
-      const rubrics = Object.fromEntries(guardrails.map((g) => [g.id, (g as unknown as { summary_en?: string }).summary_en ?? g.id]));
-      advisory = await runJudge({ rules: packRules.length ? packRules : loadPacks(["core"]), rubrics, screenshots, client: options.judgeClient ?? anthropicClient() });
-    }
+    const judgeInput = options.judge
+      ? {
+          rules: packRules.length ? packRules : loadPacks(["core"]),
+          rubrics: Object.fromEntries(guardrails.map((g) => [g.id, (g as unknown as { summary_en?: string }).summary_en ?? g.id])),
+          screenshots: judgeShots,
+        }
+      : undefined;
     const today = options.today ?? new Date().toISOString().slice(0, 10);
     const waivers = toWaivers(exceptions, today);
     for (const f of findings) {
@@ -189,7 +209,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     findings.push(...expiredWaiverFindings(waivers));
     const counted = findings.filter((f) => !f.waived);
     const count = (s: string) => counted.filter((f) => f.severity === s).length;
-    return {
+    const result: CheckResult = {
       url,
       mode: mode.kind,
       locales: (Object.keys(snapshots) as Array<"en" | "ja">).sort(),
@@ -197,10 +217,10 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       screenshots,
       findings,
       manual,
-      ...(advisory ? { advisory } : {}),
       ...(compliance ? { compliance } : {}),
       summary: { must: count("must"), should: count("should"), may: count("may"), total: counted.length },
     };
+    return { result, judgeInput };
   } finally {
     await browser.close();
   }

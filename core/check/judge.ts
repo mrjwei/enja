@@ -13,7 +13,7 @@ export const JUDGED_GUARDRAILS = ["hierarchy-via-multi-signal-contrast", "single
 
 export interface JudgeImage {
   locale: JudgeLocale;
-  /** PNG data URI as produced by `dsb check` screenshots. */
+  /** PNG or JPEG data URI; `dsb check` sends a top-of-page JPEG capped at JUDGE_MAX_HEIGHT. */
   dataUri: string;
 }
 
@@ -79,7 +79,7 @@ export async function runJudge(opts: {
   for (const rule of judgeableRules(opts.rules)) {
     const base = { ruleId: rule.id, guardrailId: rule.guardrail_id!, advisory: true as const, locales: images.map((i) => i.locale) };
     if (!images.length) {
-      out.push({ ...base, verdict: "unavailable", rationale: "No screenshots captured; run without --no-screenshots." });
+      out.push({ ...base, verdict: "unavailable", rationale: "No page screenshots were captured for the judge." });
       continue;
     }
     try {
@@ -92,21 +92,42 @@ export async function runJudge(opts: {
   return out;
 }
 
-/** Default client: Anthropic Messages API with vision. Needs ANTHROPIC_API_KEY; model via DSB_JUDGE_MODEL. */
+/** Tallest judge screenshot in CSS px. Taller full-page shots get downscaled by the API until they are unreadable, or rejected. */
+export const JUDGE_MAX_HEIGHT = 2400;
+/** Messages API per-image size limit. */
+export const JUDGE_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+function splitDataUri(uri: string): { mediaType: string; data: string } {
+  const m = uri.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,(.*)$/s);
+  if (!m) throw new Error("screenshot is not a base64 image data URI");
+  return { mediaType: m[1], data: m[2] };
+}
+
+/** Default client: Anthropic Messages API with vision. Needs ANTHROPIC_API_KEY; model via DSB_JUDGE_MODEL, timeout via DSB_JUDGE_TIMEOUT_MS. */
 export function anthropicClient(env: NodeJS.ProcessEnv = process.env): JudgeClient {
   return async (req) => {
     const key = env.ANTHROPIC_API_KEY;
     if (!key) throw new Error("ANTHROPIC_API_KEY is not set");
+    const images = req.images.map((i) => {
+      const { mediaType, data } = splitDataUri(i.dataUri);
+      if (Math.floor((data.length * 3) / 4) > JUDGE_MAX_IMAGE_BYTES) throw new Error(`${i.locale} screenshot is over the 5 MB image limit`);
+      return { type: "image", source: { type: "base64", media_type: mediaType, data } };
+    });
+    const timeoutMs = Number(env.DSB_JUDGE_TIMEOUT_MS) || 60_000;
     const content = [
-      ...req.images.map((i) => ({ type: "image", source: { type: "base64", media_type: "image/png", data: i.dataUri.replace(/^data:image\/png;base64,/, "") } })),
+      ...images,
       { type: "text", text: buildPrompt(req) },
     ];
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: env.DSB_JUDGE_MODEL ?? "claude-sonnet-5-5", max_tokens: 400, messages: [{ role: "user", content }] }),
+      signal: AbortSignal.timeout(timeoutMs),
+    }).catch((e: unknown) => {
+      if (e instanceof Error && e.name === "TimeoutError") throw new Error(`no reply within ${timeoutMs} ms`);
+      throw e;
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
     const body = (await res.json()) as { content?: Array<{ type: string; text?: string }> };
     return body.content?.find((c) => c.type === "text")?.text ?? "";
   };
