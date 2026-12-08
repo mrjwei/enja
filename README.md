@@ -77,7 +77,7 @@ npx enja explain font.lineHeight.heading --lang ja
 npx enja explain ja-heading-leading-too-tight
 ```
 
-`check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI. The package is not on npm yet: in a clone of this repo run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`), or `npm pack` and install the tarball.
+`check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI (it builds the CLI from the action's own checkout, so the `uses:` ref pins the version). The package is not on npm yet: in a clone of this repo run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`), or `npm pack` and install the tarball.
 
 Also in [`templates/`](./templates/): [`stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) (raw hex outside token files and `word-break: break-all` only) and [`playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`@axe-core/playwright` WCAG 2.2 AA; pair with manual keyboard, IME and screen-reader testing). The agent workflow is in [`SKILL.md`](./SKILL.md) and [`docs/agent-reference.md`](./docs/agent-reference.md).
 
