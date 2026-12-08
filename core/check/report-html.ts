@@ -36,15 +36,21 @@ export function renderHtmlReport(input: ReportInput): string {
         `<figure><figcaption>${l === "en" ? "English / 英語" : "Japanese / 日本語"}</figcaption><img alt="${l} screenshot" src="${esc(input.screenshots[l])}"></figure>`,
     )
     .join("\n");
-  const rows = input.findings
-    .map((f) => {
-      const g = byId.get(f.guardrailId);
-      const link = g
-        ? `<a href="${esc(input.guardrailBase + g.path)}">${esc(g.title)}</a><br><a lang="ja" href="${esc(input.guardrailBase + g.path)}">${esc(g.title_ja)}</a>`
-        : esc(f.guardrailId);
-      return `<tr class="${esc(f.severity)}"><td>${esc(f.severity)}</td><td><code>${esc(f.ruleId)}</code></td><td><code>${esc(f.selector)}</code> <small>[${esc(f.lang || "-")}]</small></td><td>${esc(f.message)}<br><small>observed ${esc(f.observed ?? "")} / expected ${esc(f.expected ?? "")}</small></td><td>${link}</td></tr>`;
-    })
-    .join("\n");
+  const active = input.findings.filter((f) => !f.waived);
+  const waived = input.findings.filter((f) => f.waived);
+  const row = (f: Finding) => {
+    const g = byId.get(f.guardrailId);
+    const link = g
+      ? `<a href="${esc(input.guardrailBase + g.path)}">${esc(g.title)}</a><br><a lang="ja" href="${esc(input.guardrailBase + g.path)}">${esc(g.title_ja)}</a>`
+      : esc(f.guardrailId);
+    const w = f.waived;
+    const status = w ? `waived<br><small>${esc(w.owner)}${w.expires ? ` until ${esc(w.expires)}` : ""}: ${esc(w.reason)}</small>` : esc(f.severity);
+    return `<tr class="${w ? "waived" : esc(f.severity)}"><td>${status}</td><td><code>${esc(f.ruleId)}</code></td><td><code>${esc(f.selector)}</code> <small>[${esc(f.lang || "-")}]</small></td><td>${esc(f.message)}<br><small>observed ${esc(f.observed ?? "")} / expected ${esc(f.expected ?? "")}</small></td><td>${link}</td></tr>`;
+  };
+  const table = (list: Finding[], first: string) =>
+    `<table><thead><tr><th>${first}</th><th>Rule</th><th>Element</th><th>Detail</th><th>Guardrail / ガードレール</th></tr></thead><tbody>
+${list.map(row).join("\n")}
+</tbody></table>`;
   const manualItems = new Map<string, ManualItem>();
   for (const m of input.manual ?? []) if (!manualItems.has(m.ruleId)) manualItems.set(m.ruleId, m);
   const manualHtml = manualItems.size
@@ -63,7 +69,7 @@ ${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> 
   img{max-width:100%;border:1px solid #d1d5db}
   table{border-collapse:collapse;width:100%}th,td{border:1px solid #d1d5db;padding:6px 10px;text-align:left;vertical-align:top}
   .st-pass{color:#15803d}.st-fail{color:#b91c1c;font-weight:700}.st-waived{color:#b45309}.st-needs-review{color:#6b7280}
-  tr.must td:first-child{color:#b91c1c;font-weight:700}tr.should td:first-child{color:#b45309;font-weight:700}
+  tr.waived td:first-child{color:#b45309}tr.must td:first-child{color:#b91c1c;font-weight:700}tr.should td:first-child{color:#b45309;font-weight:700}
 </style></head><body>
 <h1>dsb check report / チェックレポート</h1>
 <p><code>${esc(input.url)}</code> — ${input.summary.total} finding(s): ${input.summary.must} must, ${input.summary.should} should, ${input.summary.may} may</p>
@@ -71,13 +77,8 @@ ${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> 
 ${shots}
 </div>
 <h2>Findings / 検出結果</h2>
-${
-  input.findings.length
-    ? `<table><thead><tr><th>Severity</th><th>Rule</th><th>Element</th><th>Detail</th><th>Guardrail / ガードレール</th></tr></thead><tbody>
-${rows}
-</tbody></table>`
-    : "<p>No findings. / 検出なし。</p>"
-}
+${active.length ? table(active, "Severity") : "<p>No findings. / 検出なし。</p>"}
+${waived.length ? `<h2>Waived / 免除 (${waived.length})</h2>\n<p>Covered by an active exception; not counted above. / 有効な例外の対象のため、上の件数には含まれません。</p>\n${table(waived, "Status")}` : ""}
 ${input.complianceHtml ?? ""}
 ${manualHtml}
 </body></html>

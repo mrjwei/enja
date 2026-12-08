@@ -23,6 +23,8 @@ export interface DispatchContext {
   locale: "en" | "ja";
   snapshot: StyleSnapshot;
   thresholds: Thresholds;
+  /** Reloads the snapshot page (same URL, same forced lang) so interaction rules never leave state behind. */
+  reload?: () => Promise<void>;
 }
 
 export interface DispatchResult {
@@ -67,7 +69,9 @@ function requireParam<T>(rule: PackRule, key: string): T {
 /** Text of every text node grouped by its nearest lang, so text rules can be applied per language. */
 export async function extractText(page: Page, scope = "body"): Promise<TextChunk[]> {
   return page.evaluate((sel) => {
-    const roots = Array.from(document.querySelectorAll(sel));
+    const all = Array.from(document.querySelectorAll(sel));
+    // a match nested in another match would have its text read twice
+    const roots = all.filter((r) => !all.some((o) => o !== r && o.contains(r)));
     const out: Array<{ lang: string; text: string; selector: string }> = [];
     for (const root of roots) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -86,6 +90,20 @@ export async function extractText(page: Page, scope = "body"): Promise<TextChunk
     }
     return out;
   }, scope);
+}
+
+/** Compiles a rule-author regex; returns undefined when it is invalid under every tried flag set. */
+function compileRegex(src: string, flags?: string): RegExp | undefined {
+  // g/y make exec() stateful across chunks, so they are never wanted here
+  const given = flags?.replace(/[gy]/g, "");
+  for (const f of given !== undefined ? [given] : ["u", "v"]) {
+    try {
+      return new RegExp(src, f);
+    } catch {
+      /* try the next flag set */
+    }
+  }
+  return undefined;
 }
 
 const langMatches = (chunkLang: string, locale: "en" | "ja") => {
@@ -116,9 +134,17 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
     samples: param<string[]>(rule, "pattern_accepts"),
     textMatches: param<string>(rule, "text_matches"),
     requires: param<string>(rule, "requires"),
+    requiresInForm: param<string>(rule, "requires_scope") === "form",
     orText: param<string>(rule, "or_text"),
     forbidden: param<boolean>(rule, "forbidden") ?? false,
   };
+  const flagsFor = (src?: string) => (src === undefined ? "u" : compileRegex(src)?.flags);
+  const textFlags = flagsFor(args.textMatches);
+  const orFlags = flagsFor(args.orText);
+  for (const [what, src, flags] of [["text_matches", args.textMatches, textFlags], ["or_text", args.orText, orFlags]] as const) {
+    if (flags === undefined) return [finding(rule, ctx, args.selector, `${rule.title}: invalid ${what} /${src}/`)];
+  }
+  const pageArgs = { ...args, textFlags, orFlags };
   const problems = await ctx.page.evaluate((a) => {
     const out: Array<{ selector: string; problem: string }> = [];
     const els = Array.from(document.querySelectorAll(a.selector));
@@ -126,7 +152,6 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
       const bare = !a.attribute && !a.samples && !a.requires && !a.forbidden && !a.textMatches;
       return bare ? [{ selector: a.selector, problem: 'no element matches "' + a.selector + '"' }] : out;
     }
-    const required = a.requires ? document.querySelector(a.requires) : null;
     for (const el of els) {
       const name = el.tagName.toLowerCase() + (el.id ? "#" + el.id : el.getAttribute("name") ? '[name="' + el.getAttribute("name") + '"]' : "");
       if (a.forbidden) out.push({ selector: name, problem: 'must not appear' });
@@ -135,26 +160,41 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
         if (v === "") out.push({ selector: name, problem: "missing " + a.attribute });
         else if (a.equals !== undefined && v !== a.equals) out.push({ selector: name, problem: a.attribute + '="' + v + '", expected "' + a.equals + '"' });
       }
-      if (a.textMatches && !new RegExp(a.textMatches, "u").test((el.textContent ?? "").trim())) {
+      if (a.textMatches && !new RegExp(a.textMatches, a.textFlags).test((el.textContent ?? "").trim())) {
         out.push({ selector: name, problem: 'text "' + (el.textContent ?? "").trim() + '" does not match /' + a.textMatches + "/" });
       }
       if (a.samples) {
         const pat = el.getAttribute("pattern");
-        if (!pat) out.push({ selector: name, problem: "missing pattern" });
-        else {
-          const re = new RegExp("^(?:" + pat + ")$", "u");
-          const rejected = a.samples.filter((x) => !re.test(x));
-          if (rejected.length) out.push({ selector: name, problem: "pattern rejects " + rejected.join(", ") });
+        // no pattern means no constraint to test: the field accepts any input
+        if (pat) {
+          // HTML compiles pattern with the v flag; u is a lenient fallback
+          let re: RegExp | undefined;
+          try {
+            re = new RegExp("^(?:" + pat + ")$", "v");
+          } catch {
+            try {
+              re = new RegExp("^(?:" + pat + ")$", "u");
+            } catch {
+              re = undefined;
+            }
+          }
+          if (!re) out.push({ selector: name, problem: "invalid pattern " + pat });
+          else {
+            const rx = re;
+            const rejected = a.samples.filter((x) => !rx.test(x));
+            if (rejected.length) out.push({ selector: name, problem: "pattern rejects " + rejected.join(", ") });
+          }
         }
       }
+      const required = a.requires ? (a.requiresInForm ? el.closest("form") ?? document : document).querySelector(a.requires) : null;
       if (a.requires && !required) {
         const scope = el.closest("fieldset") ?? el.closest("form") ?? document.body;
-        const textOk = a.orText ? new RegExp(a.orText, "u").test(scope.textContent ?? "") : false;
+        const textOk = a.orText ? new RegExp(a.orText, a.orFlags).test(scope.textContent ?? "") : false;
         if (!textOk) out.push({ selector: name, problem: 'needs "' + a.requires + '"' + (a.orText ? " or text /" + a.orText + "/" : "") });
       }
     }
     return out;
-  }, args);
+  }, pageArgs);
   return (problems as DomProblem[]).map((p) => finding(rule, ctx, p.selector, `${rule.title}: ${p.problem}`));
 }
 
@@ -169,7 +209,9 @@ export function glossaryHits(text: string, glossary: GlossaryEntry[]): Array<{ v
   for (const entry of glossary) {
     const masked = text.split(entry.preferred).join("\u0000");
     for (const variant of entry.variants) {
-      if (masked.includes(variant)) hits.push({ variant, preferred: entry.preferred });
+      // a variant that continues into more katakana is a different word (ユーザビリティ is not ユーザ)
+      const re = new RegExp(variant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![ァ-ヶー])", "u");
+      if (re.test(masked)) hits.push({ variant, preferred: entry.preferred });
     }
   }
   return hits;
@@ -200,8 +242,9 @@ async function loadTextlint(): Promise<TextlintFn | undefined> {
  *  - pattern (+ flags): a chunk that matches is a finding
  *  - glossary: [{preferred, variants[]}]: a variant spelling is a finding (表記ゆれ)
  *  - engine "textlint" + textlint_rules: the named textlint rules lint all text of the locale as one
- *    document (so です・ます consistency is judged across the whole page). When textlint is not
- *    installed the rule is reported as needs-review, never as passed.
+ *    document (so です・ます consistency is judged across the whole page). When textlint or a rule
+ *    package is not installed the rule is reported as needs-review, never as passed.
+ * glossary may set mixed_only: a variant is reported only when the page also uses the preferred form.
  */
 async function runText(rule: PackRule, ctx: DispatchContext, manual: ManualItem[]): Promise<Finding[]> {
   const chunks = (await extractText(ctx.page, param<string>(rule, "scope") ?? "body")).filter((c) => langMatches(c.lang, ctx.locale));
@@ -214,15 +257,25 @@ async function runText(rule: PackRule, ctx: DispatchContext, manual: ManualItem[
       return out;
     }
     const doc = chunks.map((c) => c.text.replace(/\s+/g, " ")).join("\n\n");
-    for (const m of await lint(doc, requireParam<string[]>(rule, "textlint_rules"))) {
+    let messages: Awaited<ReturnType<TextlintFn>>;
+    try {
+      messages = await lint(doc, requireParam<string[]>(rule, "textlint_rules"));
+    } catch (e) {
+      manual.push({ ruleId: rule.id, title: `${rule.title} (textlint could not run: ${e instanceof Error ? e.message.split("\n")[0] : String(e)})`, title_ja: rule.title_ja, severity: sev(rule.severity), lang: ctx.locale });
+      return out;
+    }
+    for (const m of messages) {
       const chunk = chunks[Math.min(chunks.length - 1, Math.floor((m.line - 1) / 2))];
       out.push(finding(rule, ctx, chunk?.selector ?? "body", `${rule.title}: ${m.message.split("\n")[0]}`, { observed: m.ruleId }));
     }
     return out;
   }
 
-  const glossary = param<GlossaryEntry[]>(rule, "glossary");
-  if (glossary) {
+  const fullGlossary = param<GlossaryEntry[]>(rule, "glossary");
+  if (fullGlossary) {
+    const glossary = param<boolean>(rule, "mixed_only")
+      ? fullGlossary.filter((e) => chunks.some((c) => c.text.includes(e.preferred)))
+      : fullGlossary;
     for (const c of chunks) {
       for (const h of glossaryHits(c.text, glossary)) {
         out.push(finding(rule, ctx, c.selector, `${rule.title}: "${h.variant}" should be "${h.preferred}"`, { observed: h.variant, expected: h.preferred }));
@@ -231,7 +284,9 @@ async function runText(rule: PackRule, ctx: DispatchContext, manual: ManualItem[
     return out;
   }
 
-  const re = new RegExp(requireParam<string>(rule, "pattern"), param<string>(rule, "flags") ?? "u");
+  const src = requireParam<string>(rule, "pattern");
+  const re = compileRegex(src, param<string>(rule, "flags"));
+  if (!re) return [finding(rule, ctx, param<string>(rule, "scope") ?? "body", `${rule.title}: invalid pattern /${src}/`)];
   for (const c of chunks) {
     const m = re.exec(c.text);
     if (m) out.push(finding(rule, ctx, c.selector, `${rule.title}: found "${m[0]}"`, { observed: m[0] }));
@@ -247,9 +302,11 @@ async function runText(rule: PackRule, ctx: DispatchContext, manual: ManualItem[
  *  - normalize: type `input` into every match, blur, and require the value not to match
  *    `reject_pattern` (e.g. full-width digits)
  */
-async function runInteraction(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
+async function runInteraction(rule: PackRule, ctx: DispatchContext, manual: ManualItem[]): Promise<Finding[]> {
   const selector = requireParam<string>(rule, "selector");
   const action = param<string>(rule, "action") ?? "focus";
+  const review = (why: string) =>
+    manual.push({ ruleId: rule.id, title: `${rule.title} (could not be tested: ${why.split("\n")[0]})`, title_ja: rule.title_ja, severity: sev(rule.severity), lang: ctx.locale });
   const targets = ctx.page.locator(selector);
   const count = await targets.count();
   if (count === 0) return [finding(rule, ctx, selector, `${rule.title}: no element matches "${selector}"`)];
@@ -262,12 +319,36 @@ async function runInteraction(rule: PackRule, ctx: DispatchContext): Promise<Fin
       document.addEventListener("submit", () => { w.__dsbSubmits = (w.__dsbSubmits ?? 0) + 1; }, true);
     });
     const before = ctx.page.url();
-    await target.focus();
-    await target.dispatchEvent("compositionstart");
-    await ctx.page.keyboard.press("Enter");
-    await target.dispatchEvent("compositionend");
-    const submits = await ctx.page.evaluate(() => (window as unknown as { __dsbSubmits?: number }).__dsbSubmits ?? 0);
-    const navigated = ctx.page.url() !== before;
+    let navigated = false;
+    let submits = 0;
+    try {
+      await target.focus();
+      await target.dispatchEvent("compositionstart");
+      // The Enter that confirms a conversion reaches the page as keydown with isComposing=true and keyCode 229;
+      // a form is correct when it ignores that event under either guard style.
+      await target.evaluate((el) => {
+        const init = { key: "Enter", code: "Enter", isComposing: true, bubbles: true, cancelable: true, composed: true } as KeyboardEventInit;
+        for (const type of ["keydown", "keyup"]) {
+          const ev = new KeyboardEvent(type, init);
+          Object.defineProperty(ev, "keyCode", { value: 229 });
+          Object.defineProperty(ev, "which", { value: 229 });
+          el.dispatchEvent(ev);
+        }
+      });
+      await target.dispatchEvent("compositionend");
+      // a submit may navigate; let it settle before reading state
+      await ctx.page.waitForLoadState("load", { timeout: 1500 }).catch(() => undefined);
+      await ctx.page.waitForTimeout(100);
+      navigated = ctx.page.url() !== before;
+      submits = await ctx.page.evaluate(() => (window as unknown as { __dsbSubmits?: number }).__dsbSubmits ?? 0);
+    } catch (e) {
+      // the execution context is destroyed when the page navigated away
+      if (/context was destroyed|navigation/i.test(String(e))) navigated = true;
+      else {
+        review(e instanceof Error ? e.message : String(e));
+        return [];
+      }
+    }
     return submits > 0 || navigated
       ? [finding(rule, ctx, selector, `${rule.title}: Enter during IME composition ${navigated ? "navigated" : "submitted the form"}`, { observed: navigated ? "navigation" : `${submits} submit(s)`, expected: "no submit" })]
       : [];
@@ -275,27 +356,41 @@ async function runInteraction(rule: PackRule, ctx: DispatchContext): Promise<Fin
 
   if (action === "normalize") {
     const input = requireParam<string>(rule, "input");
-    const reject = new RegExp(requireParam<string>(rule, "reject_pattern"), "u");
+    const rejectSrc = requireParam<string>(rule, "reject_pattern");
+    const reject = compileRegex(rejectSrc);
+    if (!reject) return [finding(rule, ctx, selector, `${rule.title}: invalid reject_pattern /${rejectSrc}/`)];
     const out: Finding[] = [];
     for (let i = 0; i < count; i++) {
       const el = targets.nth(i);
-      await el.fill(input);
-      await el.blur();
-      const value = await el.inputValue();
-      if (reject.test(value)) {
-        out.push(finding(rule, ctx, `${selector} [${i}]`, `${rule.title}: full-width input was not normalised`, { observed: value, expected: "half-width value" }));
+      try {
+        // hidden, readonly and disabled inputs cannot be typed into; there is nothing to test
+        if (!(await el.isVisible()) || !(await el.isEditable())) continue;
+        await el.fill(input, { timeout: 2000 });
+        await el.blur();
+        const value = await el.inputValue();
+        if (reject.test(value)) {
+          out.push(finding(rule, ctx, `${selector} [${i}]`, `${rule.title}: full-width input was not normalised`, { observed: value, expected: "half-width value" }));
+        }
+      } catch (e) {
+        review(`${selector} [${i}]: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
     return out;
   }
 
   const expect = requireParam<string>(rule, "expect_selector");
-  const target = targets.first();
-  if (action === "click") await target.click();
-  else if (action === "hover") await target.hover();
-  else await target.focus();
-  const visible = await ctx.page.locator(expect).first().isVisible();
-  return visible ? [] : [finding(rule, ctx, selector, `${rule.title}: after ${action}, "${expect}" is not visible`, { expected: `${expect} visible` })];
+  try {
+    const target = targets.first();
+    if (action === "click") await target.click({ timeout: 3000 });
+    else if (action === "hover") await target.hover({ timeout: 3000 });
+    else await target.focus({ timeout: 3000 });
+    await ctx.page.waitForLoadState("load", { timeout: 1500 }).catch(() => undefined);
+    const visible = await ctx.page.locator(expect).first().isVisible();
+    return visible ? [] : [finding(rule, ctx, selector, `${rule.title}: after ${action}, "${expect}" is not visible`, { expected: `${expect} visible` })];
+  } catch (e) {
+    review(e instanceof Error ? e.message : String(e));
+    return [];
+  }
 }
 
 async function runAxe(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
@@ -315,11 +410,17 @@ function runSnapshot(rule: PackRule, ctx: DispatchContext): Finding[] {
   );
 }
 
-/** Run every rule that applies to ctx.locale; manual rules go to the checklist, never to findings. */
+/**
+ * Run every rule that applies to ctx.locale; manual rules go to the checklist, never to findings.
+ * Interaction rules mutate the page (focus, clicks, typing, submits), so they run last and the page
+ * is reloaded before each one and after the last one.
+ */
 export async function dispatchRules(rules: PackRule[], ctx: DispatchContext): Promise<DispatchResult> {
   const result: DispatchResult = { findings: [], manual: [] };
-  for (const rule of rules) {
-    if (!ruleAppliesTo(rule, ctx.locale)) continue;
+  const applicable = rules.filter((r) => ruleAppliesTo(r, ctx.locale));
+  const ordered = [...applicable.filter((r) => r.check.kind !== "interaction"), ...applicable.filter((r) => r.check.kind === "interaction")];
+  let interacted = false;
+  for (const rule of ordered) {
     switch (rule.check.kind) {
       case "manual":
         result.manual.push({ ruleId: rule.id, title: rule.title, title_ja: rule.title_ja, severity: sev(rule.severity), lang: ctx.locale });
@@ -331,7 +432,9 @@ export async function dispatchRules(rules: PackRule[], ctx: DispatchContext): Pr
         result.findings.push(...(await runText(rule, ctx, result.manual)));
         break;
       case "interaction":
-        result.findings.push(...(await runInteraction(rule, ctx)));
+        if (interacted) await ctx.reload?.();
+        interacted = true;
+        result.findings.push(...(await runInteraction(rule, ctx, result.manual)));
         break;
       case "axe":
         result.findings.push(...(await runAxe(rule, ctx)));
@@ -341,5 +444,6 @@ export async function dispatchRules(rules: PackRule[], ctx: DispatchContext): Pr
         break;
     }
   }
+  if (interacted) await ctx.reload?.();
   return result;
 }

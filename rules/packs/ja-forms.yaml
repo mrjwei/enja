@@ -11,8 +11,10 @@ rules:
     check:
       kind: dom
       params:
-        selector: 'input[autocomplete="name"], input[name*="name" i]:not([name*="kana" i]):not([name*="furigana" i])'
+        # personal-name fields only: username, company_name, file_name and the like are not personal names
+        selector: 'input:is([autocomplete="name"], [autocomplete="given-name"], [autocomplete="family-name"], [name="full_name" i], [name="fullname" i], [name="last_name" i], [name="lastname" i], [name="first_name" i], [name="firstname" i], [name="family_name" i], [name="given_name" i], [name="sei" i], [name="mei" i], [name="shimei" i]):not([name*="kana" i]):not([name*="furigana" i]):not([type="hidden"])'
         requires: 'input[name*="kana" i], input[name*="furigana" i], input[data-furigana-for]'
+        requires_scope: form
     sources:
       - title: Digital Agency Design System (DADS)
         type: government-guideline
@@ -62,6 +64,7 @@ rules:
       params:
         selector: 'input[name*="birth" i], input[autocomplete^="bday"]'
         requires: 'select[name*="era" i], [data-era]'
+        requires_scope: form
         or_text: '和暦|西暦'
     sources:
       - title: Digital Agency Design System (DADS)
@@ -93,7 +96,7 @@ rules:
     check:
       kind: interaction
       params:
-        selector: 'input[type="tel"], input[name*="phone" i]'
+        selector: 'input[type="tel"], input[name*="phone" i]:not([type="hidden"])'
         action: normalize
         input: "０３ー１２３４ー５６７８"
         reject_pattern: "[０-９ー－−‐]"
@@ -111,7 +114,7 @@ rules:
     check:
       kind: interaction
       params:
-        selector: 'input[name*="bank" i], input[name*="account" i]'
+        selector: 'input:is([name*="bank" i], [name*="account" i]):not([type="hidden"])'
         action: normalize
         input: "１２３４５６７"
         reject_pattern: "[０-９]"

@@ -13,7 +13,9 @@ rules:
     check:
       kind: text
       params:
-        pattern: "(?<![0-9])(?:999|111)(?![0-9])"
+        # 999 / 111 only in a phone context (電話, TEL, call, dial, ダイヤル before; に電話, にかける after), never inside amounts, counts or longer numbers
+        pattern: '(?:(?:電話|TEL|call|dial|ダイヤル|☎)[^\n]{0,20}?(?<![0-9,，.\-－])(?:999|111)(?![0-9,，.\-－]|\s*[円件人%％])|(?<![0-9,，.\-－])(?:999|111)(?![0-9,，.\-－]|\s*[円件人%％])[^\n]{0,20}?(?:に電話|へ電話|に発信|にかけ|に連絡|に通報|をダイヤル|にダイヤル|にコール|番へ))'
+        flags: iu
     sources:
       - title: "Playbook (clean-room distillation of the cited open standards)"
         type: community-spec
