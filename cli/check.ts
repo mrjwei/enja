@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "playwright";
-import { importOptional } from "./io/optional.js";
+import { importOptional, importPeer } from "./io/optional.js";
 import { axeFindings, WCAG_TAGS } from "../core/check/axe.js";
 import { collectorScript } from "../core/check/collect.js";
 import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
@@ -163,7 +163,7 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
           await page.goto(u, { waitUntil: "load" });
           if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
         };
-        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds, reload });
+        const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds, reload, importPeer });
         // with --a11y the full axe run already reports these violations; keep one finding per axe rule + element
         const seen = new Set((axeNative ?? []).map((f) => `${f.ruleId.slice(4)}|${f.selector}`));
         const kindOf = new Map(packRules.map((x) => [x.id, x.check.kind]));
