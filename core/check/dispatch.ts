@@ -152,12 +152,81 @@ async function runDom(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> 
   return (problems as DomProblem[]).map((p) => finding(rule, ctx, p.selector, `${rule.title}: ${p.problem}`));
 }
 
-async function runText(rule: PackRule, ctx: DispatchContext): Promise<Finding[]> {
-  const re = new RegExp(requireParam<string>(rule, "pattern"), param<string>(rule, "flags") ?? "u");
-  const chunks = await extractText(ctx.page, param<string>(rule, "scope") ?? "body");
+export interface GlossaryEntry {
+  preferred: string;
+  variants: string[];
+}
+
+/** Variant spellings found in text, ignoring spans that are already the preferred spelling (ユーザ inside ユーザー). */
+export function glossaryHits(text: string, glossary: GlossaryEntry[]): Array<{ variant: string; preferred: string }> {
+  const hits: Array<{ variant: string; preferred: string }> = [];
+  for (const entry of glossary) {
+    const masked = text.split(entry.preferred).join("\u0000");
+    for (const variant of entry.variants) {
+      if (masked.includes(variant)) hits.push({ variant, preferred: entry.preferred });
+    }
+  }
+  return hits;
+}
+
+type TextlintFn = (text: string, ruleIds: string[]) => Promise<Array<{ ruleId: string; message: string; line: number }>>;
+
+/** Loads textlint lazily: it is an optional peer dependency, so a missing install returns undefined. */
+async function loadTextlint(): Promise<TextlintFn | undefined> {
+  try {
+    const { TextlintKernel } = (await import("@textlint/kernel")) as any;
+    const plugin = (await import("@textlint/textlint-plugin-text")) as any;
+    const unwrap = (m: any) => m?.default?.default ?? m?.default ?? m;
+    const kernel = new TextlintKernel();
+    return async (text, ruleIds) => {
+      const rules = [];
+      for (const id of ruleIds) rules.push({ ruleId: id, rule: unwrap(await import(`textlint-rule-${id}`)) });
+      const res = await kernel.lintText(text, { ext: ".txt", filePath: "microcopy.txt", plugins: [{ pluginId: "text", plugin: unwrap(plugin) }], rules });
+      return res.messages;
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * text params: scope (CSS, default body) and one of
+ *  - pattern (+ flags): a chunk that matches is a finding
+ *  - glossary: [{preferred, variants[]}]: a variant spelling is a finding (表記ゆれ)
+ *  - engine "textlint" + textlint_rules: the named textlint rules lint all text of the locale as one
+ *    document (so です・ます consistency is judged across the whole page). When textlint is not
+ *    installed the rule is reported as needs-review, never as passed.
+ */
+async function runText(rule: PackRule, ctx: DispatchContext, manual: ManualItem[]): Promise<Finding[]> {
+  const chunks = (await extractText(ctx.page, param<string>(rule, "scope") ?? "body")).filter((c) => langMatches(c.lang, ctx.locale));
   const out: Finding[] = [];
+
+  if (param<string>(rule, "engine") === "textlint") {
+    const lint = await loadTextlint();
+    if (!lint) {
+      manual.push({ ruleId: rule.id, title: `${rule.title} (textlint not installed; run npm i -D @textlint/kernel @textlint/textlint-plugin-text ${(param<string[]>(rule, "textlint_rules") ?? []).map((r) => `textlint-rule-${r}`).join(" ")})`, title_ja: rule.title_ja, severity: sev(rule.severity), lang: ctx.locale });
+      return out;
+    }
+    const doc = chunks.map((c) => c.text.replace(/\s+/g, " ")).join("\n\n");
+    for (const m of await lint(doc, requireParam<string[]>(rule, "textlint_rules"))) {
+      const chunk = chunks[Math.min(chunks.length - 1, Math.floor((m.line - 1) / 2))];
+      out.push(finding(rule, ctx, chunk?.selector ?? "body", `${rule.title}: ${m.message.split("\n")[0]}`, { observed: m.ruleId }));
+    }
+    return out;
+  }
+
+  const glossary = param<GlossaryEntry[]>(rule, "glossary");
+  if (glossary) {
+    for (const c of chunks) {
+      for (const h of glossaryHits(c.text, glossary)) {
+        out.push(finding(rule, ctx, c.selector, `${rule.title}: "${h.variant}" should be "${h.preferred}"`, { observed: h.variant, expected: h.preferred }));
+      }
+    }
+    return out;
+  }
+
+  const re = new RegExp(requireParam<string>(rule, "pattern"), param<string>(rule, "flags") ?? "u");
   for (const c of chunks) {
-    if (!langMatches(c.lang, ctx.locale)) continue;
     const m = re.exec(c.text);
     if (m) out.push(finding(rule, ctx, c.selector, `${rule.title}: found "${m[0]}"`, { observed: m[0] }));
   }
@@ -253,7 +322,7 @@ export async function dispatchRules(rules: PackRule[], ctx: DispatchContext): Pr
         result.findings.push(...(await runDom(rule, ctx)));
         break;
       case "text":
-        result.findings.push(...(await runText(rule, ctx)));
+        result.findings.push(...(await runText(rule, ctx, result.manual)));
         break;
       case "interaction":
         result.findings.push(...(await runInteraction(rule, ctx)));
