@@ -38,7 +38,7 @@ jobs:
             }
             const dtcg = JSON.parse(fs.readFileSync("/tmp/dsb-smoke-test/tokens.dtcg.json", "utf8"));
             const heading = dtcg.font && dtcg.font.lineHeight && dtcg.font.lineHeight.heading;
-            const jaMode = heading && heading.$extensions && heading.$extensions["dev.dsb.modes"];
+            const jaMode = heading && heading.$extensions && heading.$extensions["dev.enja.modes"];
             if (!jaMode || typeof jaMode.ja !== "number") {
               throw new Error("Starter tokens.dtcg.json missing calibrated ja mode on font.lineHeight.heading");
             }
