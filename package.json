@@ -37,6 +37,7 @@
     "test:schema": "tsx scripts/test-schema.ts",
     "test:importers": "tsx scripts/test-importers.ts",
     "test:playground": "tsx scripts/test-playground.ts",
+    "test:try-e2e": "tsx scripts/test-try-e2e.ts",
     "test:check": "tsx scripts/test-check.ts",
     "test:rules": "tsx scripts/test-rules.ts",
     "test:rule-packs": "tsx scripts/test-rule-packs.ts",
