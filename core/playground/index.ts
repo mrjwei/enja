@@ -70,9 +70,20 @@ function importInputs(inputs: PlaygroundInput[], format: TokenFormat | undefined
     if (!formats.every((f) => f === "dtcg")) {
       throw new Error("Multiple inputs are only supported for DTCG JSON files (one file per mode).");
     }
-    const files = inputs
-      .map((i, idx) => ({ mode: stem(i.filename, `mode-${idx + 1}`), doc: JSON.parse(i.text) as unknown }))
-      .sort((a, b) => (a.mode < b.mode ? -1 : a.mode > b.mode ? 1 : 0));
+    const modes = inputs.map((i, idx) => ({ mode: stem(i.filename, `mode-${idx + 1}`), doc: JSON.parse(i.text) as unknown }));
+    const seen = new Set<string>();
+    for (const { mode } of modes) {
+      const key = mode.toLowerCase();
+      if (seen.has(key)) {
+        throw new Error(
+          `Two files would be stored under the same name (${mode}.json). Each Figma mode file needs a distinct name.`,
+        );
+      }
+      seen.add(key);
+    }
+    // Order by the file name the CLI will see (`<mode>.json`, plain code-unit order) so the base mode matches `enja layer`.
+    const file = (m: { mode: string }) => `${m.mode}.json`;
+    const files = modes.sort((a, b) => (file(a) < file(b) ? -1 : file(a) > file(b) ? 1 : 0));
     return importFigmaModes(files);
   }
   const { text } = inputs[0];
