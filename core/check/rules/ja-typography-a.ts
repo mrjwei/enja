@@ -1,4 +1,4 @@
-import { isJa, type Rule } from "./index.js";
+import { isJa, isJaScript, type Rule } from "./index.js";
 
 /** Negative tracking on JA headings makes adjacent kanji collide. */
 export const jaHeadingNegativeTracking: Rule = {
@@ -7,7 +7,7 @@ export const jaHeadingNegativeTracking: Rule = {
   description: "JA headings must not use negative letter-spacing.",
   run: (snap) =>
     snap.elements
-      .filter((e) => isJa(e) && e.role === "heading" && e.letterSpacingPx < 0)
+      .filter((e) => isJaScript(e) && e.role === "heading" && e.letterSpacingPx < 0)
       .map((element) => ({
         element,
         message: "Negative letter-spacing on a Japanese heading.",
@@ -23,7 +23,7 @@ export const jaNegativeTracking: Rule = {
   description: "JA body, control and table text must not use negative letter-spacing.",
   run: (snap) =>
     snap.elements
-      .filter((e) => isJa(e) && e.role !== "heading" && e.letterSpacingPx < 0)
+      .filter((e) => isJaScript(e) && e.role !== "heading" && e.letterSpacingPx < 0)
       .map((element) => ({
         element,
         message: "Negative letter-spacing on Japanese body or control text.",
@@ -39,7 +39,7 @@ export const jaHeadingLeadingTooTight: Rule = {
   run: (snap, ctx) =>
     snap.elements
       .filter(
-        (e) => isJa(e) && e.role === "heading" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaHeadingLineHeightFloor,
+        (e) => isJaScript(e) && e.role === "heading" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaHeadingLineHeightFloor,
       )
       .map((element) => ({
         element,
@@ -57,7 +57,7 @@ export const jaBodyLeadingTooTight: Rule = {
   run: (snap, ctx) =>
     snap.elements
       .filter(
-        (e) => isJa(e) && e.role === "body" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaBodyLineHeightFloor,
+        (e) => isJaScript(e) && e.role === "body" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaBodyLineHeightFloor,
       )
       .map((element) => ({
         element,
