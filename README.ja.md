@@ -20,14 +20,14 @@
 | `line-break` | （既定） | `strict` | 小書き仮名や約物の禁則処理を守る |
 | 色・角丸・余白 | あなたの値 | 変更なし | 2つの文字体系、ひとつのシステム |
 
-上書きにはすべて根拠が付いています。`npx enja explain <トークンパス>` で確認できます。
+上書きにはすべて根拠が付いています。`npx @jessewei/enja explain <トークンパス>` で確認できます。
 
 ### クイックスタート
 
 ```bash
-npx enja init                                   # トークンを検出し、3つの質問に答えて日本語レイヤーを生成
-npx enja check http://localhost:3000            # 描画したページを日英で監査（`npm i -D playwright` が必要）
-npx enja explain ja-heading-leading-too-tight   # ルールの根拠を確認
+npx @jessewei/enja init                                   # トークンを検出し、3つの質問に答えて日本語レイヤーを生成
+npx @jessewei/enja check http://localhost:3000            # 描画したページを日英で監査（`npm i -D playwright` が必要）
+npx @jessewei/enja explain ja-heading-leading-too-tight   # ルールの根拠を確認
 ```
 
 コマンドの詳細、フラグ、CI での使い方は下の「プロジェクトの開始」を参照してください。AIコーディングエージェント向けには `npx skills add mrjwei/enja` でスキルを導入できます。
@@ -97,17 +97,17 @@ console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_read
 ```bash
 # 1. トークンの置き場所（Tailwind v4 の @theme、DTCG の tokens*.json、DESIGN.md、:root の変数）を検出し、
 #    3つの質問（言語、サーフェス、業種）に答えると project-guardrails.yaml を作成し、DESIGN.md とトークンを ./enja-layer に書き出します
-npx enja init                       # CI やエージェントからは --yes --locales bilingual --surface web-app --sector tech を付けます
+npx @jessewei/enja init                       # CI やエージェントからは --yes --locales bilingual --surface web-app --sector tech を付けます
 
 # 2. マニフェストを編集したら再生成します（DESIGN.md、tokens.dtcg.json、tokens.css、theme.css、figma.*.json など）
-npx enja layer --manifest project-guardrails.yaml --out enja-layer
+npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer
 
 # 3. 描画したページを日英で監査します（`npm i -D playwright` が必要。--a11y には @axe-core/playwright も入れます）
-npx enja check http://localhost:3000 --lang-param lang --manifest project-guardrails.yaml
+npx @jessewei/enja check http://localhost:3000 --lang-param lang --manifest project-guardrails.yaml
 
 # 4. トークンやルールの根拠を確認します
-npx enja explain font.lineHeight.heading --lang ja
-npx enja explain ja-heading-leading-too-tight
+npx @jessewei/enja explain font.lineHeight.heading --lang ja
+npx @jessewei/enja explain ja-heading-leading-too-tight
 ```
 
 `check` は `enja-report.json` と `enja-report.html` を出力し、`must` の指摘が1件でもあれば終了コード1で終わります。CI で使う場合は [`action.yml`](./action.yml) の GitHub Action を利用してください（CLI は Action 自身のチェックアウトからビルドされるため、`uses:` で指定した ref がそのままバージョンになります）。パッケージはまだ npm に公開していないため、このリポジトリを clone した環境では同じコマンドを `npm run enja -- <コマンド> ...`（例：`npm run enja -- init --dir ../my-app`）で実行するか、`npm pack` で作った tarball をインストールします。
@@ -172,7 +172,7 @@ A11Y_BASE_URL=http://127.0.0.1:4173/guardrails/ npx playwright test templates/pl
 | `npm run ci` | TypeScript型チェック、Ajv Draft 2020-12スキーマ・辞書・統計・エクスポーターテスト、および `registry.json` ＋ `guardrails.json` 差分検証を実行 |
 | `npm run build:index` | カード・マニフェストを検証し、`registry.json` と `guardrails.json` を再生成 |
 | `npm run query:guardrails` | `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` で `guardrails.json` を絞り込み |
-| `npm run enja -- <init\|layer\|check\|explain>` | clone した環境で `enja` CLI を実行（`npx enja` と同じコマンド）。`npm run build` で `dist/` にバンドル |
+| `npm run enja -- <init\|layer\|check\|explain>` | clone した環境で `enja` CLI を実行（`npx @jessewei/enja` と同じコマンド）。`npm run build` で `dist/` にバンドル |
 | `npm run export:starter` | `project-guardrails.yaml` から9セクション構成（awesome-design-md レイアウト）の `DESIGN.md` と W3C DTCG 2025.10 `tokens.dtcg.json` を生成 |
 | `npm run check:links` | ベンチマークURL・外部リソース・重複排除済みガードレール出典URLのHTTP到達性を確認 |
 | `cd web && npm run typecheck && npm run build` | 静的ギャラリー（`web/`）の型検証と `web/out/` への静的エクスポートを実行 |
