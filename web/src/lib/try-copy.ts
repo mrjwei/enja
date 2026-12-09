@@ -19,6 +19,8 @@ export interface TryCopy {
   sectorLabel: string;
   run: string;
   resultHeading: string;
+  download: string;
+  downloadHint: string;
   filesEmitted: (n: number, overrides: number) => string;
   warningsHeading: string;
   noWarnings: string;
@@ -47,6 +49,8 @@ export const TRY_COPY: Record<Lang, TryCopy> = {
     sectorLabel: "Sector",
     run: "Generate layer",
     resultHeading: "Result",
+    download: "Download layer (.zip)",
+    downloadHint: "Same files as enja layer, plus your source tokens and a project-guardrails.yaml, so you can carry on with the CLI. Built in your browser.",
     filesEmitted: (n, o) => `${n} files generated, ${o} JA override${o === 1 ? "" : "s"}.`,
     warningsHeading: "Import warnings",
     noWarnings: "No import warnings.",
@@ -88,6 +92,8 @@ export const TRY_COPY: Record<Lang, TryCopy> = {
     sectorLabel: "業種",
     run: "レイヤーを生成",
     resultHeading: "結果",
+    download: "レイヤーをダウンロード（.zip）",
+    downloadHint: "enja layer と同じファイルに、入力したトークンと project-guardrails.yaml を加えており、続きはCLIで進められます。ブラウザ内で作成します。",
     filesEmitted: (n, o) => `${n}ファイルを生成、JA上書きは${o}件です。`,
     warningsHeading: "取り込み時の警告",
     noWarnings: "取り込み時の警告はありません。",

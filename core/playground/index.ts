@@ -16,6 +16,7 @@ import type { LayerOverride } from "../model/locale-layer.js";
 import type { ImportWarning, TokenSet } from "../model/token-set.js";
 import { detectTokenFormat, TOKEN_FORMATS, type TokenFormat } from "./detect.js";
 
+export { buildLayerZip, crc32, createZip, LAYER_ZIP_FILES, MANIFEST_FILENAME, type ZipEntry } from "./zip.js";
 export { detectTokenFormat, TOKEN_FORMATS, type TokenFormat } from "./detect.js";
 
 export interface PlaygroundInput {
