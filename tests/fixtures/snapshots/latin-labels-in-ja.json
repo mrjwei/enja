@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "url": "fixture://latin-labels-in-ja",
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "documentLang": "ja",
+  "elements": [
+    {
+      "selector": "main > h2",
+      "tag": "h2",
+      "lang": "ja",
+      "role": "heading",
+      "text": "API KEYS",
+      "fontSizePx": 16,
+      "lineHeightPx": 17.6,
+      "lineHeightRatio": 1.1,
+      "letterSpacingPx": -0.5,
+      "fontFamily": "ui-monospace, Menlo, monospace",
+      "fontFamilies": [
+        "ui-monospace",
+        "Menlo",
+        "monospace"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "\"palt\" 1",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "normal",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 900,
+        "em": 56,
+        "ch": 112
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "hasKanaKanji": false
+    },
+    {
+      "selector": "main > p:nth-of-type(1)",
+      "tag": "p:nth-of-type(1)",
+      "lang": "ja",
+      "role": "body",
+      "text": "v2.4.1-build.20",
+      "fontSizePx": 16,
+      "lineHeightPx": 17.6,
+      "lineHeightRatio": 1.1,
+      "letterSpacingPx": -0.5,
+      "fontFamily": "ui-monospace, Menlo, monospace",
+      "fontFamilies": [
+        "ui-monospace",
+        "Menlo",
+        "monospace"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "\"palt\" 1",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "normal",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 900,
+        "em": 56,
+        "ch": 112
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "hasKanaKanji": false
+    },
+    {
+      "selector": "main > p:nth-of-type(2)",
+      "tag": "p:nth-of-type(2)",
+      "lang": "ja",
+      "role": "body",
+      "text": "設定を保存しました",
+      "fontSizePx": 16,
+      "lineHeightPx": 17.6,
+      "lineHeightRatio": 1.1,
+      "letterSpacingPx": -0.5,
+      "fontFamily": "ui-monospace, Menlo, monospace",
+      "fontFamilies": [
+        "ui-monospace",
+        "Menlo",
+        "monospace"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "\"palt\" 1",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "normal",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 900,
+        "em": 56,
+        "ch": 112
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "hasKanaKanji": true
+    }
+  ]
+}

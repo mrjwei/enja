@@ -151,6 +151,7 @@ export function collectStyleSnapshot(): StyleSnapshot {
         paddingPx: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => px(v, 0) as number) as [number, number, number, number],
       },
       text: (text || fieldText).slice(0, 80),
+      hasKanaKanji: /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/.test(text || fieldText),
       fontSizePx,
       lineHeightPx: lineHeightPx === null ? null : round(lineHeightPx),
       lineHeightRatio: lineHeightPx === null ? null : round(lineHeightPx / fontSizePx),

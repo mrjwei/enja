@@ -1,4 +1,4 @@
-import { isJa, type Rule } from "./index.js";
+import { isJa, isJaScript, type Rule } from "./index.js";
 
 /** break-all splits embedded Latin words and ignores kinsoku. */
 export const jaBreakAll: Rule = {
@@ -24,7 +24,7 @@ export const jaMissingStrictLineBreak: Rule = {
   inherits: "lineBreak",
   run: (snap) =>
     snap.elements
-      .filter((e) => isJa(e) && (e.role === "body" || e.role === "heading") && e.lineBreak !== "strict")
+      .filter((e) => isJaScript(e) && (e.role === "body" || e.role === "heading") && e.lineBreak !== "strict")
       .map((element) => ({
         element,
         message: "Japanese text does not set line-break: strict.",
@@ -55,7 +55,7 @@ export const jaPaltOnProse: Rule = {
   inherits: "fontFeatureSettings",
   run: (snap) =>
     snap.elements
-      .filter((e) => isJa(e) && (e.role === "body" || e.role === "table-cell") && featureOn(e.fontFeatureSettings, "palt"))
+      .filter((e) => isJaScript(e) && (e.role === "body" || e.role === "table-cell") && featureOn(e.fontFeatureSettings, "palt"))
       .map((element) => ({
         element,
         message: "palt is enabled on Japanese prose or a table cell.",
@@ -110,7 +110,7 @@ export const jaLatinOnlyFontStack: Rule = {
   inherits: "fontFamily",
   run: (snap) =>
     snap.elements
-      .filter((e) => isJa(e) && !e.fontFamilies.some((f) => JA_FAMILY.test(f)))
+      .filter((e) => isJaScript(e) && !e.fontFamilies.some((f) => JA_FAMILY.test(f)))
       .map((element) => ({
         element,
         message: "No Japanese family in the font stack; the browser falls back to an arbitrary CJK font.",
@@ -125,7 +125,7 @@ export const jaMeasureTooLong: Rule = {
   description: "JA prose measure must stay under the JA cap (em, so one em is one full-width character).",
   run: (snap, ctx) =>
     snap.elements
-      .filter((e) => isJa(e) && e.role === "body" && e.inlineSize.em > ctx.thresholds.jaMeasureMaxEm)
+      .filter((e) => isJaScript(e) && e.role === "body" && e.inlineSize.em > ctx.thresholds.jaMeasureMaxEm)
       .map((element) => ({
         element,
         message: "Japanese prose line is wider than the readable measure.",

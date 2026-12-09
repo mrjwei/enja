@@ -40,6 +40,11 @@ export interface TextElementSnapshot {
   paint?: PaintSnapshot;
   /** First 80 characters of the element's own text. */
   text: string;
+  /**
+   * True when the element's own text (all of it, not just `text`) contains kana or kanji.
+   * Optional so older snapshots stay valid; rules fall back to testing `text`.
+   */
+  hasKanaKanji?: boolean;
   fontSizePx: number;
   /** Computed line-height in px; null when the computed value is `normal`. */
   lineHeightPx: number | null;
@@ -122,6 +127,7 @@ export function validateStyleSnapshot(value: unknown): string[] {
     if (!Array.isArray(e.fontFamilies) || e.fontFamilies.some((x) => typeof x !== "string")) errors.push(`${at}.fontFamilies must be string[]`);
     const inl = e.inlineSize as Record<string, unknown> | undefined;
     if (!inl || !isNum(inl.px) || !isNum(inl.em) || !isNum(inl.ch)) errors.push(`${at}.inlineSize must be {px,em,ch}`);
+    if (e.hasKanaKanji !== undefined && typeof e.hasKanaKanji !== "boolean") errors.push(`${at}.hasKanaKanji must be a boolean`);
     if (e.testId !== undefined && typeof e.testId !== "string") errors.push(`${at}.testId must be a string`);
     if (e.paint !== undefined) {
       const pt = e.paint as Record<string, unknown>;

@@ -94,6 +94,23 @@ for (const rule of ALL_PAIR_RULES) {
   assert.equal(per100Ja(strict, { en: { total: 3, ja: 0, ja_text: 0 } }), null);
 }
 
+// Script-aware rules (P7-7): Latin-only labels inside a lang="ja" page are not held to JA typography.
+{
+  const mixed = readJson("tests", "fixtures", "snapshots", "latin-labels-in-ja.json") as StyleSnapshot;
+  assert.deepEqual(validateStyleSnapshot(mixed), [], "latin-labels-in-ja validates");
+  const scriptRules = ALL_RULES.filter((r) =>
+    ["ja-latin-only-font-stack", "ja-missing-strict-line-break", "ja-heading-leading-too-tight", "ja-body-leading-too-tight", "ja-heading-negative-tracking", "ja-negative-tracking", "ja-palt-on-prose", "ja-measure-too-long"].includes(r.id),
+  );
+  assert.equal(scriptRules.length, 8);
+  const found = runRules(mixed, { guardrails, thresholds, rules: scriptRules });
+  assert.ok(found.every((f) => f.selector === "main > p:nth-of-type(2)"), `only the kana paragraph is flagged: ${JSON.stringify(found.map((f) => [f.ruleId, f.selector]))}`);
+  assert.ok(found.some((f) => f.ruleId === "ja-latin-only-font-stack"), "the Japanese paragraph still gets the font-stack finding");
+  // snapshots captured before hasKanaKanji existed fall back to the element text
+  const legacy = JSON.parse(JSON.stringify(mixed)) as StyleSnapshot;
+  for (const e of legacy.elements) delete e.hasKanaKanji;
+  assert.deepEqual(runRules(legacy, { guardrails, thresholds, rules: scriptRules }), found, "text fallback matches the recorded flag");
+}
+
 // Page fixtures: bad triggers every rule id, good triggers none.
 const page = (name: string, lang: "en" | "ja") => readJson("tests", "fixtures", "snapshots", "pages", `${name}.${lang}.json`) as StyleSnapshot;
 const pageFindings = (name: string) => {

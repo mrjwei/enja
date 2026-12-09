@@ -66,6 +66,15 @@ export interface Rule {
 /** True for elements whose effective language is Japanese. */
 export const isJa = (el: TextElementSnapshot): boolean => el.lang.toLowerCase().split("-")[0] === "ja";
 
+const KANA_KANJI = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/;
+
+/**
+ * True for elements whose language is Japanese AND whose own text holds kana or kanji.
+ * Script-dependent rules (font stack, line-break, leading, tracking, palt, measure) use this so
+ * Latin-only labels inside a `lang="ja"` page are not held to Japanese typography.
+ */
+export const isJaScript = (el: TextElementSnapshot): boolean => isJa(el) && (el.hasKanaKanji ?? KANA_KANJI.test(el.text));
+
 export interface RunOptions {
   guardrails: GuardrailRef[];
   thresholds: Thresholds;

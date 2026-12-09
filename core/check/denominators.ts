@@ -3,7 +3,7 @@
  * how many are Japanese, and how many of those contain kana or kanji.
  */
 import type { StyleSnapshot } from "./snapshot.js";
-import { isJa, type Finding } from "./rules/index.js";
+import { isJa, isJaScript, type Finding } from "./rules/index.js";
 
 export interface ElementCounts {
   /** Text elements in the snapshot. */
@@ -14,13 +14,11 @@ export interface ElementCounts {
   ja_text: number;
 }
 
-const KANA_KANJI = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/;
-
 export function countElements(snapshot: StyleSnapshot): ElementCounts {
   return {
     total: snapshot.elements.length,
     ja: snapshot.elements.filter(isJa).length,
-    ja_text: snapshot.elements.filter((e) => isJa(e) && KANA_KANJI.test(e.text)).length,
+    ja_text: snapshot.elements.filter(isJaScript).length,
   };
 }
 
