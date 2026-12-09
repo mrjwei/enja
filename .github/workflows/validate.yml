@@ -86,6 +86,9 @@ jobs:
       - name: Build static export (web/out/)
         run: npm run build
 
+      - name: Check /try bundle budget and forbidden deps
+        run: npm run check:try-bundle
+
       - name: Verify expected static export routes
         run: |
           test -f out/index.html
