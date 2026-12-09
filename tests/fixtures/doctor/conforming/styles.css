@@ -1,0 +1,8 @@
+:root {
+  --font-size-body: 16px;
+  --line-height-body: 1.6;
+  --letter-spacing-body: 0;
+}
+body { font-size: var(--font-size-body); line-height: var(--line-height-body); letter-spacing: var(--letter-spacing-body); }
+.card p { line-height: var(--line-height-body); letter-spacing: normal; }
+@media (min-width: 40em) { .card h2 { font-size: calc(var(--font-size-body) * 1.5); } }

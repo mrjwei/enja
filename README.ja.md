@@ -187,7 +187,7 @@ A11Y_BASE_URL=http://127.0.0.1:4173/guardrails/ npx playwright test templates/pl
 | `npm run ci` | TypeScript型チェック、Ajv Draft 2020-12スキーマ・辞書・統計・エクスポーターテスト、および `registry.json` ＋ `guardrails.json` 差分検証を実行 |
 | `npm run build:index` | カード・マニフェストを検証し、`registry.json` と `guardrails.json` を再生成 |
 | `npm run query:guardrails` | `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` で `guardrails.json` を絞り込み |
-| `npm run enja -- <init\|layer\|check\|explain>` | clone した環境で `enja` CLI を実行（`npx @jessewei/enja` と同じコマンド）。`npm run build` で `dist/` にバンドル |
+| `npm run enja -- <init\|layer\|check\|doctor\|explain>` | clone した環境で `enja` CLI を実行（`npx @jessewei/enja` と同じコマンド）。`npm run build` で `dist/` にバンドル |
 | `npm run export:starter` | `project-guardrails.yaml` から9セクション構成（awesome-design-md レイアウト）の `DESIGN.md` と W3C DTCG 2025.10 `tokens.dtcg.json` を生成 |
 | `npm run check:links` | ベンチマークURL・外部リソース・重複排除済みガードレール出典URLのHTTP到達性を確認 |
 | `cd web && npm run typecheck && npm run build` | 静的ギャラリー（`web/`）の型検証と `web/out/` への静的エクスポートを実行 |
