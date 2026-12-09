@@ -67,7 +67,7 @@ export interface CheckResult {
   compliance?: Compliance;
   /** Element counts per locale: the denominators for comparing pages of different sizes. */
   elements: Partial<Record<"en" | "ja", ElementCounts>>;
-  /** `total` counts causes (grouped findings), not affected elements. `per_100_ja` is JA findings per 100 JA elements. */
+  /** Inherited-typography snapshot findings are grouped by cause, so `total` counts each such cause once; other kinds (dom, text, axe, interaction) count per element. `per_100_ja` is JA findings per 100 JA elements. */
   summary: { must: number; should: number; may: number; total: number; per_100_ja: number | null };
 }
 

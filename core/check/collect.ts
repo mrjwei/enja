@@ -76,10 +76,13 @@ export function collectStyleSnapshot(): StyleSnapshot {
     }
     return String((c as unknown as Record<string, string>)[prop]);
   };
+  // A fixed line-height (px) inherits as the same px, a unitless one as the same ratio: either match means inherited.
+  const sameValue = (a: Element, b: Element, prop: string): boolean =>
+    originValue(a, prop) === originValue(b, prop) || (prop === "lineHeight" && styleOf(a).lineHeight === styleOf(b).lineHeight);
   const originOf = (el: Element, prop: string): Element => {
     let cur = el;
     for (let p = cur.parentElement; p; p = cur.parentElement) {
-      if (originValue(p, prop) !== originValue(cur, prop)) break;
+      if (!sameValue(p, cur, prop)) break;
       cur = p;
     }
     return cur;

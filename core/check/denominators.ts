@@ -23,7 +23,8 @@ export function countElements(snapshot: StyleSnapshot): ElementCounts {
 }
 
 /**
- * Findings (causes, not affected elements) in Japanese text per 100 Japanese elements, two decimals.
+ * Findings in Japanese text per 100 Japanese elements, two decimals. Grouped findings (inherited typography)
+ * count once per cause; other findings count once per element.
  * Waived findings are excluded; null when the page has no Japanese elements.
  */
 export function per100Ja(findings: Finding[], counts: Partial<Record<"en" | "ja", ElementCounts>>): number | null {
