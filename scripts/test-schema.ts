@@ -359,6 +359,46 @@ async function runTests() {
     "brand colors normalize to lowercase hex"
   );
 
+  const withContractFields = normalizeProjectManifest({
+    ...validProjectMinimal,
+    brand: {
+      tokens_path: "design/tokens.json",
+      tokens_format: "dtcg",
+      roles: {
+        primary: "color-light.solid.9",
+        "primary-hover": "color-light.solid.10",
+        text: "color-light.text.1",
+        surface: "color-light.surface.1",
+        "font-latin": "fontFamily.sans",
+        "font-ja": "fontFamily.sans-ja",
+      },
+    },
+    locales: { routes: { kind: "path-prefix", ja: "/ja" } },
+    exceptions: [
+      {
+        rule_id: "ja-form-postal-code-autofill",
+        reason: "Postal code lookup is handled by a vendor widget on this form.",
+        owner: "design-systems-team",
+        selector: "#checkout .vendor-widget",
+      },
+    ],
+  });
+  assert.equal(
+    validateProjectManifest(withContractFields),
+    true,
+    JSON.stringify(validateProjectManifest.errors)
+  );
+  for (const routes of [
+    { kind: "query", ja: "lang" },
+    { kind: "subdomain", ja: "ja" },
+  ]) {
+    assert.equal(
+      validateProjectManifest({ ...validProjectMinimal, locales: { routes } }),
+      true,
+      `locales.routes ${routes.kind} must validate`
+    );
+  }
+
   const validProjectWithDateObj = normalizeProjectManifest({
     ...validProjectMinimal,
     pinned_guardrails: ["avoid-raw-color-hex"],
@@ -527,6 +567,61 @@ async function runTests() {
       },
     },
     {
+      label: "brand.roles with unknown role",
+      mutate: (o) => {
+        o.brand = { roles: { accent: "color.accent" } };
+      },
+    },
+    {
+      label: "brand.roles value that is not a token path",
+      mutate: (o) => {
+        o.brand = { roles: { primary: "color light/solid" } };
+      },
+    },
+    {
+      label: "brand.roles value of the wrong type",
+      mutate: (o) => {
+        o.brand = { roles: { primary: ["color.primary"] } };
+      },
+    },
+    {
+      label: "locales.routes with unknown kind",
+      mutate: (o) => {
+        o.locales = { routes: { kind: "cookie", ja: "ja" } };
+      },
+    },
+    {
+      label: "locales.routes missing ja",
+      mutate: (o) => {
+        o.locales = { routes: { kind: "path-prefix" } };
+      },
+    },
+    {
+      label: "locales.routes missing kind",
+      mutate: (o) => {
+        o.locales = { routes: { ja: "/ja" } };
+      },
+    },
+    {
+      label: "locales with unknown key",
+      mutate: (o) => {
+        o.locales = { default: "en" };
+      },
+    },
+    {
+      label: "exception with empty selector",
+      mutate: (o) => {
+        o.exceptions = [
+          {
+            guardrail_id: "avoid-raw-color-hex",
+            reason: "Temporary waiver for legacy data visualization widget.",
+            owner: "platform-team",
+            selector: "",
+          },
+        ];
+      },
+    },
+    {
       label: "brand with unknown key",
       mutate: (o) => {
         o.brand = { logo: "logo.svg" };
@@ -602,8 +697,8 @@ async function runTests() {
   );
   assert.equal(
     localeCheck.totalSlugsChecked,
-    90,
-    `Expected 90 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
+    99,
+    `Expected 99 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
   );
   console.log(
     `PASS [10/21] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
