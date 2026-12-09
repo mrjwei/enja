@@ -70,7 +70,7 @@ More commands, flags and CI usage are under [Start a Project](#start-a-project-i
 ## Architecture: English Canonical Core + Bilingual Surface
 
 1. **English Canonical Core:** All YAML frontmatter keys, controlled taxonomy slugs (`schemas/benchmark.schema.json`, `schemas/guardrail.schema.json`, `schemas/project-guardrails.schema.json`), CI/export scripts (`scripts/*.ts`), base `benchmarks/<id>/BENCHMARK.md`, and `guardrails/<category>/<id>.md` files use English as the single source of truth.
-2. **Bilingual Retrieval & UI Surface:** Every benchmark includes Japanese retrieval fields (`name_ja`, `organization_ja`, `summary_ja`, `keywords_ja`) and every guardrail includes `title_ja`, `summary_ja`, and `keywords_ja`. [`locales/ja.json`](./locales/ja.json) provides 100% Japanese dictionary coverage for all **90** controlled schema slugs (`status`, `provenance`, `industry`, `ui_archetypes`, `layers_covered`, `scripts`, `a11y_bar`, `sectors`, `ai_readiness`, `tokens_format`, and 6 guardrail enum groups). Optional full Japanese overrides (`benchmarks/<id>/BENCHMARK.ja.md`) are automatically flagged as `has_ja_full: true` in [`registry.json`](./registry.json).
+2. **Bilingual Retrieval & UI Surface:** Every benchmark includes Japanese retrieval fields (`name_ja`, `organization_ja`, `summary_ja`, `keywords_ja`) and every guardrail includes `title_ja`, `summary_ja`, and `keywords_ja`. [`locales/ja.json`](./locales/ja.json) provides 100% Japanese dictionary coverage for all **99** controlled schema slugs (`status`, `provenance`, `industry`, `ui_archetypes`, `layers_covered`, `scripts`, `a11y_bar`, `sectors`, `ai_readiness`, `tokens_format`, `brand_role`, `locale_route_kind`, and 6 guardrail enum groups). Optional full Japanese overrides (`benchmarks/<id>/BENCHMARK.ja.md`) are automatically flagged as `has_ja_full: true` in [`registry.json`](./registry.json).
 3. **4-Tier Progressive Disclosure for AI Agents ([`SKILL.md`](./SKILL.md)):**
    - **Tier 0:** [`SKILL.md`](./SKILL.md) (classification, EN↔JA protocol, 6-step kickoff, export & audit workflow)
    - **Tier 1:** [`registry.json`](./registry.json) + [`guardrails.json`](./guardrails.json) (`npm run query:guardrails`) + [`locales/ja.json`](./locales/ja.json) + [`locales/en-ja-token-priors.json`](./locales/en-ja-token-priors.json)
@@ -122,6 +122,8 @@ npx @jessewei/enja check http://localhost:3000 --lang-param lang --manifest proj
 npx @jessewei/enja explain font.lineHeight.heading --lang ja
 npx @jessewei/enja explain ja-heading-leading-too-tight
 ```
+
+Your project works best with enja when it meets the six standards in [`docs/CONTRACT.md`](./docs/CONTRACT.md): one token source, resolvable brand roles, tokenised script-dependent type values, declared `lang`, a URL rule for EN/JA pairs, and marked locale-dependent state.
 
 `check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI (it builds the CLI from the action's own checkout, so the `uses:` ref pins the version). The package is not on npm yet: in a clone of this repo run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`), or `npm pack` and install the tarball.
 

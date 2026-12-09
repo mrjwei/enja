@@ -38,6 +38,8 @@ export interface ManifestException {
   reason: string;
   owner: string;
   expires?: string;
+  /** Optional CSS selector that scopes the exception to matching elements. */
+  selector?: string;
 }
 
 export interface ManifestBrand {
@@ -45,6 +47,15 @@ export interface ManifestBrand {
   tokens_format?: "dtcg" | "tailwind-v4" | "css-vars" | "design-md";
   colors?: { primary: string; [name: string]: string };
   fonts?: { latin?: string[]; ja?: string[] };
+  /** Brand role to token path, for example `{ primary: "color-light.solid.9" }`. */
+  roles?: Partial<Record<BrandRole, string>>;
+}
+
+export const BRAND_ROLES = ["primary", "primary-hover", "text", "surface", "font-latin", "font-ja"] as const;
+export type BrandRole = (typeof BRAND_ROLES)[number];
+
+export interface ManifestLocales {
+  routes?: { kind: "path-prefix" | "query" | "subdomain"; ja: string };
 }
 
 export interface ProjectManifest {
@@ -63,6 +74,7 @@ export interface ProjectManifest {
     | "tech";
   pinned_benchmarks?: string[];
   brand?: ManifestBrand;
+  locales?: ManifestLocales;
   required_guardrail_categories: string[];
   pinned_guardrails?: string[];
   exceptions?: ManifestException[];

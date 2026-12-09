@@ -12,6 +12,13 @@
     "empirical_sector",
     "required_guardrail_categories"
   ],
+  "$defs": {
+    "tokenPath": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_$-]+(?:\\.[A-Za-z0-9_$-]+)*$",
+      "description": "Dot-separated token path."
+    }
+  },
   "properties": {
     "project_name": {
       "type": "string",
@@ -43,6 +50,31 @@
       ],
       "description": "Empirical sector key matching locales/en-ja-token-priors.json sector_medians."
     },
+    "locales": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional description of how the project exposes its locales.",
+      "properties": {
+        "routes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ja"],
+          "description": "Rule that maps an English URL to its Japanese counterpart.",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["path-prefix", "query", "subdomain"],
+              "description": "How the Japanese URL differs from the English one."
+            },
+            "ja": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The Japanese marker: a path prefix such as /ja, a query parameter name such as lang, or a subdomain label such as ja."
+            }
+          }
+        }
+      }
+    },
     "pinned_benchmarks": {
       "type": "array",
       "minItems": 0,
@@ -67,6 +99,19 @@
           "type": "string",
           "enum": ["dtcg", "tailwind-v4", "css-vars", "design-md"],
           "description": "Format of the file at tokens_path."
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Map of brand role to the token path that holds it (dot path as `enja explain` prints it, for example color-light.solid.9 or fontFamily.sans). Lets enja resolve a project's brand without naming heuristics.",
+          "properties": {
+            "primary": { "$ref": "#/$defs/tokenPath" },
+            "primary-hover": { "$ref": "#/$defs/tokenPath" },
+            "text": { "$ref": "#/$defs/tokenPath" },
+            "surface": { "$ref": "#/$defs/tokenPath" },
+            "font-latin": { "$ref": "#/$defs/tokenPath" },
+            "font-ja": { "$ref": "#/$defs/tokenPath" }
+          }
         },
         "colors": {
           "type": "object",
@@ -171,6 +216,11 @@
             "type": "string",
             "minLength": 1,
             "description": "Person or team accountable for the exception."
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional CSS selector that scopes the exception to matching elements instead of the whole page."
           },
           "expires": {
             "type": "string",
