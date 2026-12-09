@@ -137,7 +137,8 @@ export function buildLayerZip(
         throw new Error(`Cannot put "${given}" in the zip: rename it without characters such as : * ? " < > | and try again.`);
       }
       // The CLI reads a source folder's *.json files, so a stem-preserving .json extension is required.
-      if (!/\.json$/i.test(name)) name = `${name.replace(/\.[^.]*$/, "")}.json`;
+      // The CLI only reads names ending in lowercase ".json", so normalize the extension (the stem stays as uploaded).
+      name = /\.json$/i.test(name) ? `${name.slice(0, -5)}.json` : `${name.replace(/\.[^.]*$/, "")}.json`;
     }
     return name;
   });
@@ -156,6 +157,7 @@ export function buildLayerZip(
       path: inputs.length > 1 ? SOURCE_DIR : `${SOURCE_DIR}/${names[0]}`,
       format: format === "figma-modes" ? "dtcg" : format,
     },
+    result.categories,
   );
   entries.push({ name: MANIFEST_FILENAME, data: enc.encode(manifest) });
   return createZip(entries);
