@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { scopeTokensCss } from "../web/src/lib/scope-css.js";
 import { exportStarter } from "../cli/layer.js";
+import { importDtcgPath } from "../cli/io/importers.js";
 import { detectTokenFormat, runPlayground, type PlaygroundData, type PlaygroundOptions, type TokenFormat } from "../core/playground/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -35,6 +36,8 @@ const detect: Array<[string, string, TokenFormat]> = [
 ];
 for (const [file, name, want] of detect) assert.equal(detectTokenFormat(fs.readFileSync(file, "utf8"), name || undefined), want, `${file} (${name})`);
 assert.equal(detectTokenFormat("hello world"), undefined);
+assert.equal(detectTokenFormat("/* migrated from @theme */ :root { --color-brand: #f00; }"), "css-vars");
+assert.equal(detectTokenFormat("/* note */ @theme { --color-brand: #f00; }"), "tailwind-v4");
 assert.throws(() => runPlayground({ inputs: [{ text: "hello" }], surface_scope: "web-app", empirical_sector: "tech", locale_mode: "ja" }, data), /Could not detect/);
 
 // 3. Parity with `enja layer` on every brand fixture.
@@ -55,6 +58,24 @@ for (const c of cases) {
 const categories = [...new Set(data.guardrailsIndex.guardrails.map((g) => g.category))].sort();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-playground-"));
 try {
+  // 3b. Figma mode order and duplicate names.
+  {
+    const dtcg = (hex: string) => JSON.stringify({ color: { brand: { $type: "color", $value: hex } } });
+    const modeDir = path.join(tmp, "modes");
+    fs.mkdirSync(modeDir);
+    const modeInputs = [
+      { filename: "dark.json", text: dtcg("#111111") },
+      { filename: "dark-hc.json", text: dtcg("#000000") },
+      { filename: "light.json", text: dtcg("#ffffff") },
+    ];
+    for (const i of modeInputs) fs.writeFileSync(path.join(modeDir, i.filename), i.text);
+    const viaCli = importDtcgPath(modeDir);
+    const viaPlayground = runPlayground({ inputs: modeInputs, surface_scope: "web-app", empirical_sector: "tech", locale_mode: "ja" }, data).tokenSet;
+    assert.deepEqual(viaPlayground, viaCli, "playground mode order matches the CLI (dark-hc.json sorts before dark.json)");
+    const base = { surface_scope: "web-app", empirical_sector: "tech", locale_mode: "ja" } as const;
+    assert.throws(() => runPlayground({ ...base, inputs: [{ filename: "light.json", text: dtcg("#fff") }, { filename: "Light.json", text: dtcg("#eee") }] }, data), /same name/);
+    assert.throws(() => runPlayground({ ...base, inputs: [{ filename: "light.json", text: dtcg("#fff") }, { filename: "light.tokens", text: dtcg("#eee") }] }, data), /same name/);
+  }
   for (const c of cases) {
     for (const [locale_mode, surface_scope, empirical_sector] of [
       ["bilingual-en-ja", "web-app", "tech"],
