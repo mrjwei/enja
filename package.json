@@ -36,6 +36,7 @@
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
     "test:importers": "tsx scripts/test-importers.ts",
+    "test:playground": "tsx scripts/test-playground.ts",
     "test:check": "tsx scripts/test-check.ts",
     "test:rules": "tsx scripts/test-rules.ts",
     "test:rule-packs": "tsx scripts/test-rule-packs.ts",
@@ -51,7 +52,7 @@
     "capture:snapshots": "tsx scripts/capture-snapshots.ts",
     "lint:design-md": "tsx scripts/lint-design-md.ts",
     "typecheck": "tsc --noEmit",
-    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:rules && npm run test:rule-packs && npm run test:cli && npm run lint:design-md && npm run validate:index",
+    "ci": "npm run typecheck && npm run test:schema && npm run test:importers && npm run test:playground && npm run test:rules && npm run test:rule-packs && npm run test:cli && npm run lint:design-md && npm run validate:index",
     "build": "tsup",
     "prepack": "npm run build"
   },
