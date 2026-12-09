@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { splitFontStack } from "../core/brand/resolve-brand.js";
+import { JA_FALLBACK_GUARDRAIL_ID, splitFontStack } from "../core/brand/resolve-brand.js";
 import { exportStarter } from "../cli/layer.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -16,6 +16,9 @@ const layer = (fixture: string, manifest = "project-guardrails.yaml") => {
   return { res, tokens: JSON.parse(fs.readFileSync(path.join(out, "tokens.dtcg.json"), "utf8")), out };
 };
 
+const fallbackOverrides = (tokens: any) =>
+  (tokens.$extensions["dev.enja"].layer_overrides ?? []).filter((o: any) => o.evidence.key === JA_FALLBACK_GUARDRAIL_ID);
+
 // splitFontStack
 {
   const s = splitFontStack(["Inter", "IBM Plex Sans JP", "system-ui", "sans-serif"]);
@@ -26,11 +29,11 @@ const layer = (fixture: string, manifest = "project-guardrails.yaml") => {
 // Theme-grouped DTCG with brand.roles: primary, hover and both stacks resolve; no placeholder palette.
 {
   const { res, tokens, out } = layer("theme-grouped");
-  assert.equal(tokens.color.primitive.brand.primary.$value.hex.toLowerCase(), "#2b5fd9");
-  assert.equal(tokens.color.primitive.brand.hover.$value.hex.toLowerCase(), "#2352bd");
-  assert.equal(tokens.color.primitive.blue, undefined, "no placeholder palette");
-  assert.deepEqual(tokens.font.family.sans.$value, ["Inter", "system-ui", "sans-serif"]);
-  assert.equal(tokens.$extensions["dev.enja"].layer_overrides, undefined, "a declared font-ja needs no fallback override");
+  assert.equal(tokens["color-light"].solid["9"].$value.hex.toLowerCase(), "#2b5fd9");
+  assert.equal(tokens["color-light"].solid["10"].$value.hex.toLowerCase(), "#2352bd");
+  assert.equal(tokens.color, undefined, "no placeholder palette");
+  assert.deepEqual(tokens.fontFamily.sans.$value, ["Inter", "system-ui", "sans-serif"]);
+  assert.equal(fallbackOverrides(tokens).length, 0, "a declared font-ja needs no fallback override");
   const ja = JSON.parse(fs.readFileSync(path.join(out, "tokens.ja.json"), "utf8"));
   assert.ok(JSON.stringify(ja).includes("Noto Sans JP"), "JA output carries the declared JA stack");
   assert.ok(!res.warnings.some((w) => w.code === "unresolved-role"));
@@ -47,8 +50,8 @@ const layer = (fixture: string, manifest = "project-guardrails.yaml") => {
   );
   const r = exportStarter({ manifestPath: path.join(dir, "project-guardrails.yaml"), outDir: path.join(dir, "out"), rootDir: ROOT });
   const t = JSON.parse(fs.readFileSync(path.join(dir, "out", "tokens.dtcg.json"), "utf8"));
-  assert.equal(t.color.primitive.brand.primary.$value.hex.toLowerCase(), "#2b5fd9");
-  assert.deepEqual(t.font.family.sans.$value, ["Inter", "system-ui", "sans-serif"]);
+  assert.equal(t["color-light"].solid["9"].$value.hex.toLowerCase(), "#2b5fd9");
+  assert.deepEqual(t.fontFamily.sans.$value, ["Inter", "system-ui", "sans-serif"]);
   assert.ok(fs.readFileSync(path.join(dir, "out", "tokens.ja.json"), "utf8").includes("Noto Sans JP"), "font-ja found by name");
   assert.ok(!r.warnings.some((w) => w.code === "unresolved-role"));
 }
@@ -56,13 +59,13 @@ const layer = (fixture: string, manifest = "project-guardrails.yaml") => {
 // CSS vars with a mixed stack: IBM Plex Sans JP stays in the JA output; Latin output drops it.
 {
   const { res, tokens, out } = layer("css-vars-mixed");
-  assert.deepEqual(tokens.font.family.sans.$value, ["Inter", "system-ui", "sans-serif"]);
+  assert.deepEqual(tokens.font.family.sans.$value, ["Inter", "IBM Plex Sans JP", "system-ui", "sans-serif"], "the project's stack is passed through as it is");
   const ja = JSON.parse(fs.readFileSync(path.join(out, "tokens.ja.json"), "utf8"));
   assert.ok(JSON.stringify(ja).includes("IBM Plex Sans JP"), "mixed stack keeps its JA family");
-  assert.equal(tokens.$extensions["dev.enja"].layer_overrides, undefined, "no fallback override when a JA family is present");
+  assert.equal(fallbackOverrides(tokens).length, 0, "no fallback override when a JA family is present");
   assert.ok(!res.messages.some((m) => m.includes("proposing the fallback")));
-  assert.equal(tokens.color.primitive.brand.primary.$value.hex.toLowerCase(), "#0b7a75");
-  assert.equal(tokens.color.primitive.brand.hover.$value.hex.toLowerCase(), "#09645f");
+  assert.equal(tokens.color.brand.$root.$value.hex.toLowerCase(), "#0b7a75", "a token that is also a group keeps its value under $root");
+  assert.equal(tokens.color.brand.hover.$value.hex.toLowerCase(), "#09645f");
 }
 
 // A token file with no resolvable primary: warning that names what was searched, no "No brand tokens" message.
