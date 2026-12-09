@@ -16,9 +16,10 @@ export function detectTokenFormat(text: string, filename?: string): TokenFormat 
   const ext = extOf(filename);
   if (ext === "md" || ext === "markdown") return "design-md";
   if (ext === "json") return "dtcg";
-  const body = text.replace(/^﻿/, "").trimStart();
-  if (body.startsWith("---")) return "design-md";
-  if (body.startsWith("{")) return "dtcg";
+  const raw = text.replace(/^﻿/, "").trimStart();
+  if (raw.startsWith("---")) return "design-md";
+  if (raw.startsWith("{")) return "dtcg";
+  const body = raw.replace(/\/\*[\s\S]*?\*\//g, "");
   if (/@theme\b/.test(body)) return "tailwind-v4";
   if (/(^|[\s{;])--[A-Za-z0-9_-]+\s*:/.test(body)) return "css-vars";
   return undefined;
