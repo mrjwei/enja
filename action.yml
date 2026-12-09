@@ -7,7 +7,7 @@ branding:
 
 inputs:
   url:
-    description: URL or local file path of the page to check (the English page when ja-url is set).
+    description: URL or local file path of the page to check (the English page when ja-url is set); the site's base URL when pages is set.
     required: true
   ja-url:
     description: Japanese version of the page.
@@ -19,6 +19,17 @@ inputs:
     description: Load url twice and force <html lang> to en and ja.
     required: false
     default: "false"
+  pages:
+    description: >-
+      Path to a file listing one English path per line. When set, url is the site's base URL and every page is
+      checked (Japanese URLs come from ja-pattern, else locales.routes in the manifest, else lang-param / set-lang).
+    required: false
+  ja-pattern:
+    description: With pages, the Japanese path pattern, for example `/ja{path}`.
+    required: false
+  viewports:
+    description: Viewports as WIDTHxHEIGHT, comma or newline separated (default 1280x800). Every page runs at every viewport.
+    required: false
   manifest:
     description: Path to a project-guardrails.yaml (its rule_packs and exceptions apply).
     required: false
@@ -125,6 +136,9 @@ runs:
         INPUT_JA_URL: ${{ inputs.ja-url }}
         INPUT_LANG_PARAM: ${{ inputs.lang-param }}
         INPUT_SET_LANG: ${{ inputs.set-lang }}
+        INPUT_PAGES: ${{ inputs.pages }}
+        INPUT_JA_PATTERN: ${{ inputs.ja-pattern }}
+        INPUT_VIEWPORTS: ${{ inputs.viewports }}
         INPUT_MANIFEST: ${{ inputs.manifest }}
         INPUT_RULE_PACKS: ${{ inputs.rule-packs }}
         INPUT_A11Y: ${{ inputs.a11y }}

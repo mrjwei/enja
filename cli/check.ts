@@ -22,6 +22,7 @@ import type { ManifestException } from "../core/rules/manifest.js";
 import { readAssetJson, REPO_BLOB_URL } from "./io/assets.js";
 import { activeWaiverFor, buildCompliance, renderComplianceHtml, expiredWaiverFindings, toWaivers, type Compliance } from "../core/check/compliance.js";
 import { anthropicClient, JUDGE_MAX_HEIGHT, runJudge, type JudgeClient, type Judgment } from "../core/check/judge.js";
+import { parseViewport, type Viewport } from "../core/check/site.js";
 import { runPairRules, runRules, type Finding, type GuardrailRef } from "../core/check/rules/index.js";
 
 
@@ -87,6 +88,8 @@ const axeBuilder = async () =>
 async function snapshotAt(page: Page, url: string, shoot: boolean, a11y: boolean, judge: boolean, forceLang?: string) {
   await page.goto(url, { waitUntil: "load" });
   if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
+  // Web fonts change glyph metrics, so measure after they have loaded.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const snapshot = (await page.evaluate(collectorScript())) as StyleSnapshot;
   const screenshot = shoot ? `data:image/png;base64,${(await page.screenshot({ fullPage: true })).toString("base64")}` : undefined;
   // The judge gets its own top-of-page JPEG: a full-page PNG of a long page exceeds the API image limits.
@@ -231,7 +234,13 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
   }
 }
 
-export function parseArgs(argv: string[]): { options: CheckOptions; out: string } | { help: true } {
+export interface SiteArgs {
+  pagesFile: string;
+  viewports: Viewport[];
+  jaPattern?: string;
+}
+
+export function parseArgs(argv: string[]): { options: CheckOptions; out: string; site?: SiteArgs } | { help: true } {
   let url: string | undefined;
   let mode: LocaleMode = { kind: "single" };
   let out = "enja-report.json";
@@ -241,6 +250,9 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
   const rulePacks: string[] = [];
   let manifest: string | undefined;
   let today: string | undefined;
+  let pagesFile: string | undefined;
+  let jaPattern: string | undefined;
+  const viewports: Viewport[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const next = () => {
@@ -259,12 +271,19 @@ export function parseArgs(argv: string[]): { options: CheckOptions; out: string 
     else if (a === "--rule-pack") rulePacks.push(next());
     else if (a === "--manifest") manifest = next();
     else if (a === "--today") today = next();
+    else if (a === "--pages") pagesFile = next();
+    else if (a === "--viewport") viewports.push(parseViewport(next()));
+    else if (a === "--ja-pattern") jaPattern = next();
     else if (a.startsWith("-")) throw new Error(`Unknown option ${a}`);
     else if (!url) url = a;
     else throw new Error(`Unexpected argument ${a}`);
   }
   if (!url) throw new Error("Missing <url>");
-  return { options: { url, mode, screenshots, a11y, rulePacks, manifest, today, judge }, out };
+  if (jaPattern && !pagesFile) throw new Error("--ja-pattern needs --pages");
+  if (pagesFile && mode.kind === "ja-url") throw new Error("--ja-url is for one page; with --pages use --ja-pattern, locales.routes in the manifest, --lang-param or --set-lang");
+  if (viewports.length > 1 && !pagesFile) throw new Error("More than one --viewport needs --pages");
+  const options: CheckOptions = { url, mode, screenshots, a11y, rulePacks, manifest, today, judge, ...(!pagesFile && viewports.length === 1 ? { viewport: viewports[0] } : {}) };
+  return { options, out, ...(pagesFile ? { site: { pagesFile, viewports, jaPattern } } : {}) };
 }
 
 const HELP = `Usage: enja check <url|file> [--ja-url <url> | --lang-param <name> | --set-lang] [--out <file>]
@@ -278,6 +297,11 @@ const HELP = `Usage: enja check <url|file> [--ja-url <url> | --lang-param <name>
   --rule-pack <ref>    Also run a rule pack (built-in id or .yaml/.json path); repeatable. manual rules are listed, not judged
   --manifest <file>    Use rule_packs from a project-guardrails.yaml (built-in ids or ./local.yaml paths relative to it)
   --today <YYYY-MM-DD> Date used to judge waiver expiry (default: today); expired waivers fail the run
+  --pages <file>       Check many pages: <url> is the site's base URL, the file lists one EN path per line (# comments allowed).
+                       JA URLs come from --ja-pattern, else locales.routes in --manifest, else --lang-param / --set-lang.
+                       Writes one combined JSON + HTML report with per-page sections and totals
+  --ja-pattern <p>     With --pages: JA path pattern, e.g. '/ja{path}'
+  --viewport <WxH>     Viewport size, repeatable (default 1280x800); with --pages every page runs at every viewport
   --no-screenshots     Skip screenshots (HTML report has the findings table only)
 Without a locale option only the page as served is checked (no EN/JA pair rules).
 Exits 1 when any must finding is reported.`;
@@ -288,6 +312,10 @@ export async function checkMain(argv: string[]): Promise<number> {
   if ("help" in parsed) {
     console.log(HELP);
     return 0;
+  }
+  if (parsed.site) {
+    const { siteMain } = await import("./check-site.js");
+    return siteMain({ base: parsed.options, ...parsed.site }, parsed.out);
   }
   const result = await runCheck(parsed.options);
   const report = {

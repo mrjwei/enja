@@ -138,6 +138,37 @@ try {
   assert.equal(rowOf(expired, "acme-banned-words").cells.ja, "fail", "expired waiver no longer waives");
   assert.ok(expired.report.findings.some((f: { ruleId: string }) => f.ruleId === "waiver-expired:acme-banned-words"), "expired waiver is reported");
   assert.ok(expired.report.summary.must > live.report.summary.must && expired.status === 1, "expired waiver fails the run");
+  // P7-11: three pages at two viewports -> one report with six results and correct totals
+  {
+    const pagesFile = path.join(tmp, "pages.txt");
+    fs.writeFileSync(pagesFile, "# fixture site\n/good.html\n/bad.html\n/acme-good.html\n");
+    const siteOut = path.join(tmp, "site.json");
+    const status = await new Promise<number | null>((resolve) =>
+      spawn("npx", ["tsx", "cli/index.ts", "check", base, "--pages", pagesFile, "--lang-param", "lang", "--viewport", "1280x800", "--viewport", "390x844", "--no-screenshots", "--out", siteOut], { cwd: ROOT, stdio: "ignore" }).on("close", resolve),
+    );
+    const site = JSON.parse(fs.readFileSync(siteOut, "utf8"));
+    assert.equal(status, 1, "site run exits 1 when any page has must findings");
+    assert.equal(site.mode, "site");
+    assert.equal(site.results.length, 6, "six page-viewport results");
+    assert.deepEqual(site.results.map((r: any) => `${r.page}@${r.viewport}`), ["/good.html@1280x800", "/good.html@390x844", "/bad.html@1280x800", "/bad.html@390x844", "/acme-good.html@1280x800", "/acme-good.html@390x844"]);
+    const total = (k: string) => site.results.reduce((n: number, r: any) => n + r.summary[k], 0);
+    assert.equal(site.summary.results, 6);
+    assert.equal(site.summary.pages, 3);
+    assert.equal(site.summary.viewports, 2);
+    assert.equal(site.summary.must, total("must"));
+    assert.equal(site.summary.total, total("total"));
+    assert.equal(site.summary.failing, site.results.filter((r: any) => r.summary.must > 0).length);
+    assert.ok(site.results.every((r: any) => r.summary.total === r.findings.filter((f: any) => !f.waived).length), "each result's total matches its findings");
+    assert.equal(site.results.find((r: any) => r.page === "/good.html").summary.total, 0, "good page is clean at both viewports");
+    assert.ok(site.results.find((r: any) => r.page === "/bad.html" && r.viewport === "390x844").summary.must > 0);
+    const siteHtml = fs.readFileSync(path.join(tmp, "site.html"), "utf8");
+    assert.ok(siteHtml.includes("/bad.html @ 390x844") && siteHtml.includes("6 result(s)"), "HTML report has a section per page and viewport plus totals");
+    // a bad pages file is a usage error
+    const badPages = path.join(tmp, "bad-pages.txt");
+    fs.writeFileSync(badPages, "pricing\n");
+    const code = await new Promise<number | null>((resolve) => spawn("npx", ["tsx", "cli/index.ts", "check", base, "--pages", badPages, "--out", path.join(tmp, "x.json")], { cwd: ROOT, stdio: "ignore" }).on("close", resolve));
+    assert.equal(code, 2, "a relative path in the pages file exits 2");
+  }
   // single-locale mode must load the page exactly once
   hits.length = 0;
   const singlePath = path.join(tmp, "single.json");
