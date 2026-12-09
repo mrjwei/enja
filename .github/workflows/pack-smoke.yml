@@ -7,7 +7,7 @@ on:
 
 jobs:
   pack-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Smoke-job budget: under 3 minutes of work; the timeout leaves headroom for a cold browser cache.
     timeout-minutes: 6
     steps:
