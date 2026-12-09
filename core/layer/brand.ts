@@ -9,5 +9,6 @@ export function resolveManifestBrand(manifest: ProjectManifest, tokens?: TokenSe
     locale_mode: manifest.locale_mode,
     latin_default: LATIN_FONT_STACK,
     ja_default: JA_FONT_STACK,
+    token_source: manifest.brand?.tokens_path,
   });
 }
