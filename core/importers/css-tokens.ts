@@ -182,17 +182,32 @@ export function parseCssValue(type: string | undefined, value: string): TokenJso
 export function buildCssTokenSet(
   entries: CssTokenEntry[],
   format: TokenSourceFormat,
-  initialWarnings: ImportWarning[] = []
+  initialWarnings: ImportWarning[] = [],
+  /** Custom properties that are not tokens themselves (e.g. Tailwind v4 `:root` vars) but can satisfy `var()` references. */
+  context: Array<{ name: string; value: string }> = []
 ): TokenSet {
   const warnings = [...initialWarnings];
   // Later declarations of the same property win, as in the cascade.
   const byName = new Map<string, CssTokenEntry>();
   for (const e of entries) byName.set(e.name, e);
 
+  const ctxByName = new Map<string, string>();
+  for (const c of context) ctxByName.set(c.name, c.value);
+
   const resolveEntry = (e: CssTokenEntry, stack: string[]): { type?: string; value: TokenJson; alias_of?: string } => {
     const ref = VAR_RE.exec(e.value);
     if (ref) {
-      const target = byName.get(ref[1]);
+      let target = byName.get(ref[1]);
+      if (!target && ctxByName.has(ref[1])) {
+        // Not a token: inline the context value (following further var() hops) without setting alias_of.
+        const ctx: CssTokenEntry = { name: ref[1], path: e.path, type: e.type, value: ctxByName.get(ref[1]) as string };
+        if (stack.includes(ctx.name)) {
+          warnings.push({ code: "alias-cycle", path: e.path, message: `Alias cycle: ${[...stack, ctx.name].join(" -> ")}` });
+          return { type: e.type, value: e.value };
+        }
+        const inner = resolveEntry(ctx, [...stack, ctx.name]);
+        return { type: e.type ?? inner.type, value: inner.value };
+      }
       if (!target) {
         warnings.push({ code: "unresolved-alias", path: e.path, message: `var(${ref[1]}) has no matching token` });
         return { type: e.type, value: e.value };
