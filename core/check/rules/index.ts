@@ -12,7 +12,7 @@ export interface GuardrailRef {
 export interface Finding {
   ruleId: string;
   guardrailId: string;
-  /** Inherited from the mapped guardrail card, never set by a rule. */
+  /** The rule's own severity when it declares one, else inherited from the mapped guardrail card. */
   severity: Severity;
   selector: string;
   lang: string;
@@ -31,6 +31,7 @@ export type RawFinding = Pick<Finding, "message" | "observed" | "expected"> & {
 /** A rule over an EN and a JA snapshot of the same page. */
 export interface PairRule {
   id: string;
+  severity?: Severity;
   guardrailId: string;
   description: string;
   run(en: StyleSnapshot, ja: StyleSnapshot, ctx: RuleContext): RawFinding[];
@@ -42,6 +43,8 @@ export interface RuleContext {
 
 export interface Rule {
   id: string;
+  /** Severity of this rule's findings; when absent it is inherited from the mapped guardrail card. */
+  severity?: Severity;
   /** Must exist in guardrails.json. */
   guardrailId: string;
   description: string;
@@ -75,7 +78,7 @@ function toFindings(rule: Rule | PairRule, raw: RawFinding[], guardrails: Guardr
   return raw.map(({ element, ...rest }) => ({
     ruleId: rule.id,
     guardrailId: rule.guardrailId,
-    severity: g.severity,
+    severity: rule.severity ?? g.severity,
     selector: element.selector,
     lang: element.lang,
     ...rest,
