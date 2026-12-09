@@ -13,25 +13,25 @@ Use for UI work that ships in English, Japanese, or both. Load only what the ste
 
 ### 1. Start: `init` or `layer`
 ```bash
-npx enja init --yes --locales bilingual --surface web-app --sector tech
+npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech
 ```
 Detects Tailwind v4 `@theme`, DTCG `tokens*.json`, `DESIGN.md` or `:root` variables, writes `project-guardrails.yaml` and runs the layer. Without `--yes`, ask the user: locales (`en|ja|bilingual`), surface (`web-app|marketing|both`), sector (`tech|finance|health|retail|media|industry|food|culture|creative`).
-After editing the manifest: `npx enja layer --manifest project-guardrails.yaml --out enja-layer`.
-In a clone of this repo, replace `npx enja` with `npm run enja --`.
+After editing the manifest: `npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer`.
+In a clone of this repo, replace `npx @jessewei/enja` with `npm run enja --`.
 
 ### 2. Generate
 Read `enja-layer/DESIGN.md` and `tokens.dtcg.json` (also `--format css-lang | tailwind-v4 | dtcg-modes | figma-variables`). Use the tokens as given: do not hand-pick JA heading leading, tracking or weights.
 
 ### 3. Check
 ```bash
-npx enja check <url|file> --lang-param lang --manifest project-guardrails.yaml [--a11y]
+npx @jessewei/enja check <url|file> --lang-param lang --manifest project-guardrails.yaml [--a11y]
 ```
 Writes `enja-report.json` and `.html`; exits 1 on any `must` finding, 2 on usage errors. Needs `playwright` installed (`--a11y` also `@axe-core/playwright`). Fix findings, re-run until exit 0.
 
 ### 4. Explain
 ```bash
-npx enja explain font.lineHeight.heading --lang ja
-npx enja explain ja-heading-leading-too-tight
+npx @jessewei/enja explain font.lineHeight.heading --lang ja
+npx @jessewei/enja explain ja-heading-leading-too-tight
 ```
 Prints EN/JA median, range and n, token class, guardrail link and rule pack. Quote it when justifying a value to the user.
 

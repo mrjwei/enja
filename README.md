@@ -20,14 +20,14 @@ Same brand, same tokens. The Japanese layer is a `:lang(ja)` block that override
 | `line-break` | (default) | `strict` | Keeps 禁則処理 rules for small kana and punctuation |
 | Colour, radius, spacing | yours | unchanged | One system, two scripts |
 
-Every override carries its evidence; run `npx enja explain <token-path>` to see it.
+Every override carries its evidence; run `npx @jessewei/enja explain <token-path>` to see it.
 
 ### Quick start
 
 ```bash
-npx enja init                                   # detect your tokens, answer 3 questions, write the layer
-npx enja check http://localhost:3000            # audit the rendered page in EN and JA (needs `npm i -D playwright`)
-npx enja explain ja-heading-leading-too-tight   # see the evidence behind a rule
+npx @jessewei/enja init                                   # detect your tokens, answer 3 questions, write the layer
+npx @jessewei/enja check http://localhost:3000            # audit the rendered page in EN and JA (needs `npm i -D playwright`)
+npx @jessewei/enja explain ja-heading-leading-too-tight   # see the evidence behind a rule
 ```
 
 More commands, flags and CI usage are under [Start a Project](#start-a-project-init--layer--check--explain) below. For AI coding agents, install the skill with `npx skills add mrjwei/enja`.
@@ -97,17 +97,17 @@ console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_read
 ```bash
 # 1. Detect your tokens (Tailwind v4 @theme, DTCG tokens*.json, DESIGN.md, :root vars), answer 3 questions
 #    (locales, surface, sector), write project-guardrails.yaml and export DESIGN.md + tokens to ./enja-layer
-npx enja init                       # add --yes --locales bilingual --surface web-app --sector tech for CI/agents
+npx @jessewei/enja init                       # add --yes --locales bilingual --surface web-app --sector tech for CI/agents
 
 # 2. Re-export after editing the manifest (DESIGN.md, tokens.dtcg.json, tokens.css, theme.css, figma.*.json, ...)
-npx enja layer --manifest project-guardrails.yaml --out enja-layer
+npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer
 
 # 3. Audit a rendered page in EN and JA (needs `npm i -D playwright`; add @axe-core/playwright for --a11y)
-npx enja check http://localhost:3000 --lang-param lang --manifest project-guardrails.yaml
+npx @jessewei/enja check http://localhost:3000 --lang-param lang --manifest project-guardrails.yaml
 
 # 4. See the evidence behind a token or rule
-npx enja explain font.lineHeight.heading --lang ja
-npx enja explain ja-heading-leading-too-tight
+npx @jessewei/enja explain font.lineHeight.heading --lang ja
+npx @jessewei/enja explain ja-heading-leading-too-tight
 ```
 
 `check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI (it builds the CLI from the action's own checkout, so the `uses:` ref pins the version). The package is not on npm yet: in a clone of this repo run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`), or `npm pack` and install the tarball.
@@ -172,7 +172,7 @@ Porting Western/Latin tokens directly into Japanese UI degrades legibility becau
 | `npm run ci` | Run TypeScript check (`typecheck`), Ajv Draft 2020-12 schema + locale + priors + exporter tests (`test:schema`), and deterministic `registry.json` + `guardrails.json` drift check (`validate:index`) |
 | `npm run build:index` | Validate cards/manifest and recompile `registry.json` and `guardrails.json` |
 | `npm run query:guardrails` | Filter `guardrails.json` by `--archetype`, `--script`, `--surface`, `--severity`, `--category`, `--cjk-only`, `--json` |
-| `npm run enja -- <init\|layer\|check\|explain>` | Run the `enja` CLI from a clone (same commands as `npx enja`); `npm run build` bundles it to `dist/` |
+| `npm run enja -- <init\|layer\|check\|explain>` | Run the `enja` CLI from a clone (same commands as `npx @jessewei/enja`); `npm run build` bundles it to `dist/` |
 | `npm run export:starter` | Deterministically export 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json` from a `project-guardrails.yaml` manifest. Add repeatable `--format` (`design-md-legacy`, `design-md-google`, `dtcg`, `dtcg-modes`, `css-lang`, `tailwind-v4`, `figma-variables`) to pick emitters; default is `design-md-legacy` + `dtcg` |
 | `npm run check:links` | Check HTTP reachability of benchmark URLs, external resources, and deduplicated guardrail `sources[].url` links |
 | `cd web && npm run typecheck && npm run build` | Typecheck and build the static Next.js gallery to `web/out/` |
