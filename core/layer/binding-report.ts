@@ -34,7 +34,7 @@ export function buildBindingReport(files: Array<{ path: string; text: string }>,
       const group = GROUP[hit.property];
       const same = tokens?.tokens.find((t) => group.match.test(t.path) && valueText(t) === hit.value.trim());
       const fix = same
-        ? `use var(${tokenName(same)}), which already holds ${hit.value} and changes under :lang(ja)`
+        ? `use var(${tokenName(same)}), which already holds ${hit.value}, so the :lang(ja) layer can override it where Japanese needs a different value`
         : `expose it as a custom property (for example ${group.example}) in your token file and write ${hit.property}: var(${group.example})`;
       out.push({ ...hit, file: f.path, fix });
     }
