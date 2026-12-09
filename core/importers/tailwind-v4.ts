@@ -48,6 +48,9 @@ function mapName(name: string): Omit<CssTokenEntry, "value" | "name"> | undefine
   return undefined;
 }
 
+const ROOT_PRELUDE = /^(?::root|html|:host)(?:\s*,\s*(?::root|html|:host))*$/;
+const MODE_PRELUDE = /^(?:\.dark\b|\[data-theme\b)/;
+
 /** Import design tokens from the `@theme` block(s) of a Tailwind v4 CSS file. */
 export function importTailwindV4(css: string): TokenSet {
   const warnings: ImportWarning[] = [];
@@ -71,6 +74,15 @@ export function importTailwindV4(css: string): TokenSet {
       entries.push({ name, value, ...mapped });
     }
   }
-  return buildCssTokenSet(entries, "tailwind-v4", warnings);
+  // `:root` variables are not tokens, but `@theme` values (shadcn-style) often point at them.
+  const context = extractBlocks(css, ROOT_PRELUDE).flatMap((body) => parseCustomProperties(body));
+  // Mode blocks are not mapped to modes yet: ignore them with a single warning.
+  if (extractBlocks(css, MODE_PRELUDE).length > 0) {
+    warnings.push({
+      code: "mode-mismatch",
+      message: "Theme-mode blocks (.dark, [data-theme]) were ignored; only the default theme is imported",
+    });
+  }
+  return buildCssTokenSet(entries, "tailwind-v4", warnings, context);
 }
 
