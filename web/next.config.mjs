@@ -1,3 +1,8 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
@@ -20,6 +25,9 @@ const nextConfig = {
       "ajv-formats$": false,
       playwright$: false,
     };
+    // `core/` is outside `web/`, so its bare imports (js-yaml) must fall back to web/node_modules (CI only installs web deps).
+    // Appended last so packages with their own nested copies (gray-matter -> js-yaml@3) keep resolving those first.
+    config.resolve.modules = [...(config.resolve.modules ?? ["node_modules"]), path.join(here, "node_modules")];
     return config;
   },
 };
