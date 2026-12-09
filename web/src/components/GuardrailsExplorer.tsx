@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -68,6 +68,31 @@ export function GuardrailsExplorer({
   const [tool, setTool] = useState("all");
   const [cjkOnly, setCjkOnly] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  // Deep link: /guardrails/#<id> opens and scrolls to that card (used by the /try override table).
+  useEffect(() => {
+    const open = () => {
+      let id = "";
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return; // malformed percent sequence: ignore the hash
+      }
+      if (!id || !guardrails.some((g) => g.id === id)) return;
+      // Clear filters so the target card is rendered.
+      setQuery("");
+      setCategory("all");
+      setSeverity("all");
+      setSurface("all");
+      setTool("all");
+      setCjkOnly(false);
+      setExpandedIds((prev) => ({ ...prev, [id]: true }));
+      requestAnimationFrame(() => document.getElementById(`guardrail-${id}`)?.scrollIntoView({ block: "start" }));
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [guardrails]);
 
   const mustCount = useMemo(
     () => guardrails.filter((g) => g.severity === "must").length,
@@ -366,7 +391,8 @@ export function GuardrailsExplorer({
             return (
               <article
                 key={g.id}
-                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 shadow-xs"
+                id={`guardrail-${g.id}`}
+                className="scroll-mt-24 flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 shadow-xs"
               >
                 <div>
                   {/* Badges */}

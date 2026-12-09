@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { detectTokenFormat, runPlayground, TOKEN_FORMATS, type PlaygroundResult, type TokenFormat } from "../../../../core/playground/index";
+import { OverridesTable, type OverrideLabels } from "@/components/OverridesTable";
 import { Specimen } from "@/components/Specimen";
 import { useLanguage } from "@/components/LanguageProvider";
 import { playgroundData } from "@/lib/playground-data";
@@ -16,6 +17,7 @@ export interface EnumOption {
 interface Props {
   surfaces: EnumOption[];
   sectors: EnumOption[];
+  labels: OverrideLabels;
 }
 
 interface Upload {
@@ -25,7 +27,7 @@ interface Upload {
 
 const field = "mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm";
 
-export function TryClient({ surfaces, sectors }: Props) {
+export function TryClient({ surfaces, sectors, labels }: Props) {
   const { lang } = useLanguage();
   const t = TRY_COPY[lang];
   const [pasted, setPasted] = useState("");
@@ -228,6 +230,12 @@ export function TryClient({ surfaces, sectors }: Props) {
       {result && tokensCss && (
         <div className="mt-8">
           <Specimen tokensCss={tokensCss} />
+        </div>
+      )}
+
+      {result && (
+        <div className="mt-8">
+          <OverridesTable overrides={result.overrides} labels={labels} />
         </div>
       )}
     </div>

@@ -112,3 +112,52 @@ export const TRY_COPY: Record<Lang, TryCopy> = {
     },
   },
 };
+
+export interface OverridesCopy {
+  heading: string;
+  intro: string;
+  none: string;
+  colPath: string;
+  colChange: string;
+  colClass: string;
+  colEvidence: string;
+  colReason: string;
+  colGuardrail: string;
+  guardrailFallback: string;
+  evidenceN: string;
+  noReason: string;
+  caption: string;
+}
+
+export const OVERRIDES_COPY: Record<Lang, OverridesCopy> = {
+  en: {
+    heading: "Japanese overrides",
+    intro: "Every token the JA layer changes, with the evidence behind it.",
+    none: "The JA layer changes no tokens for these settings.",
+    colPath: "Token",
+    colChange: "Base → JA",
+    colClass: "Class",
+    colEvidence: "Evidence",
+    colReason: "Why",
+    colGuardrail: "Guardrail",
+    guardrailFallback: "All guardrails",
+    evidenceN: "n",
+    noReason: "Set by the Japanese fallback for this token.",
+    caption: "JA token overrides",
+  },
+  ja: {
+    heading: "日本語用の上書き",
+    intro: "JA層が変更するトークンを、根拠とあわせて一覧にしています。",
+    none: "この設定では、JA層が変更するトークンはありません。",
+    colPath: "トークン",
+    colChange: "基準 → JA",
+    colClass: "分類",
+    colEvidence: "根拠",
+    colReason: "理由",
+    colGuardrail: "ガードレール",
+    guardrailFallback: "ガードレール一覧",
+    evidenceN: "n",
+    noReason: "このトークンは日本語用の代替設定で決まります。",
+    caption: "JAトークンの上書き一覧",
+  },
+};
