@@ -361,6 +361,12 @@ export interface JaLocaleDict {
   ui: Record<string, string>;
 }
 
+/** Enum dictionaries in `locales/ja.json` used only by /try. */
+export interface JaLocaleTryLabels {
+  token_class: Record<string, string>;
+  evidence_source: Record<string, string>;
+}
+
 export interface BenchmarkDetail {
   entry: BenchmarkEntry;
   bodyEn: string;

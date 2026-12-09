@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getJaLocale } from "@/lib/data";
+import type { JaLocaleTryLabels } from "@/lib/types";
 import { TryClient, type EnumOption } from "./TryClient";
 
 export const metadata = { title: "Try enja | ブラウザでenjaをためす" };
@@ -34,10 +35,12 @@ const options = (values: string[], en: Record<string, string>, ja: Record<string
 
 export default function TryPage() {
   const locale = getJaLocale();
+  const { token_class, evidence_source } = locale as unknown as JaLocaleTryLabels;
   return (
     <TryClient
       surfaces={options(schemaEnum("surface_scope"), EN_SURFACE, locale.guardrail_surface_scope)}
       sectors={options(schemaEnum("empirical_sector"), EN_SECTOR, locale.sectors)}
+      labels={{ tokenClass: token_class, evidenceSource: evidence_source }}
     />
   );
 }
