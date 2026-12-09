@@ -105,7 +105,7 @@ console.log(hits.map(b => ({ id: b.id, name: b.name, name_ja: b.name_ja, ai_read
 '
 ```
 
-### Start a Project: `init` → `layer` → `check` → `explain`
+### Start a Project: `init` → `layer` → `check` → `doctor` → `explain`
 
 ```bash
 # 1. Detect your tokens (Tailwind v4 @theme, DTCG tokens*.json, DESIGN.md, :root vars), answer 3 questions
@@ -118,7 +118,10 @@ npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer
 # 3. Audit a rendered page in EN and JA (needs `npm i -D playwright`; add @axe-core/playwright for --a11y)
 npx @jessewei/enja check http://localhost:3000 --lang-param lang --manifest project-guardrails.yaml
 
-# 4. See the evidence behind a token or rule
+# 4. Check the project against the enja-ready contract (add --url <page> for the lang, URL-rule and state checks)
+npx @jessewei/enja doctor
+
+# 5. See the evidence behind a token or rule
 npx @jessewei/enja explain font.lineHeight.heading --lang ja
 npx @jessewei/enja explain ja-heading-leading-too-tight
 ```

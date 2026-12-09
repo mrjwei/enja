@@ -60,3 +60,7 @@ jobs:
       - name: advisory judge never changes findings
         timeout-minutes: 5
         run: npm run test:judge
+
+      - name: enja doctor --url - conforming passes, non-conforming fails S4-S6
+        timeout-minutes: 5
+        run: npm run test:doctor-url

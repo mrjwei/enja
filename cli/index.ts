@@ -4,12 +4,14 @@
  *   init     scaffold a project-guardrails manifest
  *   layer    export tokens and DESIGN.md from a manifest
  *   check    audit a page against the guardrails
+ *   doctor   check a project against the enja-ready contract
  *   explain  show the evidence behind a token or rule
  */
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import pkg from "../package.json" with { type: "json" };
 import { checkMain } from "./check.js";
+import { doctorMain } from "./doctor.js";
 import { explainMain } from "./explain.js";
 import { initMain } from "./init.js";
 import { runLayerCli } from "./layer.js";
@@ -23,6 +25,7 @@ export const COMMANDS: Record<string, Command> = {
   init: { summary: "Scaffold a project-guardrails.yaml for this project", run: initMain },
   layer: { summary: "Export DESIGN.md and tokens from a project-guardrails.yaml", run: runLayerCli },
   check: { summary: "Audit a page against the EN/JA guardrails", run: checkMain },
+  doctor: { summary: "Check a project against the enja-ready contract", run: doctorMain },
   explain: { summary: "Explain a guardrail or rule", run: explainMain },
 };
 
