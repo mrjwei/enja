@@ -189,6 +189,7 @@ const writeEntries = (entries: Map<string, Uint8Array>, dir: string) => {
     ["single dtcg file", [dtcgFile]],
     ["figma per-mode files", modeFiles],
     ["figma per-mode files without .json", modeFiles.map((f) => ({ ...f, filename: f.filename.replace(/\.json$/, ".tokens") }))],
+    ["figma per-mode files with uppercase .JSON", modeFiles.map((f) => ({ ...f, filename: f.filename.replace(/\.json$/, ".JSON") }))],
     ["pasted dtcg (no filename)", [{ text: dtcgFile.text }]],
     ["tailwind-v4", [{ filename: "theme.css", text: read("tailwind-v4", "theme.css") }]],
     ["css-vars", [{ filename: "tokens.css", text: read("css-vars", "tokens.css") }]],
@@ -212,6 +213,12 @@ const writeEntries = (entries: Map<string, Uint8Array>, dir: string) => {
       assert.equal(manifest.locale_mode, "bilingual-en-ja");
       const again = loadBrandTokenSet(manifest.brand as Parameters<typeof loadBrandTokenSet>[0], zdir);
       assert.deepEqual(again, r.tokenSet, `${label}: manifest brand re-imports to the same token set`);
+      assert.deepEqual(manifest.required_guardrail_categories, categories, `${label}: manifest carries the categories the run used`);
+      const cliOut = path.join(zdir, "cli-out");
+      exportStarter({ manifestPath: path.join(zdir, MANIFEST_FILENAME), outDir: cliOut, rootDir: zdir });
+      for (const name of LAYER_ZIP_FILES) {
+        assert.equal(fs.readFileSync(path.join(cliOut, name), "utf8"), new TextDecoder().decode(entries.get(name)), `${label}: ${name} from enja layer on the unzipped manifest is byte-equal to the zip entry`);
+      }
     } finally {
       fs.rmSync(zdir, { recursive: true, force: true });
     }

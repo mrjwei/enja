@@ -42,6 +42,8 @@ export interface PlaygroundResult {
   warnings: ImportWarning[];
   overrides: LayerOverride[];
   files: EmittedFile[];
+  /** The guardrail categories this run required, so a downloaded manifest regenerates the same files. */
+  categories: string[];
 }
 
 const stem = (filename: string | undefined, fallback: string): string => {
@@ -114,7 +116,7 @@ export function runPlayground(options: PlaygroundOptions, data: PlaygroundData):
   const layer = calibrateEnToJa(manifest, priors);
   const overrides = [...layer.overrides, ...(brand.ja_fallback_override ? [brand.ja_fallback_override] : [])];
 
-  return { tokenSet, warnings: brand.warnings, overrides, files };
+  return { tokenSet, warnings: brand.warnings, overrides, files, categories };
 }
 
 export type { EnJaPriors, GuardrailsIndex, RegistryData };
