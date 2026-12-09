@@ -11,6 +11,7 @@ export interface TryCopy {
   uploadHint: string;
   filesLoaded: (n: number) => string;
   clearFiles: string;
+  loadSample: string;
   pasteIgnored: string;
   formatLabel: string;
   formatAuto: string;
@@ -41,6 +42,7 @@ export const TRY_COPY: Record<Lang, TryCopy> = {
     uploadHint: "Several DTCG JSON files are read as one Figma per-mode export (one file per mode).",
     filesLoaded: (n) => `${n} file${n === 1 ? "" : "s"} loaded`,
     clearFiles: "Clear files",
+    loadSample: "Load sample tokens and generate",
     pasteIgnored: "Uploaded files are used; the pasted text is ignored until you clear them.",
     formatLabel: "Format",
     formatAuto: "Auto-detect",
@@ -84,6 +86,7 @@ export const TRY_COPY: Record<Lang, TryCopy> = {
     uploadHint: "DTCG JSONを複数選ぶと、Figmaのモード別書き出し（モードごとに1ファイル）として読みます。",
     filesLoaded: (n) => `${n}件のファイルを読み込み済み`,
     clearFiles: "ファイルを外す",
+    loadSample: "サンプルのトークンを読み込んで生成",
     pasteIgnored: "アップロードしたファイルを使います。貼り付けたテキストは、ファイルを外すまで使われません。",
     formatLabel: "形式",
     formatAuto: "自動判定",

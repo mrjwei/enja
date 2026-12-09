@@ -5,7 +5,6 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,25 +13,13 @@ import { chromium } from "playwright";
 import { exportStarter } from "../cli/layer.js";
 import { LAYER_ZIP_FILES, MANIFEST_FILENAME } from "../core/playground/index.js";
 import { readZip } from "./lib/read-zip.js";
+import { serveWebOut, WEB_OUT } from "./lib/serve-out.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.join(ROOT, "web", "out");
 const DTCG = path.join(ROOT, "tests", "fixtures", "brands", "dtcg");
-assert.ok(fs.existsSync(path.join(OUT, "try", "index.html")), "web/out/try/index.html is missing; build the web gallery first");
+assert.ok(fs.existsSync(path.join(WEB_OUT, "try", "index.html")), "web/out/try/index.html is missing; build the web gallery first");
 
-const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
-const server = http.createServer((req, res) => {
-  let p = decodeURIComponent((req.url ?? "/").split("?")[0]);
-  if (p.endsWith("/")) p += "index.html";
-  const file = path.join(OUT, p);
-  if (!file.startsWith(OUT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    res.writeHead(404).end("not found");
-    return;
-  }
-  res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" }).end(fs.readFileSync(file));
-});
-await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+const { base, close } = await serveWebOut();
 
 /** What `enja layer` writes for these token files, with the playground's defaults (web-app, tech, bilingual). */
 function goldenLayer(tokensPath: string, categories: string[]): Map<string, string> {
@@ -91,6 +78,6 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  close();
 }
 console.log(`PASS try-e2e: ${cases.length} uploads round-trip to a download equal to enja layer`);

@@ -51,3 +51,7 @@ jobs:
       - name: Upload DTCG fixtures, download the zip, compare with enja layer
         timeout-minutes: 5
         run: npm run test:try-e2e
+
+      - name: enja check on /try/ in EN and JA (no must findings)
+        timeout-minutes: 5
+        run: npm run test:try-check

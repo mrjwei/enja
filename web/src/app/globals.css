@@ -211,3 +211,37 @@ html:lang(ja) .prose-card {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/*
+ * Japanese UI chrome (dogfooding `enja check` on /try). Tailwind utilities set line-height, weights and
+ * measure per element, so these rules sit one step above them. The /try specimen is excluded because it is
+ * styled by the user's emitted tokens, which is the thing being previewed.
+ */
+html:lang(ja) :is(p, li, label, td, th, caption, dd, span, a, button, input, textarea, select, code):not(.enja-specimen *) {
+  line-height: 1.7;
+}
+
+html:lang(ja) :is(p):not(.enja-specimen *) {
+  max-width: 40em;
+}
+
+html:lang(ja) :is(code, textarea, pre, kbd, .font-mono):not(.enja-specimen *) {
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "BIZ UDGothic",
+    "Noto Sans Mono CJK JP",
+    monospace;
+}
+
+/* Two weights in Japanese: regular and bold. */
+html:lang(ja) .font-medium:not(.enja-specimen *) {
+  font-weight: 400;
+}
+
+html:lang(ja) :is(.font-semibold, .font-bold):not(.enja-specimen *) {
+  font-weight: 700;
+}
