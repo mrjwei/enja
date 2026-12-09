@@ -1,5 +1,5 @@
 import type { TextElementSnapshot } from "../snapshot.js";
-import { isJa, type Rule, type RuleContext } from "./index.js";
+import { isJa, isJaScript, type Rule, type RuleContext } from "./index.js";
 
 /** True when letter-spacing is negative by more than the tolerance (in em of the element's own size). */
 const tooTight = (e: TextElementSnapshot, ctx: RuleContext): boolean => e.letterSpacingPx < -ctx.thresholds.trackingToleranceEm * e.fontSizePx;
@@ -11,7 +11,7 @@ export const jaHeadingNegativeTracking: Rule = {
   description: "JA headings must not use negative letter-spacing.",
   run: (snap, ctx) =>
     snap.elements
-      .filter((e) => isJa(e) && e.role === "heading" && tooTight(e, ctx))
+      .filter((e) => isJaScript(e) && e.role === "heading" && tooTight(e, ctx))
       .map((element) => ({
         element,
         message: "Negative letter-spacing on a Japanese heading.",
@@ -27,7 +27,7 @@ export const jaNegativeTracking: Rule = {
   description: "JA body, control and table text must not use negative letter-spacing.",
   run: (snap, ctx) =>
     snap.elements
-      .filter((e) => isJa(e) && e.role !== "heading" && tooTight(e, ctx))
+      .filter((e) => isJaScript(e) && e.role !== "heading" && tooTight(e, ctx))
       .map((element) => ({
         element,
         message: "Negative letter-spacing on Japanese body or control text.",
@@ -43,7 +43,7 @@ export const jaHeadingLeadingTooTight: Rule = {
   run: (snap, ctx) =>
     snap.elements
       .filter(
-        (e) => isJa(e) && e.role === "heading" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaHeadingLineHeightFloor,
+        (e) => isJaScript(e) && e.role === "heading" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaHeadingLineHeightFloor,
       )
       .map((element) => ({
         element,
@@ -61,7 +61,7 @@ export const jaBodyLeadingTooTight: Rule = {
   run: (snap, ctx) =>
     snap.elements
       .filter(
-        (e) => isJa(e) && e.role === "body" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaBodyLineHeightFloor,
+        (e) => isJaScript(e) && e.role === "body" && e.lineHeightRatio !== null && e.lineHeightRatio < ctx.thresholds.jaBodyLineHeightFloor,
       )
       .map((element) => ({
         element,
