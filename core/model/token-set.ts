@@ -41,7 +41,8 @@ export type ImportWarningCode =
   | "invalid-value"
   | "unsupported-value"
   | "mode-mismatch"
-  | "low-contrast";
+  | "low-contrast"
+  | "unresolved-role";
 
 export interface ImportWarning {
   code: ImportWarningCode;

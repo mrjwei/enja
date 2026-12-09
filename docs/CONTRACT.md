@@ -36,6 +36,7 @@ brand:
     font-ja: "fontFamily.sans-ja"
 ```
 
+- **Resolution order:** explicit `brand.colors` and `brand.fonts`, then `brand.roles`, then naming heuristics (tokens named `primary`, `brand`, `accent`, `solid` or `action`; font tokens named `sans`, `body`, `ja`, `jp`), then the fixed paths `color.primary` and `font.family.sans`. A mixed font stack such as `Inter, IBM Plex Sans JP, sans-serif` is split: the Japanese family is kept for Japanese text, so no fallback stack is proposed.
 - **Why:** guessing which of forty blues is the brand colour produces a wrong layer; declaring it takes one line.
 - **`enja doctor` checks:** that `primary` resolves to a colour and that `font-latin` resolves to a font stack, from `brand.roles` first and conventional names second. `font-ja` is satisfied by a Japanese family in a mixed stack.
 - **Fix:** add the missing role to `brand.roles`.
