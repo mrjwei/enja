@@ -16,10 +16,10 @@ ${SCOPE} .col { background: var(--color-semantic-surface-canvas, #fff); color: v
   font-weight: var(--font-weight-regular, 400); letter-spacing: var(--font-letter-spacing-body, 0); }
 ${SCOPE} h3 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-heading, 28px); line-height: var(--font-line-height-heading, 1.3);
   font-weight: var(--font-weight-heading, 600); letter-spacing: var(--font-letter-spacing-heading, 0); }
-${SCOPE} h4 { margin: var(--space-6, 24px) 0 var(--space-2, 8px); font-size: var(--font-size-body, 16px); font-weight: var(--font-weight-semibold, 600); }
+${SCOPE} h4 { margin: var(--space-6, 24px) 0 var(--space-2, 8px); font-size: var(--font-size-body, 16px); font-weight: var(--font-weight-heading, 600); }
 ${SCOPE} p { margin: 0 0 var(--space-3, 12px); }
 ${SCOPE} .lead { color: var(--color-semantic-text-secondary, #555); }
-${SCOPE} label { display: block; margin-top: var(--space-3, 12px); font-size: var(--font-size-caption, 14px); font-weight: var(--font-weight-medium, 500); }
+${SCOPE} label { display: block; margin-top: var(--space-3, 12px); font-size: var(--font-size-caption, 14px); font-weight: var(--font-weight-heading, 600); }
 ${SCOPE} input { display: block; width: 100%; box-sizing: border-box; min-height: var(--size-target-aa-minimum, 24px); margin-top: var(--space-1, 4px);
   padding: var(--space-2, 8px) var(--space-3, 12px); font: inherit; color: inherit; background: var(--color-semantic-surface-canvas, #fff);
   border: 1px solid var(--color-semantic-border-control, #666); border-radius: var(--radius-control, 8px); }
@@ -27,7 +27,7 @@ ${SCOPE} table { width: 100%; border-collapse: collapse; font-size: var(--font-s
 ${SCOPE} th, ${SCOPE} td { padding: var(--space-2, 8px); border-bottom: 1px solid var(--color-semantic-border-subtle, #ccc); text-align: left; }
 ${SCOPE} th.num, ${SCOPE} td.num { text-align: right; font-variant-numeric: tabular-nums; }
 ${SCOPE} .actions { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); margin-top: var(--space-6, 24px); }
-${SCOPE} button { min-height: var(--size-target-touch-recommended, 44px); padding: 0 var(--space-4, 16px); font: inherit; font-weight: var(--font-weight-medium, 500);
+${SCOPE} button { min-height: var(--size-target-touch-recommended, 44px); padding: 0 var(--space-4, 16px); font: inherit; font-weight: var(--font-weight-heading, 600);
   border-radius: var(--radius-control, 8px); border: 1px solid var(--color-semantic-accent-primary, #2b5fd9); cursor: pointer; }
 ${SCOPE} button.primary { background: var(--color-semantic-accent-primary, #2b5fd9); color: var(--color-semantic-text-inverse, #fff); }
 ${SCOPE} button.secondary { background: transparent; color: var(--color-semantic-accent-primary, #2b5fd9); }

@@ -78,7 +78,7 @@ export function OverridesTable({ overrides, labels }: { overrides: Override[]; l
                     <td className="py-2 pr-3">{lang === "ja" ? (labels.tokenClass?.[o.class] ?? o.class) : o.class}</td>
                     <td className="py-2 pr-3 text-xs">
                       {lang === "ja" ? (labels.evidenceSource?.[ev.source] ?? ev.source) : ev.source}
-                      <code className="block break-all">{ev.key}</code>
+                      <code className="block [overflow-wrap:anywhere]">{ev.key}</code>
                       {ev.n !== undefined && <span>{t.evidenceN} = {ev.n}</span>}
                       {ev.ci && <span> CI {ev.ci[0]}–{ev.ci[1]}</span>}
                     </td>

@@ -1,37 +1,12 @@
 import Ajv2020Module from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import rulePackSchema from "../../schemas/rule-pack.schema.json" with { type: "json" };
+import type { PackRule, RulePack } from "./types.js";
+
+export type { CheckKind, PackRule, RuleLocale, RulePack, RuleSeverity, RuleSource } from "./types.js";
 
 const Ajv2020 = (Ajv2020Module as any).default ?? Ajv2020Module;
 const addFormats = (addFormatsModule as any).default ?? addFormatsModule;
-
-export type RuleSeverity = "must" | "should" | "avoid";
-export type RuleLocale = "en" | "ja" | "both";
-export type CheckKind = "snapshot" | "axe" | "interaction" | "dom" | "text" | "manual";
-
-export interface RuleSource {
-  title: string;
-  type: string;
-  url?: string;
-}
-
-export interface PackRule {
-  id: string;
-  title: string;
-  title_ja: string;
-  severity: RuleSeverity;
-  locales: RuleLocale[];
-  surface_scope: "web-app" | "marketing" | "both";
-  guardrail_id?: string;
-  playbook?: { id: string; section: string };
-  check: { kind: CheckKind; params?: Record<string, unknown> };
-  sources: RuleSource[];
-}
-
-export interface RulePack {
-  name?: string;
-  rules: PackRule[];
-}
 
 let validator: ((data: unknown) => boolean) & { errors?: unknown } | undefined;
 

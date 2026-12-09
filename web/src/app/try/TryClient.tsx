@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { buildLayerZip, detectTokenFormat, runPlayground, TOKEN_FORMATS, type PlaygroundInput, type PlaygroundOptions, type PlaygroundResult, type TokenFormat } from "../../../../core/playground/index";
 import { OverridesTable, type OverrideLabels } from "@/components/OverridesTable";
 import { Specimen } from "@/components/Specimen";
 import { useLanguage } from "@/components/LanguageProvider";
+import { SAMPLE_TOKENS_TEXT } from "@/lib/sample-tokens";
 import { playgroundData } from "@/lib/playground-data";
 import { TRY_COPY } from "@/lib/try-copy";
 
@@ -50,12 +51,12 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
     setDownloadError(null);
   };
 
-  const inputs = useMemo<Array<{ filename?: string; text: string }>>(() => {
+  const currentInputs = useMemo<Array<{ filename?: string; text: string }>>(() => {
     const files = uploads.filter((u) => u.text.trim());
     return files.length > 0 ? files : pasted.trim() ? [{ text: pasted }] : [];
   }, [uploads, pasted]);
   const usingFiles = uploads.some((u) => u.text.trim());
-  const detected = inputs.length > 0 ? detectTokenFormat(inputs[0].text, inputs[0].filename) : undefined;
+  const detected = currentInputs.length > 0 ? detectTokenFormat(currentInputs[0].text, currentInputs[0].filename) : undefined;
 
   const onFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return; // picker cancelled: keep what is loaded
@@ -77,6 +78,19 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
     reset();
   };
 
+  const loadSample = () => {
+    clearFiles();
+    setPasted(SAMPLE_TOKENS_TEXT);
+    setFormat("auto");
+    run([{ text: SAMPLE_TOKENS_TEXT }], "auto");
+  };
+
+  // `/try/?sample` opens with the sample already generated, so the specimen can be linked to and checked.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("sample")) loadSample();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const tokensCss = result?.files.find((f) => f.filename === "tokens.css")?.content ?? null;
 
   const download = () => {
@@ -97,16 +111,18 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
     }
   };
 
-  const run = () => {
+  const run = (override?: PlaygroundInput[], formatOverride?: TokenFormat | "auto") => {
+    const inputs = override ?? currentInputs;
     if (inputs.length === 0) {
       setResult(null);
       setError(t.noInput);
       return;
     }
+    const effectiveFormat = formatOverride ?? format;
     try {
       const options: PlaygroundOptions = {
         inputs,
-        format: format === "auto" ? undefined : format,
+        format: effectiveFormat === "auto" ? undefined : effectiveFormat,
         surface_scope: surface as PlaygroundOptions["surface_scope"],
         empirical_sector: sector as PlaygroundOptions["empirical_sector"],
         locale_mode: "bilingual-en-ja",
@@ -142,6 +158,10 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
             spellCheck={false}
           />
         </label>
+
+        <button type="button" onClick={loadSample} className="text-sm text-blue-700 underline">
+          {t.loadSample}
+        </button>
 
         <div>
           <label className="block text-sm font-medium">
@@ -212,7 +232,7 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
 
         {format === "auto" && detected && <p className="text-sm text-stone-600">{t.detectedAs(t.formats[detected])}</p>}
 
-        <button type="button" onClick={run} className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
+        <button type="button" onClick={() => run()} className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
           {t.run}
         </button>
       </div>

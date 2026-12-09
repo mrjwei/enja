@@ -1,4 +1,4 @@
-import type { PackRule } from "../rules/load.js";
+import type { PackRule } from "../rules/types.js";
 import { classifyTokenPath, type TokenClass } from "../model/token-classes.js";
 import scriptDependence from "../../locales/script-dependence.json" with { type: "json" };
 
