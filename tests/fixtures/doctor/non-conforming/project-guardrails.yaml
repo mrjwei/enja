@@ -1,0 +1,6 @@
+project_name: "Doctor Non-conforming"
+locale_mode: "bilingual-en-ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"

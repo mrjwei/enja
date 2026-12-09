@@ -84,6 +84,6 @@ Elements whose state legitimately differs between locales, such as a language sw
 
 1. Run `enja init` to write `project-guardrails.yaml`.
 2. Declare `brand.roles` and `locales.routes` where your names or URLs are unconventional.
-3. Run `enja doctor` (added in a later release) and fix what it names.
+3. Run `enja doctor` and fix what it names. Add `--url <your English page>` to check S4–S6 in a browser (needs Playwright); `--json` prints the result for CI, and the exit code is 1 when any standard fails.
 
 Schema reference: [`schemas/project-guardrails.schema.json`](../schemas/project-guardrails.schema.json).
