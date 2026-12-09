@@ -12,6 +12,8 @@
 
 Same brand, same tokens. The Japanese layer is a `:lang(ja)` block that overrides a handful of properties (values from the exporter's golden output):
 
+![Before and after applying the enja :lang(ja) layer in the /try specimen: heading line-height 1.16 to 1.4, body line-height 1.5 to 1.7, heading letter-spacing -0.02rem to 0, line-break strict, while brand colour, radius and spacing stay unchanged](./docs/images/specimen-before-after.png)
+
 | Property | Base (EN) | `:lang(ja)` layer | Why |
 | :--- | :--- | :--- | :--- |
 | Heading `line-height` | `1.16` | `1.4` | Kanji need vertical room; tight Latin leading makes strokes collide |
@@ -21,6 +23,17 @@ Same brand, same tokens. The Japanese layer is a `:lang(ja)` block that override
 | Colour, radius, spacing | yours | unchanged | One system, two scripts |
 
 Every override carries its evidence; run `npx @jessewei/enja explain <token-path>` to see it.
+
+### Try it in the browser
+
+Open [`/try`](./web/src/app/try/page.tsx) in the local gallery (`cd web && npm install && npm run dev`, then open `http://localhost:3000/try/` or `http://localhost:3000/try/?sample`):
+
+- Paste or upload your tokens (DTCG JSON / Figma per-mode files, Tailwind v4 `@theme`, CSS `:root` vars, or `DESIGN.md`), or load the sample tokens in one click.
+- Preview the live EN and JA specimen side by side with a Before / After toggle for the `:lang(ja)` layer.
+- Inspect every override with its one-line reason, empirical evidence, and guardrail link.
+- Download a zip of `tokens.css`, `tokens.base.json`, `tokens.ja.json`, `figma.base.json`, `figma.ja.json`, `FIGMA.md`, `DESIGN.md`, and `project-guardrails.yaml`.
+
+**Nothing leaves your browser.** Everything runs client-side through `core/`, with no server.
 
 ### Quick start
 
@@ -50,7 +63,7 @@ More commands, flags and CI usage are under [Start a Project](#start-a-project-i
 - **Executable Starter Harness & Exporter** ([`templates/`](./templates/) + `npm run export:starter`) generating 9-section `DESIGN.md` (awesome-design-md layout) and W3C DTCG 2025.10 `tokens.dtcg.json`, paired with Stylelint CJK rules and Playwright/`@axe-core/playwright` WCAG 2.2 AA audit templates
 - **5 Synthesized Playbooks** ([`playbooks/`](./playbooks/)) with ready-to-copy EN & JA AI kickoff prompts
 - **6 External Ecosystem Directories** ([`data/external-resources.json`](./data/external-resources.json)) covering `DESIGN.md` token presets and component block catalogs
-- **Bilingual Static Gallery** (`web/`) with EN/日本語 toggle, cross-lingual search, 6-axis facet filtering, `ai_readiness` badges (`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`), filterable [`/guardrails/`](./web/src/app/guardrails/page.tsx) view, Before vs. After `:lang(ja)` live specimen toggle, and static export (`web/out/`)
+- **Bilingual Static Gallery** (`web/`) with EN/日本語 toggle, cross-lingual search, 6-axis facet filtering, `ai_readiness` badges (`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`), filterable [`/guardrails/`](./web/src/app/guardrails/page.tsx) view, client-side [`/try/`](./web/src/app/try/page.tsx) playground, Before vs. After `:lang(ja)` live specimen toggle, and static export (`web/out/`)
 
 ---
 

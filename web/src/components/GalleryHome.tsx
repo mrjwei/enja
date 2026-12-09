@@ -72,6 +72,23 @@ export function GalleryHome({
           </p>
         </div>
 
+        <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div>
+            <h2 className="text-base font-semibold text-stone-900">
+              {copy.tryCtaTitle}
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-stone-700">
+              {copy.tryCtaBody}
+            </p>
+          </div>
+          <Link
+            href="/try/"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+          >
+            {copy.tryCtaButton}
+          </Link>
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <MetricTile
             value={String(registry.benchmark_count)}

@@ -12,6 +12,8 @@
 
 ブランドもトークンも同じです。日本語レイヤーは `:lang(ja)` ブロックで、いくつかのプロパティだけを上書きします（値はエクスポーターのゴールデン出力によります）。
 
+![/try 見本で :lang(ja) レイヤーを適用する前後（Before / After）の比較。見出し line-height を 1.16 から 1.4、本文 line-height を 1.5 から 1.7、見出し letter-spacing を -0.02rem から 0、line-break を strict に補正しつつ、ブランドの色・角丸・余白は変えない](./docs/images/specimen-before-after.png)
+
 | プロパティ | 基準（EN） | `:lang(ja)` レイヤー | 理由 |
 | :--- | :--- | :--- | :--- |
 | 見出しの `line-height` | `1.16` | `1.4` | 漢字は縦の余白が必要で、欧文向けの詰めた行間では画が詰まる |
@@ -21,6 +23,17 @@
 | 色・角丸・余白 | あなたの値 | 変更なし | 2つの文字体系、ひとつのシステム |
 
 上書きにはすべて根拠が付いています。`npx @jessewei/enja explain <トークンパス>` で確認できます。
+
+### ブラウザで試す
+
+ローカルギャラリーの [`/try`](./web/src/app/try/page.tsx) を開いて試せます（`cd web && npm install && npm run dev` のあと `http://localhost:3000/try/` または `http://localhost:3000/try/?sample` にアクセス）。
+
+- 手持ちのトークン（DTCG JSON／Figma モード別ファイル、Tailwind v4 `@theme`、CSS `:root` 変数、`DESIGN.md`）を貼り付け・アップロードするか、サンプルトークンをワンクリックで読み込みます。
+- 英語と日本語の見本を並べて表示し、`:lang(ja)` レイヤーの適用前／適用後（Before / After）を切り替えられます。
+- 各上書きの理由、根拠データ、該当ガードレールへのリンクを一覧で確認できます。
+- `tokens.css`、`tokens.base.json`、`tokens.ja.json`、`figma.base.json`、`figma.ja.json`、`FIGMA.md`、`DESIGN.md`、`project-guardrails.yaml` をまとめた ZIP をダウンロードできます。
+
+**データはブラウザ外に送信されません。** 解析・補正・見本描画・ZIP 生成はすべて `core/` を通じてクライアント側で完結し、サーバーは不要です。
 
 ### クイックスタート
 
@@ -50,7 +63,7 @@ npx @jessewei/enja explain ja-heading-leading-too-tight   # ルールの根拠�
 - **実行可能なスターターハーネス＆エクスポーター**（[`templates/`](./templates/) ＋ `npm run export:starter`）：マニフェストから9セクション構成（awesome-design-md レイアウト）の `DESIGN.md` と W3C DTCG 2025.10 準拠の `tokens.dtcg.json` を決定論的に生成し、Stylelint CJKルールおよび Playwright / `@axe-core/playwright` WCAG 2.2 AA監査テンプレートと連携
 - **実践プレイブック 5本**（[`playbooks/`](./playbooks/)）：そのままコピーして使える英語・日本語AIプロンプト付き
 - **外部リソース連携 6件**（[`data/external-resources.json`](./data/external-resources.json)）：`DESIGN.md` トークン集やUIブロックカタログとの組み合わせ指針を収録
-- **バイリンガル静的Webギャラリー**（`web/`）：EN／日本語切り替え、日英横断検索、6軸マルチファセットフィルター、`ai_readiness` バッジ（`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`）、フィルタ可能な `/guardrails/` ビュー、`:lang(ja)` 適用前後（Before / After）ライブタイポグラフィ比較プレビューを提供（`web/out/` へ静的出力）
+- **バイリンガル静的Webギャラリー**（`web/`）：EN／日本語切り替え、日英横断検索、6軸マルチファセットフィルター、`ai_readiness` バッジ（`MCP`, `Skills`, `llms.txt`, `DTCG`, `DESIGN.md`）、フィルタ可能な `/guardrails/` ビュー、ブラウザ完結の [`/try/`](./web/src/app/try/page.tsx) プレイグラウンド、`:lang(ja)` 適用前後（Before / After）ライブタイポグラフィ比較プレビューを提供（`web/out/` へ静的出力）
 
 ---
 
