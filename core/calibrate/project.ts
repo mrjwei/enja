@@ -98,9 +98,13 @@ export function calibrateProjectTokens(
   const roles: ProjectTypeRoles = {};
   const have = new Set(set.tokens.map((t) => t.path));
 
-  // The layer only ever writes script-dependent paths; a token the classifier calls invariant is left as the project has it.
+  // The layer only ever writes script-dependent paths; a token the classifier calls invariant is left as the project has it
+  // and the change is reported as a `review` override instead of being dropped silently.
   const apply = (o: LayerOverride, ja: TokenJson) => {
-    if (classifyTokenPath(o.path) !== "script-dependent") return;
+    if (classifyTokenPath(o.path) !== "script-dependent") {
+      overrides.push({ ...o, class: "review" });
+      return;
+    }
     overrides.push(o);
     ja_values.set(o.path, ja);
   };
@@ -112,11 +116,13 @@ export function calibrateProjectTokens(
     if (!LINE_HEIGHT.test(t.path)) continue;
     const role = lineHeightRole(t.path);
     if (!role) continue;
+    // Only a path the layer can write counts as defining this role; otherwise the prior still fills the role in.
+    const writable = classifyTokenPath(t.path) === "script-dependent";
     if (role === "heading") {
-      hasHeadingLh = true;
+      hasHeadingLh ||= writable;
       roles.heading_line_height ??= t.path;
     } else {
-      hasBodyLh = true;
+      hasBodyLh ||= writable;
       roles.body_line_height ??= t.path;
     }
     if (!isNumber(t.value)) continue;

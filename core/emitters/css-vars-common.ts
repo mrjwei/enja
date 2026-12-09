@@ -41,14 +41,15 @@ export function colorCss(value: any): string | undefined {
   if (typeof value === "string") return value;
   if (!value || typeof value !== "object") return undefined;
   const alpha = typeof value.alpha === "number" && value.alpha < 1 ? value.alpha : undefined;
-  if (value.hex) {
+  // Alpha is appended only to a 6-digit hex; any other hex length is either already #rrggbbaa or needs the components form.
+  if (value.hex && (alpha === undefined || /^#[0-9a-f]{6}$/i.test(value.hex))) {
     return alpha === undefined ? value.hex : `${value.hex}${Math.round(alpha * 255).toString(16).padStart(2, "0")}`;
   }
   const c: number[] = value.components ?? [];
   const a = alpha === undefined ? "" : ` / ${alpha}`;
   if (value.colorSpace === "oklch" && c.length >= 3) return `oklch(${c[0]} ${c[1]} ${c[2]}${a})`;
   if (c.length >= 3) return `color(${value.colorSpace} ${c.slice(0, 3).join(" ")}${a})`;
-  return undefined;
+  return value.hex ?? undefined;
 }
 
 /** Format one DTCG $value as CSS; `{a.b}` references become `var(--a-b)`. Returns undefined for composites we skip. */
