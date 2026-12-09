@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { detectTokenFormat, runPlayground, TOKEN_FORMATS, type PlaygroundResult, type TokenFormat } from "../../../../core/playground/index";
+import { buildLayerZip, detectTokenFormat, runPlayground, TOKEN_FORMATS, type PlaygroundInput, type PlaygroundOptions, type PlaygroundResult, type TokenFormat } from "../../../../core/playground/index";
 import { OverridesTable, type OverrideLabels } from "@/components/OverridesTable";
 import { Specimen } from "@/components/Specimen";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -36,7 +36,10 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
   const [surface, setSurface] = useState("web-app");
   const [sector, setSector] = useState("tech");
   const [result, setResult] = useState<PlaygroundResult | null>(null);
+  // What the shown result was generated from, so the download matches it even if the controls change later.
+  const [ran, setRan] = useState<{ options: PlaygroundOptions; inputs: PlaygroundInput[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const fileInput = useRef<HTMLInputElement>(null);
   const readSeq = useRef(0);
@@ -44,6 +47,7 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
   const reset = () => {
     setResult(null);
     setError(null);
+    setDownloadError(null);
   };
 
   const inputs = useMemo<Array<{ filename?: string; text: string }>>(() => {
@@ -75,6 +79,24 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
 
   const tokensCss = result?.files.find((f) => f.filename === "tokens.css")?.content ?? null;
 
+  const download = () => {
+    if (!result || !ran) return;
+    setDownloadError(null);
+    try {
+      const zip = buildLayerZip(result, ran.options, ran.inputs);
+      const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "enja-layer.zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      setDownloadError((e as Error).message);
+    }
+  };
+
   const run = () => {
     if (inputs.length === 0) {
       setResult(null);
@@ -82,16 +104,15 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
       return;
     }
     try {
-      const out = runPlayground(
-        {
-          inputs,
-          format: format === "auto" ? undefined : format,
-          surface_scope: surface as "web-app",
-          empirical_sector: sector as "tech",
-          locale_mode: "bilingual-en-ja",
-        },
-        playgroundData,
-      );
+      const options: PlaygroundOptions = {
+        inputs,
+        format: format === "auto" ? undefined : format,
+        surface_scope: surface as PlaygroundOptions["surface_scope"],
+        empirical_sector: sector as PlaygroundOptions["empirical_sector"],
+        locale_mode: "bilingual-en-ja",
+      };
+      const out = runPlayground(options, playgroundData);
+      setRan({ options, inputs });
       setResult(out);
       setError(null);
     } catch (e) {
@@ -207,6 +228,13 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
           <section>
             <h2 className="text-lg font-semibold">{t.resultHeading}</h2>
             <p className="mt-1 text-sm">{t.filesEmitted(result.files.length, result.overrides.length)}</p>
+            <button type="button" onClick={download} className="mt-2 rounded-md border border-blue-700 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50">
+              {t.download}
+            </button>
+            <p className="mt-1 text-xs text-stone-600">{t.downloadHint}</p>
+            {downloadError && (
+              <p role="alert" lang="en" className="mt-1 text-sm text-red-900">{downloadError}</p>
+            )}
             <h3 className="mt-4 text-sm font-semibold">{t.warningsHeading}</h3>
             {result.warnings.length === 0 ? (
               <p className="mt-1 text-sm text-stone-600">{t.noWarnings}</p>

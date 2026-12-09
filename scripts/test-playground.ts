@@ -5,9 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { scopeTokensCss } from "../web/src/lib/scope-css.js";
-import { exportStarter } from "../cli/layer.js";
+import { exportStarter, loadBrandTokenSet } from "../cli/layer.js";
+import { buildLayerZip, crc32, LAYER_ZIP_FILES, MANIFEST_FILENAME, detectTokenFormat, runPlayground, type PlaygroundData, type PlaygroundOptions, type TokenFormat } from "../core/playground/index.js";
 import { importDtcgPath } from "../cli/io/importers.js";
-import { detectTokenFormat, runPlayground, type PlaygroundData, type PlaygroundOptions, type TokenFormat } from "../core/playground/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BRANDS = path.join(ROOT, "tests", "fixtures", "brands");
@@ -143,5 +143,87 @@ try {
   assert.match(scopeTokensCss(':root{--f:"a}b";--g:1}', ".s", true), /--g:1/, "a quoted brace does not desync the scanner");
   assert.match(after, /\.s :lang\(ja\) :is\(em, i\)/);
   assert.doesNotMatch(scopeTokensCss(css, ".s", false), /:lang/);
+}
+// 5. The download zip: deterministic, valid (CRCs and offsets), bytes equal to the emitted files, and the manifest
+// leads back to the same tokens. Read in-process so no system unzip is needed (macOS unzip also mangles UTF-8 names).
+function readZip(zip: Uint8Array): Map<string, Uint8Array> {
+  const dv = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  const eocd = zip.length - 22;
+  assert.equal(dv.getUint32(eocd, true), 0x06054b50, "end-of-central-directory signature");
+  const count = dv.getUint16(eocd + 10, true);
+  let at = dv.getUint32(eocd + 16, true);
+  const out = new Map<string, Uint8Array>();
+  for (let i = 0; i < count; i++) {
+    assert.equal(dv.getUint32(at, true), 0x02014b50, "central directory signature");
+    const crc = dv.getUint32(at + 16, true);
+    const size = dv.getUint32(at + 20, true);
+    const nameLen = dv.getUint16(at + 28, true);
+    const local = dv.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(zip.subarray(at + 46, at + 46 + nameLen));
+    assert.equal(dv.getUint32(local, true), 0x04034b50, `${name}: local header signature`);
+    const dataAt = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    const data = zip.subarray(dataAt, dataAt + size);
+    assert.equal(crc32(data), crc, `${name}: crc32`);
+    assert.ok(!out.has(name), `${name}: duplicate entry`);
+    out.set(name, data);
+    at += 46 + nameLen;
+  }
+  return out;
+}
+const writeEntries = (entries: Map<string, Uint8Array>, dir: string) => {
+  for (const [name, data] of entries) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), data);
+  }
+};
+{
+  const opts = { surface_scope: "web-app", empirical_sector: "tech", locale_mode: "bilingual-en-ja" } as const;
+  const dtcgFile = { filename: "tokens.json", text: fs.readFileSync(fx("dtcg", "tokens.json"), "utf8") };
+  const modesDir = fx("dtcg", "figma-modes");
+  // Mode names come from file names, so spaces and Japanese names must survive the zip.
+  const renamed: Record<string, string> = { "light.json": "Light Mode.json", "dark.json": "ダーク.json" };
+  const modeFiles = fs.readdirSync(modesDir).filter((f) => f.endsWith(".json")).map((f) => ({ filename: renamed[f] ?? f, text: fs.readFileSync(path.join(modesDir, f), "utf8") }));
+
+  const read = (...p: string[]) => fs.readFileSync(fx(...p), "utf8");
+  const cases5: Array<[string, Array<{ filename?: string; text: string }>]> = [
+    ["single dtcg file", [dtcgFile]],
+    ["figma per-mode files", modeFiles],
+    ["figma per-mode files without .json", modeFiles.map((f) => ({ ...f, filename: f.filename.replace(/\.json$/, ".tokens") }))],
+    ["figma per-mode files with uppercase .JSON", modeFiles.map((f) => ({ ...f, filename: f.filename.replace(/\.json$/, ".JSON") }))],
+    ["pasted dtcg (no filename)", [{ text: dtcgFile.text }]],
+    ["tailwind-v4", [{ filename: "theme.css", text: read("tailwind-v4", "theme.css") }]],
+    ["css-vars", [{ filename: "tokens.css", text: read("css-vars", "tokens.css") }]],
+    ["css-vars pasted", [{ text: read("css-vars", "tokens.css") }]],
+    ["design-md", [{ filename: "DESIGN.md", text: read("design-md", "DESIGN.md") }]],
+  ];
+  for (const [label, inputs] of cases5) {
+    const r = runPlayground({ inputs: [...inputs], ...opts }, data);
+    const zip = buildLayerZip(r, opts, [...inputs]);
+    assert.deepEqual(zip, buildLayerZip(r, opts, [...inputs]), `${label}: same input gives a byte-identical zip`);
+    const entries = readZip(zip);
+    for (const name of LAYER_ZIP_FILES) {
+      assert.equal(new TextDecoder().decode(entries.get(name)), r.files.find((f) => f.filename === name)!.content, `${label}: ${name} equals the emitted file`);
+    }
+    const zdir = fs.mkdtempSync(path.join(os.tmpdir(), "enja-zip-"));
+    try {
+      writeEntries(entries, zdir);
+      const manifest = yaml.load(fs.readFileSync(path.join(zdir, MANIFEST_FILENAME), "utf8")) as Record<string, unknown>;
+      assert.equal(manifest.empirical_sector, "tech");
+      assert.equal(manifest.surface_scope, "web-app");
+      assert.equal(manifest.locale_mode, "bilingual-en-ja");
+      const again = loadBrandTokenSet(manifest.brand as Parameters<typeof loadBrandTokenSet>[0], zdir);
+      assert.deepEqual(again, r.tokenSet, `${label}: manifest brand re-imports to the same token set`);
+      assert.deepEqual(manifest.required_guardrail_categories, categories, `${label}: manifest carries the categories the run used`);
+      const cliOut = path.join(zdir, "cli-out");
+      exportStarter({ manifestPath: path.join(zdir, MANIFEST_FILENAME), outDir: cliOut, rootDir: zdir });
+      for (const name of LAYER_ZIP_FILES) {
+        assert.equal(fs.readFileSync(path.join(cliOut, name), "utf8"), new TextDecoder().decode(entries.get(name)), `${label}: ${name} from enja layer on the unzipped manifest is byte-equal to the zip entry`);
+      }
+    } finally {
+      fs.rmSync(zdir, { recursive: true, force: true });
+    }
+  }
+  assert.throws(() => buildLayerZip(runPlayground({ inputs: modeFiles, ...opts }, data), opts, [modeFiles[0], { ...modeFiles[1], filename: modeFiles[0].filename.toUpperCase() }]), /same name/, "colliding mode names are refused");
+  assert.throws(() => buildLayerZip(runPlayground({ inputs: modeFiles, ...opts }, data), opts, [{ ...modeFiles[0], filename: "a:b.json" }, modeFiles[1]]), /rename it/, "unsafe mode names are refused");
 }
 console.log(`PASS playground: browser-safe, format detection, byte-equal to enja layer on ${cases.length} fixtures`);

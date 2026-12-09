@@ -16,6 +16,7 @@ import type { LayerOverride } from "../model/locale-layer.js";
 import type { ImportWarning, TokenSet } from "../model/token-set.js";
 import { detectTokenFormat, TOKEN_FORMATS, type TokenFormat } from "./detect.js";
 
+export { buildLayerZip, crc32, createZip, LAYER_ZIP_FILES, MANIFEST_FILENAME, type ZipEntry } from "./zip.js";
 export { detectTokenFormat, TOKEN_FORMATS, type TokenFormat } from "./detect.js";
 
 export interface PlaygroundInput {
@@ -41,6 +42,8 @@ export interface PlaygroundResult {
   warnings: ImportWarning[];
   overrides: LayerOverride[];
   files: EmittedFile[];
+  /** The guardrail categories this run required, so a downloaded manifest regenerates the same files. */
+  categories: string[];
 }
 
 const stem = (filename: string | undefined, fallback: string): string => {
@@ -113,7 +116,7 @@ export function runPlayground(options: PlaygroundOptions, data: PlaygroundData):
   const layer = calibrateEnToJa(manifest, priors);
   const overrides = [...layer.overrides, ...(brand.ja_fallback_override ? [brand.ja_fallback_override] : [])];
 
-  return { tokenSet, warnings: brand.warnings, overrides, files };
+  return { tokenSet, warnings: brand.warnings, overrides, files, categories };
 }
 
 export type { EnJaPriors, GuardrailsIndex, RegistryData };

@@ -39,14 +39,14 @@ export function parseLocaleMode(v: string): InitAnswers["localeMode"] | undefine
 }
 
 /** Pure: render a project-guardrails.yaml (validated by schemas/project-guardrails.schema.json). */
-export function buildManifestYaml(a: InitAnswers, tokens?: DetectedTokens): string {
+export function buildManifestYaml(a: InitAnswers, tokens?: DetectedTokens, categories: readonly string[] = CATEGORIES): string {
   const doc: Record<string, unknown> = {
     project_name: a.projectName,
     locale_mode: a.localeMode,
     surface_scope: a.surface,
     empirical_sector: a.sector,
     ...(tokens ? { brand: { tokens_path: tokens.path, tokens_format: tokens.format } } : {}),
-    required_guardrail_categories: CATEGORIES,
+    required_guardrail_categories: [...categories],
   };
   const header =
     "# Project guardrails manifest, written by `enja init`.\n" +
