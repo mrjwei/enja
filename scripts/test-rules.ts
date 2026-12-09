@@ -152,6 +152,34 @@ assert.throws(
     "shared keys pair by document order",
   );
 }
+// --- P7-10: state differences and ignore markers skip pairs; pairing tolerates an extra wrapper ---
+{
+  const mk = (selector: string, text: string, extra: Partial<StyleSnapshot["elements"][number]> = {}) =>
+    ({ ...snap.elements[0], selector, text, role: "control", testId: undefined, paint: { color: "rgb(0, 0, 0)", backgroundColor: "rgb(255, 255, 255)", borderRadiusPx: 4, paddingPx: [4, 8, 4, 8] }, ...extra }) as StyleSnapshot["elements"][number];
+  const wrap = (elements: StyleSnapshot["elements"]) => ({ ...snap, elements }) as StyleSnapshot;
+  const parity = ALL_PAIR_RULES.find((r) => r.id === "locale-parity-drift")!;
+  const run = (en: StyleSnapshot, ja: StyleSnapshot) => runPairRules(en, ja, { guardrails, thresholds, rules: [parity] });
+  const hi = { color: "rgb(255, 255, 255)", backgroundColor: "rgb(29, 78, 216)", borderRadiusPx: 4, paddingPx: [4, 8, 4, 8] as [number, number, number, number] };
+  const sel = "nav > a:nth-of-type(1)";
+  // plain drift is reported
+  assert.equal(run(wrap([mk(sel, "English")]), wrap([mk(sel, "English", { paint: hi })])).length >= 1, true, "drift without state is reported");
+  // language switcher: aria-current on one side
+  assert.equal(run(wrap([mk(sel, "English", { state: { ariaCurrent: "page", hreflang: "en" } })]), wrap([mk(sel, "English", { paint: hi, state: { hreflang: "en" } })])).length, 0, "aria-current difference is skipped");
+  for (const k of ["ariaPressed", "ariaSelected", "hreflang"] as const) {
+    assert.equal(run(wrap([mk(sel, "x", { state: { [k]: "true" } })]), wrap([mk(sel, "x", { paint: hi, state: { [k]: "false" } })])).length, 0, `${k} difference is skipped`);
+  }
+  // equal state is still compared
+  assert.ok(run(wrap([mk(sel, "x", { state: { ariaCurrent: "page" } })]), wrap([mk(sel, "x", { paint: hi, state: { ariaCurrent: "page" } })])).length >= 1, "same state still compares");
+  // data-enja-ignore on either side
+  assert.equal(run(wrap([mk(sel, "x")]), wrap([mk(sel, "x", { paint: hi, state: { ignore: true } })])).length, 0, "ignored element is skipped");
+  // an extra wrapper in the JA template does not break pairing (last 4 path segments)
+  const enP = mk("body > main > section > div > ul > li:nth-of-type(2) > a", "Home");
+  const jaP = mk("body > main > section > div > div > ul > li:nth-of-type(2) > a", "ホーム");
+  assert.equal(pairElements(wrap([enP]), wrap([jaP])).length, 1, "extra wrapper still pairs");
+  assert.equal(validateStyleSnapshot(wrap([mk(sel, "x", { state: { ariaCurrent: "page", ignore: true } })])).length, 0, "state validates");
+  assert.ok(validateStyleSnapshot(wrap([mk(sel, "x", { state: { ignore: "yes" } as never })])).length > 0, "bad state is rejected");
+  console.log("PASS P7-10 parity state skips and pairing");
+}
 console.log(`PASS ${ALL_RULES.length} rules and ${ALL_PAIR_RULES.length} pair rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
 
 

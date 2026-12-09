@@ -1,0 +1,11 @@
+project_name: "Switcher Site"
+locale_mode: "ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+exceptions:
+  - rule_id: "locale-parity-drift"
+    selector: "footer"
+    reason: "Scoped to something that does not hold the drift."
+    owner: "design-team"

@@ -1,0 +1,12 @@
+project_name: "Switcher Site"
+locale_mode: "ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+exceptions:
+  # Scoped to the promo banner: its JA background is a deliberate seasonal accent.
+  - rule_id: "locale-parity-drift"
+    selector: "[data-testid='promo']"
+    reason: "Seasonal JA promo accent."
+    owner: "design-team"

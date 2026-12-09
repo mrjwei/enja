@@ -148,12 +148,34 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
     const packFindings: Finding[] = [];
     const manual: ManualItem[] = [];
     const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
+    // Selector-scoped waivers: per exception selector, the finding selectors (snapshot paths, pack and axe selectors) it covers.
+    const scopeSelectors = [...new Set(exceptions.flatMap((e) => (e.selector ? [e.selector] : [])))];
+    const scopeMatches = new Map<string, Set<string>>(scopeSelectors.map((sel) => [sel, new Set<string>()]));
+    const recordScope = async (paths: string[]) => {
+      if (!scopeSelectors.length || !paths.length) return;
+      const hits = await page.evaluate(
+        ({ sels, paths }) =>
+          sels.map((sel) =>
+            paths.filter((p) => {
+              try {
+                const el = document.querySelector(p);
+                return !!el && !!el.closest(sel);
+              } catch {
+                return false;
+              }
+            }),
+          ),
+        { sels: scopeSelectors, paths: [...new Set(paths)] },
+      );
+      scopeSelectors.forEach((sel, i) => hits[i].forEach((p) => scopeMatches.get(sel)!.add(p)));
+    };
     const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
       const r = await snapshotAt(page, u, shoot, a11y, options.judge ?? false, forceLang);
       const locale = localeOrAuto === "auto" ? (r.snapshot.documentLang.toLowerCase().startsWith("ja") ? "ja" : "en") : localeOrAuto;
       snapshots[locale] = r.snapshot;
       if (r.screenshot) screenshots[locale] = r.screenshot;
       if (r.judgeShot) judgeShots[locale] = r.judgeShot;
+      const scopedExtra: string[] = [];
       const axeNative = r.axe ? axeFindings(r.axe, r.snapshot.documentLang || locale, guardrails) : undefined;
       if (packRules.length) {
         const reload = async () => {
@@ -166,8 +188,13 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
         const kindOf = new Map(packRules.map((x) => [x.id, x.check.kind]));
         packFindings.push(...d.findings.filter((f) => !(kindOf.get(f.ruleId) === "axe" && seen.has(`${f.observed}|${f.selector}`))));
         manual.push(...d.manual);
+        scopedExtra.push(...d.findings.map((f) => f.selector));
       }
-      if (axeNative) axeByLocale[locale] = axeNative;
+      if (axeNative) {
+        axeByLocale[locale] = axeNative;
+        scopedExtra.push(...axeNative.map((f) => f.selector));
+      }
+      await recordScope([...r.snapshot.elements.map((e) => e.selector), ...scopedExtra]);
     };
     const mode = options.mode;
     if (mode.kind === "single") {
@@ -205,7 +232,7 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
     const today = options.today ?? new Date().toISOString().slice(0, 10);
     const waivers = toWaivers(exceptions, today);
     for (const f of findings) {
-      const w = activeWaiverFor(f, waivers);
+      const w = activeWaiverFor(f, waivers, (wv, fi) => scopeMatches.get(wv.selector!)?.has(fi.selector) ?? false);
       if (w) f.waived = { owner: w.owner, expires: w.expires, reason: w.reason };
     }
     const compliance = packRules.length || waivers.length
