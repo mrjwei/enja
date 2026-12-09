@@ -175,6 +175,9 @@ export const UI_COPY: Record<
     navPlaybooks: string;
     navResources: string;
     navTry: string;
+    tryCtaTitle: string;
+    tryCtaBody: string;
+    tryCtaButton: string;
     heroBadge: string;
     metricBenchmarks: string;
     metricActiveSub: (
@@ -286,6 +289,10 @@ export const UI_COPY: Record<
     navPlaybooks: "Playbooks",
     navResources: "Ecosystem",
     navTry: "Try it",
+    tryCtaTitle: "Try your own tokens in the browser",
+    tryCtaBody:
+      "Paste or upload DTCG JSON, Tailwind v4 @theme, CSS variables, or DESIGN.md to preview the calibrated :lang(ja) layer and download ready-to-use files. Nothing leaves your browser.",
+    tryCtaButton: "Open /try playground",
     heroBadge: "Open-Source EN↔JA Design Harness · 92 Benchmarks · 26 Guardrails",
     metricBenchmarks: "Benchmarks",
     metricActiveSub: (active, figma, restricted, archived) =>
@@ -405,6 +412,10 @@ export const UI_COPY: Record<
     navPlaybooks: "プレイブック",
     navResources: "外部リソース",
     navTry: "ためす",
+    tryCtaTitle: "お手元のトークンをブラウザで試す",
+    tryCtaBody:
+      "DTCG JSON・Tailwind v4 @theme・CSS変数・DESIGN.md を貼り付けまたはアップロードして、:lang(ja) レイヤーの見本と書き出しファイルを確認できます。データはブラウザ外に送信されません。",
+    tryCtaButton: "/try を開く",
     heroBadge: "オープンソースEN↔JA設計ハーネス · 92ベンチマーク · 26ガードレール",
     metricBenchmarks: "収録ベンチマーク",
     metricActiveSub: (active, figma, restricted, archived) =>
