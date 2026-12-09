@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { detectTokenFormat, runPlayground, TOKEN_FORMATS, type PlaygroundResult, type TokenFormat } from "../../../../core/playground/index";
+import { Specimen } from "@/components/Specimen";
 import { useLanguage } from "@/components/LanguageProvider";
 import { playgroundData } from "@/lib/playground-data";
 import { TRY_COPY } from "@/lib/try-copy";
@@ -70,6 +71,8 @@ export function TryClient({ surfaces, sectors }: Props) {
     reset();
   };
 
+  const tokensCss = result?.files.find((f) => f.filename === "tokens.css")?.content ?? null;
+
   const run = () => {
     if (inputs.length === 0) {
       setResult(null);
@@ -96,7 +99,8 @@ export function TryClient({ surfaces, sectors }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="max-w-3xl">
       <h1 className="text-2xl font-semibold">{t.title}</h1>
       <p className="mt-2 text-stone-700">{t.intro}</p>
       <p className="mt-1 text-sm text-stone-600">{t.privacy}</p>
@@ -218,6 +222,14 @@ export function TryClient({ surfaces, sectors }: Props) {
           </section>
         )}
       </div>
+
+      </div>
+
+      {result && tokensCss && (
+        <div className="mt-8">
+          <Specimen tokensCss={tokensCss} />
+        </div>
+      )}
     </div>
   );
 }
