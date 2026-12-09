@@ -1,0 +1,114 @@
+import type { Lang } from "./types";
+
+/** UI strings for /try. Components read them through `useLanguage()`, never inline. */
+export interface TryCopy {
+  title: string;
+  intro: string;
+  privacy: string;
+  pasteLabel: string;
+  pastePlaceholder: string;
+  uploadLabel: string;
+  uploadHint: string;
+  filesLoaded: (n: number) => string;
+  clearFiles: string;
+  pasteIgnored: string;
+  formatLabel: string;
+  formatAuto: string;
+  detectedAs: (format: string) => string;
+  surfaceLabel: string;
+  sectorLabel: string;
+  run: string;
+  resultHeading: string;
+  filesEmitted: (n: number, overrides: number) => string;
+  warningsHeading: string;
+  noWarnings: string;
+  errorHeading: string;
+  noInput: string;
+  formats: Record<string, string>;
+  warningCodes: Record<string, string>;
+}
+
+export const TRY_COPY: Record<Lang, TryCopy> = {
+  en: {
+    title: "Try enja in the browser",
+    intro: "Paste or upload your design tokens and get the EN and JA token layers back.",
+    privacy: "Everything runs in this page. Your tokens never leave the browser.",
+    pasteLabel: "Paste tokens",
+    pastePlaceholder: "DTCG JSON, Tailwind v4 @theme, CSS variables or DESIGN.md",
+    uploadLabel: "Upload files",
+    uploadHint: "Several DTCG JSON files are read as one Figma per-mode export (one file per mode).",
+    filesLoaded: (n) => `${n} file${n === 1 ? "" : "s"} loaded`,
+    clearFiles: "Clear files",
+    pasteIgnored: "Uploaded files are used; the pasted text is ignored until you clear them.",
+    formatLabel: "Format",
+    formatAuto: "Auto-detect",
+    detectedAs: (f) => `Detected: ${f}`,
+    surfaceLabel: "Surface",
+    sectorLabel: "Sector",
+    run: "Generate layer",
+    resultHeading: "Result",
+    filesEmitted: (n, o) => `${n} files generated, ${o} JA override${o === 1 ? "" : "s"}.`,
+    warningsHeading: "Import warnings",
+    noWarnings: "No import warnings.",
+    errorHeading: "Could not read the tokens",
+    noInput: "Paste tokens or upload a file first.",
+    formats: {
+      dtcg: "DTCG JSON",
+      "tailwind-v4": "Tailwind v4 @theme",
+      "css-vars": "CSS variables",
+      "design-md": "DESIGN.md",
+    },
+    warningCodes: {
+      "unresolved-alias": "Unresolved alias",
+      "alias-cycle": "Alias cycle",
+      "missing-type": "Missing type",
+      "invalid-value": "Invalid value",
+      "unsupported-value": "Unsupported value",
+      "mode-mismatch": "Mode mismatch",
+      "low-contrast": "Low contrast",
+      "neutral-palette-fallback": "Neutral palette fallback",
+      "missing-ja-font": "No Japanese font",
+    },
+  },
+  ja: {
+    title: "ブラウザでenjaをためす",
+    intro: "デザイントークンを貼り付けるかアップロードすると、EN用とJA用のトークン層が返ります。",
+    privacy: "処理はすべてこのページ内で完結します。トークンがブラウザの外へ出ることはありません。",
+    pasteLabel: "トークンを貼り付け",
+    pastePlaceholder: "DTCG JSON、Tailwind v4 の @theme、CSS変数、DESIGN.md",
+    uploadLabel: "ファイルをアップロード",
+    uploadHint: "DTCG JSONを複数選ぶと、Figmaのモード別書き出し（モードごとに1ファイル）として読みます。",
+    filesLoaded: (n) => `${n}件のファイルを読み込み済み`,
+    clearFiles: "ファイルを外す",
+    pasteIgnored: "アップロードしたファイルを使います。貼り付けたテキストは、ファイルを外すまで使われません。",
+    formatLabel: "形式",
+    formatAuto: "自動判定",
+    detectedAs: (f) => `判定結果: ${f}`,
+    surfaceLabel: "対象サーフェス",
+    sectorLabel: "業種",
+    run: "レイヤーを生成",
+    resultHeading: "結果",
+    filesEmitted: (n, o) => `${n}ファイルを生成、JA上書きは${o}件です。`,
+    warningsHeading: "取り込み時の警告",
+    noWarnings: "取り込み時の警告はありません。",
+    errorHeading: "トークンを読み取れませんでした",
+    noInput: "先にトークンを貼り付けるか、ファイルを選んでください。",
+    formats: {
+      dtcg: "DTCG JSON",
+      "tailwind-v4": "Tailwind v4 @theme",
+      "css-vars": "CSS変数",
+      "design-md": "DESIGN.md",
+    },
+    warningCodes: {
+      "unresolved-alias": "未解決のエイリアス",
+      "alias-cycle": "エイリアスの循環",
+      "missing-type": "型の指定なし",
+      "invalid-value": "不正な値",
+      "unsupported-value": "未対応の値",
+      "mode-mismatch": "モードの不一致",
+      "low-contrast": "コントラスト不足",
+      "neutral-palette-fallback": "中立パレットへの切り替え",
+      "missing-ja-font": "日本語フォントなし",
+    },
+  },
+};

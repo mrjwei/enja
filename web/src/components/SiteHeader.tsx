@@ -11,6 +11,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const copy = UI_COPY[lang];
   const isGuardrails = pathname?.startsWith("/guardrails");
+  const isTry = pathname === "/try" || pathname === "/try/";
 
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
@@ -54,6 +55,12 @@ export function SiteHeader() {
           </Link>
           <Link href="/#external-resources" className="hover:text-stone-900">
             {copy.navResources}
+          </Link>
+          <Link
+            href="/try/"
+            className={isTry ? "font-semibold text-blue-700" : "hover:text-stone-900"}
+          >
+            {copy.navTry}
           </Link>
         </nav>
 

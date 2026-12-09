@@ -174,6 +174,7 @@ export const UI_COPY: Record<
     navCalibration: string;
     navPlaybooks: string;
     navResources: string;
+    navTry: string;
     heroBadge: string;
     metricBenchmarks: string;
     metricActiveSub: (
@@ -284,6 +285,7 @@ export const UI_COPY: Record<
     navCalibration: "EN↔JA Calibration",
     navPlaybooks: "Playbooks",
     navResources: "Ecosystem",
+    navTry: "Try it",
     heroBadge: "Open-Source EN↔JA Design Harness · 92 Benchmarks · 26 Guardrails",
     metricBenchmarks: "Benchmarks",
     metricActiveSub: (active, figma, restricted, archived) =>
@@ -402,6 +404,7 @@ export const UI_COPY: Record<
     navCalibration: "日英トークン補正",
     navPlaybooks: "プレイブック",
     navResources: "外部リソース",
+    navTry: "ためす",
     heroBadge: "オープンソースEN↔JA設計ハーネス · 92ベンチマーク · 26ガードレール",
     metricBenchmarks: "収録ベンチマーク",
     metricActiveSub: (active, figma, restricted, archived) =>

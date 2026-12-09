@@ -1,32 +1,223 @@
 "use client";
 
-import { useState } from "react";
-import { detectTokenFormat, runPlayground } from "../../../../core/playground/index";
+import { useMemo, useRef, useState } from "react";
+import { detectTokenFormat, runPlayground, TOKEN_FORMATS, type PlaygroundResult, type TokenFormat } from "../../../../core/playground/index";
+import { useLanguage } from "@/components/LanguageProvider";
 import { playgroundData } from "@/lib/playground-data";
+import { TRY_COPY } from "@/lib/try-copy";
 
-/** Placeholder shell: proves `core/` runs client-side. The input panel and specimen land in P6-3 onward. */
-export function TryClient() {
-  const [text, setText] = useState("");
-  const [out, setOut] = useState("");
+export interface EnumOption {
+  value: string;
+  en: string;
+  ja: string;
+}
+
+interface Props {
+  surfaces: EnumOption[];
+  sectors: EnumOption[];
+}
+
+interface Upload {
+  filename: string;
+  text: string;
+}
+
+const field = "mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm";
+
+export function TryClient({ surfaces, sectors }: Props) {
+  const { lang } = useLanguage();
+  const t = TRY_COPY[lang];
+  const [pasted, setPasted] = useState("");
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const [format, setFormat] = useState<TokenFormat | "auto">("auto");
+  const [surface, setSurface] = useState("web-app");
+  const [sector, setSector] = useState("tech");
+  const [result, setResult] = useState<PlaygroundResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const fileInput = useRef<HTMLInputElement>(null);
+  const readSeq = useRef(0);
+
+  const reset = () => {
+    setResult(null);
+    setError(null);
+  };
+
+  const inputs = useMemo<Array<{ filename?: string; text: string }>>(() => {
+    const files = uploads.filter((u) => u.text.trim());
+    return files.length > 0 ? files : pasted.trim() ? [{ text: pasted }] : [];
+  }, [uploads, pasted]);
+  const usingFiles = uploads.some((u) => u.text.trim());
+  const detected = inputs.length > 0 ? detectTokenFormat(inputs[0].text, inputs[0].filename) : undefined;
+
+  const onFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return; // picker cancelled: keep what is loaded
+    const seq = ++readSeq.current;
+    try {
+      const read = await Promise.all([...files].map(async (f) => ({ filename: f.name, text: await f.text() })));
+      if (seq !== readSeq.current) return; // a newer selection superseded this one
+      setUploads(read);
+      reset();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const clearFiles = () => {
+    readSeq.current++;
+    setUploads([]);
+    if (fileInput.current) fileInput.current.value = "";
+    reset();
+  };
 
   const run = () => {
+    if (inputs.length === 0) {
+      setResult(null);
+      setError(t.noInput);
+      return;
+    }
     try {
-      const result = runPlayground(
-        { inputs: [{ text }], surface_scope: "web-app", empirical_sector: "tech", locale_mode: "bilingual-en-ja" },
+      const out = runPlayground(
+        {
+          inputs,
+          format: format === "auto" ? undefined : format,
+          surface_scope: surface as "web-app",
+          empirical_sector: sector as "tech",
+          locale_mode: "bilingual-en-ja",
+        },
         playgroundData,
       );
-      setOut(`${detectTokenFormat(text)}: ${result.files.length} files`);
+      setResult(out);
+      setError(null);
     } catch (e) {
-      setOut(String((e as Error).message));
+      setResult(null);
+      setError((e as Error).message);
     }
   };
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-semibold">Try enja</h1>
-      <textarea className="mt-4 h-40 w-full border p-2 font-mono" value={text} onChange={(e) => setText(e.target.value)} />
-      <button className="mt-2 border px-3 py-1" onClick={run}>Run</button>
-      <p className="mt-2" role="status">{out}</p>
-    </main>
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-semibold">{t.title}</h1>
+      <p className="mt-2 text-stone-700">{t.intro}</p>
+      <p className="mt-1 text-sm text-stone-600">{t.privacy}</p>
+
+      <div className="mt-6 space-y-4">
+        <label className="block text-sm font-medium">
+          {t.pasteLabel}
+          <textarea
+            className={`${field} h-48 font-mono`}
+            value={pasted}
+            placeholder={t.pastePlaceholder}
+            onChange={(e) => {
+              setPasted(e.target.value);
+              reset();
+            }}
+            spellCheck={false}
+          />
+        </label>
+
+        <div>
+          <label className="block text-sm font-medium">
+            {t.uploadLabel}
+            <input
+              ref={fileInput}
+              type="file"
+              multiple
+              accept=".json,.css,.md,.markdown,text/plain,application/json"
+              className={field}
+              onChange={(e) => void onFiles(e.target.files)}
+            />
+          </label>
+          <p className="mt-1 text-xs text-stone-600">{t.uploadHint}</p>
+          {usingFiles && pasted.trim() && <p className="mt-1 text-sm text-amber-900">{t.pasteIgnored}</p>}
+          {uploads.length > 0 && (
+            <p className="mt-1 text-sm">
+              {t.filesLoaded(uploads.length)}{" "}
+              <button type="button" className="text-blue-700 underline" onClick={clearFiles}>
+                {t.clearFiles}
+              </button>
+            </p>
+          )}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="block text-sm font-medium">
+            {t.formatLabel}
+            <select className={field} value={format} onChange={(e) => {
+                setFormat(e.target.value as TokenFormat | "auto");
+                reset();
+              }}>
+              <option value="auto">{t.formatAuto}</option>
+              {TOKEN_FORMATS.map((f) => (
+                <option key={f} value={f}>
+                  {t.formats[f]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-medium">
+            {t.surfaceLabel}
+            <select className={field} value={surface} onChange={(e) => {
+                setSurface(e.target.value);
+                reset();
+              }}>
+              {surfaces.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o[lang]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm font-medium">
+            {t.sectorLabel}
+            <select className={field} value={sector} onChange={(e) => {
+                setSector(e.target.value);
+                reset();
+              }}>
+              {sectors.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o[lang]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {format === "auto" && detected && <p className="text-sm text-stone-600">{t.detectedAs(t.formats[detected])}</p>}
+
+        <button type="button" onClick={run} className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
+          {t.run}
+        </button>
+      </div>
+
+      <div className="mt-8" aria-live="polite">
+        {error && (
+          <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+            <p className="font-medium">{t.errorHeading}</p>
+            <p className="mt-1" lang="en">{error}</p>
+          </div>
+        )}
+        {result && (
+          <section>
+            <h2 className="text-lg font-semibold">{t.resultHeading}</h2>
+            <p className="mt-1 text-sm">{t.filesEmitted(result.files.length, result.overrides.length)}</p>
+            <h3 className="mt-4 text-sm font-semibold">{t.warningsHeading}</h3>
+            {result.warnings.length === 0 ? (
+              <p className="mt-1 text-sm text-stone-600">{t.noWarnings}</p>
+            ) : (
+              <ul className="mt-1 space-y-1 text-sm">
+                {result.warnings.map((w, i) => (
+                  <li key={i} className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950">
+                    <span className="font-medium">{t.warningCodes[w.code] ?? w.code}</span>
+                    {w.path && <code className="ml-2 text-xs">{w.path}</code>}
+                    <span className="block" lang="en">{w.message}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+      </div>
+    </div>
   );
 }
