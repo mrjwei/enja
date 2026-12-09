@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:try-bundle": "node scripts/check-try-bundle.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

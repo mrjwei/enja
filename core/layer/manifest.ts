@@ -1,8 +1,8 @@
 import Ajv2020Module from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import projectSchema from "../../schemas/project-guardrails.schema.json" with { type: "json" };
-import { assertNoForbiddenKeys } from "./forbidden-keys.js";
-import type { BenchmarkIndexRecord, EnJaPriors, GuardrailsIndex, ProjectManifest, RegistryData } from "./types.js";
+import { resolveManifestReferences, type ManifestData } from "./manifest-refs.js";
+import type { BenchmarkIndexRecord, EnJaPriors, GuardrailsIndex, ProjectManifest } from "./types.js";
 
 const Ajv2020 = (Ajv2020Module as any).default ?? Ajv2020Module;
 const addFormats = (addFormatsModule as any).default ?? addFormatsModule;
@@ -39,20 +39,12 @@ export function normalizeProjectManifest(raw: Record<string, unknown>): Record<s
   return out;
 }
 
-export interface ManifestData {
-  registry: RegistryData;
-  guardrailsIndex: GuardrailsIndex;
-  priors: EnJaPriors;
-}
-
 /** Validate a parsed manifest against the schema and the benchmark/guardrail indices. `label` is used in errors only. */
 export function validateManifest(
   rawYaml: unknown,
   data: ManifestData,
   label = "manifest",
 ): { manifest: ProjectManifest; benchmarks: BenchmarkIndexRecord[]; guardrailsIndex: GuardrailsIndex; priors: EnJaPriors } {
-  const { registry, guardrailsIndex, priors } = data;
-  assertNoForbiddenKeys(priors, "en-ja-token-priors");
   if (!rawYaml || typeof rawYaml !== "object" || Array.isArray(rawYaml)) {
     throw new Error(`Manifest ${label} must parse to a YAML mapping object.`);
   }
@@ -67,21 +59,5 @@ export function validateManifest(
     throw new Error(`Manifest schema validation failed (${label}): ${errs}`);
   }
   const manifest = normalized as unknown as ProjectManifest;
-  const benchmarkById = new Map(registry.benchmarks.map((b) => [b.id, b]));
-  const guardrailById = new Map(guardrailsIndex.guardrails.map((g) => [g.id, g]));
-  const benchmarks: BenchmarkIndexRecord[] = [];
-  for (const bId of manifest.pinned_benchmarks ?? []) {
-    const found = benchmarkById.get(bId);
-    if (!found) throw new Error(`Manifest references unknown benchmark id "${bId}" in pinned_benchmarks.`);
-    benchmarks.push(found);
-  }
-  for (const gId of manifest.pinned_guardrails ?? []) {
-    if (!guardrailById.has(gId)) throw new Error(`Manifest references unknown guardrail id "${gId}" in pinned_guardrails.`);
-  }
-  for (const ex of manifest.exceptions ?? []) {
-    if (ex.guardrail_id !== undefined && !guardrailById.has(ex.guardrail_id)) {
-      throw new Error(`Manifest references unknown guardrail_id "${ex.guardrail_id}" in exceptions.`);
-    }
-  }
-  return { manifest, benchmarks, guardrailsIndex, priors };
+  return resolveManifestReferences(manifest, data);
 }

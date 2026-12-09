@@ -7,18 +7,11 @@ import { importCssVars } from "../importers/css-vars.js";
 import { importDesignMd } from "../importers/design-md.js";
 import { importDtcg, importFigmaModes } from "../importers/dtcg.js";
 import { importTailwindV4 } from "../importers/tailwind-v4.js";
-import {
-  generateLayer,
-  resolveManifestBrand,
-  resolveProjectGuardrails,
-  validateManifest,
-  type EmittedFile,
-  type EnJaPriors,
-  type GuardrailsIndex,
-  type ManifestData,
-  type ProjectManifest,
-  type RegistryData,
-} from "../layer/index.js";
+import { resolveManifestBrand } from "../layer/brand.js";
+import { generateLayer, type EmittedFile } from "../layer/emitters.js";
+import { resolveProjectGuardrails } from "../layer/guardrails.js";
+import { resolveManifestReferences, type ManifestData } from "../layer/manifest-refs.js";
+import type { EnJaPriors, GuardrailsIndex, ProjectManifest, RegistryData } from "../layer/types.js";
 import type { LayerOverride } from "../model/locale-layer.js";
 import type { ImportWarning, TokenSet } from "../model/token-set.js";
 import { detectTokenFormat, TOKEN_FORMATS, type TokenFormat } from "./detect.js";
@@ -93,17 +86,14 @@ export function runPlayground(options: PlaygroundOptions, data: PlaygroundData):
   const tokenSet = importInputs(options.inputs, options.format);
 
   const categories = [...new Set(data.guardrailsIndex.guardrails.map((g) => g.category))].sort();
-  const { manifest, benchmarks, guardrailsIndex, priors } = validateManifest(
-    {
+  const rawManifest: ProjectManifest = {
       project_name: "Playground",
       locale_mode: options.locale_mode,
       surface_scope: options.surface_scope,
       empirical_sector: options.empirical_sector,
       required_guardrail_categories: categories,
-    },
-    data,
-    "playground",
-  );
+    };
+  const { manifest, benchmarks, guardrailsIndex, priors } = resolveManifestReferences(rawManifest, data);
 
   const resolved = resolveProjectGuardrails(manifest, guardrailsIndex.guardrails);
   const brand = resolveManifestBrand(manifest, tokenSet);
