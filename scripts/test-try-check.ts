@@ -23,10 +23,12 @@ try {
     const p = spawn("npx", ["tsx", "cli/index.ts", "check", `${base}/try/?sample`, "--set-lang", "--a11y", "--out", reportPath], { cwd: ROOT, stdio: "inherit" });
     p.on("close", resolve);
   });
+  // A usage error or crash exits non-zero without a report; a must finding still writes one, so check the file first.
+  assert.ok(fs.existsSync(reportPath), `enja check wrote no report (exit status ${status}); see its output above`);
   const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
   assert.deepEqual(report.locales, ["en", "ja"], "both locales were checked");
   assert.equal(report.summary.must, 0, `must findings on /try:\n${JSON.stringify(report.findings, null, 2)}`);
-  assert.equal(status, 0, "enja check exits 0");
+  assert.equal(status, 0, `enja check exit status ${status}, expected 0`);
   console.log("PASS try-check: enja check on /try/ in EN and JA, 0 must findings (axe included)");
 } finally {
   close();
