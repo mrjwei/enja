@@ -35,7 +35,7 @@
     "export:starter": "tsx scripts/export-design-md.ts",
     "check:links": "tsx scripts/check-links.ts",
     "test:schema": "tsx scripts/test-schema.ts",
-    "test:importers": "tsx scripts/test-importers.ts && tsx scripts/test-brand-roles.ts && tsx scripts/test-project-layer.ts",
+    "test:importers": "tsx scripts/test-importers.ts && tsx scripts/test-brand-roles.ts && tsx scripts/test-project-layer.ts && tsx scripts/test-binding.ts",
     "test:playground": "tsx scripts/test-playground.ts",
     "test:readme": "tsx scripts/gen-readme-table.ts --check",
     "test:try-e2e": "tsx scripts/test-try-e2e.ts",

@@ -24,6 +24,8 @@ Same brand, same tokens. The Japanese layer is a `:lang(ja)` block that override
 | Everything else (colour, radius, spacing, the rest) | yours | unchanged | One system, two scripts |
 <!-- before-after:end -->
 
+`npx @jessewei/enja layer --binding-report` lists the literal `line-height`, `letter-spacing` and `font-size` values in your component CSS that the layer cannot reach, and how to expose them as custom properties.
+
 Every override carries its evidence; run `npx @jessewei/enja explain <token-path>` to see it.
 
 ### Try it in the browser
