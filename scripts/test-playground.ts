@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import { scopeTokensCss } from "../web/src/lib/scope-css.js";
 import { exportStarter } from "../cli/layer.js";
 import { detectTokenFormat, runPlayground, type PlaygroundData, type PlaygroundOptions, type TokenFormat } from "../core/playground/index.js";
 
@@ -88,5 +89,38 @@ try {
   }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+// 4. The specimen re-scopes the emitted tokens.css: nothing outside the scope, Before drops the JA layer.
+{
+  const r = runPlayground({ inputs: [{ filename: "tokens.json", text: fs.readFileSync(fx("dtcg", "tokens.json"), "utf8") }], surface_scope: "web-app", empirical_sector: "tech", locale_mode: "bilingual-en-ja" }, data);
+  const css = r.files.find((f) => f.filename === "tokens.css")!.content;
+  const after = scopeTokensCss(css, ".s", true);
+  const before = scopeTokensCss(css, ".s", false);
+  assert.match(after, /\.s :lang\(ja\) :is\(h1, h2, h3, h4\)/, ":is() rules survive scoping");
+  assert.doesNotMatch(before, /:lang\(ja\)/, "Before has no JA layer");
+  // The real emitter writes two bare :lang(ja) rules; the last value of each JA override must win in After.
+  const lastValue = (out: string, prop: string) => [...out.matchAll(new RegExp(`${prop}:\\s*([^;]+);`, "g"))].pop()?.[1];
+  assert.equal(lastValue(after, "--font-size-heading"), "28px", "After keeps the JA heading size");
+  assert.equal(lastValue(after, "line-break"), "strict", "After keeps the JA utility rules");
+  assert.match(before, /--font-size-heading: 32px/);
+  for (const out of [after, before]) {
+    // Every rule header is the line that ends with "{"; declarations never do.
+    for (const line of out.split("\n").filter((l) => l.endsWith("{"))) assert.ok(line.startsWith(".s"), `unscoped selector: ${line}`);
+  }
+}
+{
+  const css = [
+    ":root{--x:1;--y:var(--x);--bad:url(https://e.example/p.png);color:red}",
+    "} :lang(ja){--x:2}",
+    ":root, .leak{--z:1}",
+    "@media (min-width:1px){:root{--m:1}}",
+    ":lang(ja) :is(em, i){font-style:normal}",
+  ].join("\n");
+  const after = scopeTokensCss(css, ".s", true);
+  assert.doesNotMatch(after, /leak|--m:|url\(|color:red/, "unsafe or unscoped content is dropped");
+  assert.match(after, /\.s :lang\(ja\) \{\n--x:1;\n--y:var\(--x\);\n\}\n\.s :lang\(ja\) \{\n--x:2;/, "JA element replays base declarations first so aliases re-resolve");
+  assert.match(scopeTokensCss(':root{--f:"a}b";--g:1}', ".s", true), /--g:1/, "a quoted brace does not desync the scanner");
+  assert.match(after, /\.s :lang\(ja\) :is\(em, i\)/);
+  assert.doesNotMatch(scopeTokensCss(css, ".s", false), /:lang/);
 }
 console.log(`PASS playground: browser-safe, format detection, byte-equal to enja layer on ${cases.length} fixtures`);
