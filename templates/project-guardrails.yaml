@@ -25,6 +25,20 @@ empirical_sector: "tech"
 #   fonts:
 #     latin: ["Inter", "system-ui"]
 #     ja: ["Noto Sans JP", "Hiragino Sans"]
+#   # Map brand roles to token paths when your token names do not follow a convention (see docs/CONTRACT.md, S2).
+#   # Roles: primary | primary-hover | text | surface | font-latin | font-ja
+#   roles:
+#     primary: "color-light.solid.9"
+#     primary-hover: "color-light.solid.10"
+#     font-latin: "fontFamily.sans"
+#     font-ja: "fontFamily.sans-ja"
+
+# Optional: how English URLs map to Japanese URLs (docs/CONTRACT.md, S5).
+# kind: path-prefix | query | subdomain; ja is "/ja", the query parameter name ("lang"), or the subdomain label ("ja")
+# locales:
+#   routes:
+#     kind: "path-prefix"
+#     ja: "/ja"
 
 # Optional: benchmark IDs from registry.json pinned as architecture & UX references
 pinned_benchmarks:
@@ -61,6 +75,7 @@ pinned_guardrails:
 
 # Documented, owner-approved waivers (reason and owner are mandatory).
 # Each entry needs exactly one of guardrail_id (a guardrail card) or rule_id (an executable rule from a pack).
+# An optional `selector` limits the waiver to elements matching a CSS selector.
 exceptions:
   - guardrail_id: "avoid-nested-card-clutter"
     reason: "Legacy dashboard summary widget embeds one bordered KPI card inside the overview panel pending Q3 layout refactor."
