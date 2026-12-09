@@ -28,6 +28,11 @@ export interface Token {
   value: TokenJson;
   /** Original alias target path when the source value was a `{reference}`. */
   alias_of?: string;
+  /**
+   * Import provenance: the custom property a CSS source declared it under (`--font-sans`).
+   * Absent for DTCG and DESIGN.md sources, where `path` is already the original DTCG path.
+   */
+  origin?: string;
   description?: string;
   extensions?: Record<string, TokenJson>;
   /** Per-mode values, present only when the value differs between modes. Keys are mode names. */

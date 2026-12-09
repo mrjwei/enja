@@ -7,6 +7,7 @@ export function tailwindName(dotted: string): string | undefined {
   const rest = (n: number) => seg.slice(n).map((s) => cssName(s)).join("-");
   const [a, b] = seg;
   if (a === "color" && (b === "primitive" || b === "semantic")) return `color-${rest(2)}`;
+  if (a === "color" && seg.length > 1) return `color-${rest(1)}`;
   if (a === "font" && b === "family") return `font-${rest(2)}`;
   if (a === "font" && b === "weight") return `font-weight-${rest(2)}`;
   if (a === "font" && b === "size") return `text-${rest(2)}`;

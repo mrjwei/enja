@@ -14,7 +14,8 @@
           0
         ]
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-background"
     },
     {
       "path": "color.foreground",
@@ -26,7 +27,8 @@
           260
         ]
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-foreground"
     },
     {
       "path": "color.primary",
@@ -38,7 +40,8 @@
           262
         ]
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-primary"
     },
     {
       "path": "color.primary.foreground",
@@ -50,7 +53,8 @@
           0
         ]
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-primary-foreground"
     },
     {
       "path": "font.family.sans",
@@ -59,7 +63,8 @@
         "system-ui",
         "sans-serif"
       ],
-      "type": "fontFamily"
+      "type": "fontFamily",
+      "origin": "--font-sans"
     },
     {
       "path": "radius.lg",
@@ -67,7 +72,8 @@
         "value": 0.625,
         "unit": "rem"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--radius-lg"
     }
   ],
   "warnings": [

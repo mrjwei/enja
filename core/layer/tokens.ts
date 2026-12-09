@@ -2,6 +2,7 @@ import { computeCalibratedMetrics as computeCoreMetrics, JA_FONT_STACK, LATIN_FO
 import type { ResolvedBrand } from "../brand/resolve-brand.js";
 import { BASE_CONTROL_RADIUS_PX, round3 } from "../emitters/design-md-legacy.js";
 import { assertNoForbiddenKeys } from "./forbidden-keys.js";
+import { buildProjectDtcgTokens } from "./project-tokens.js";
 import type { EnJaPriors, ProjectManifest } from "./types.js";
 
 function hexToDtcgColor(hex: string) {
@@ -33,8 +34,21 @@ function withJaMode<T extends object>(
   };
 }
 
-/** Generate a W3C Design Tokens Community Group (DTCG) 2025.10 compliant tokens.dtcg.json object. */
+/**
+ * Generate the DTCG 2025.10 token object. With a token source the project's own tokens are the base and
+ * only script-dependent paths gain a `ja` mode; without one this is the starter set.
+ */
 export function buildDtcgTokens(
+  manifest: ProjectManifest,
+  priors: EnJaPriors,
+  brand?: ResolvedBrand
+): Record<string, unknown> {
+  if (brand?.token_set && brand.token_set.tokens.length > 0) return buildProjectDtcgTokens(manifest, priors, brand);
+  return buildStarterDtcgTokens(manifest, priors, brand);
+}
+
+/** The starter set for a new project, with a brand palette and fonts overlaid when supplied. */
+export function buildStarterDtcgTokens(
   manifest: ProjectManifest,
   priors: EnJaPriors,
   brand?: ResolvedBrand

@@ -5,6 +5,7 @@ import type { ImportWarning, TokenSet } from "../core/model/token-set.js";
 import {
   DEFAULT_EMIT_FORMATS,
   EMIT_FORMATS,
+  buildLayerOverrides,
   generateLayer,
   resolveManifestBrand as resolveBrandFromTokens,
   resolveProjectGuardrails,
@@ -16,6 +17,7 @@ import {
   type ProjectManifest,
   type RegistryData,
 } from "../core/layer/index.js";
+import type { LayerOverride } from "../core/model/locale-layer.js";
 import type { ResolvedBrand } from "../core/brand/resolve-brand.js";
 import { readAssetJson } from "./io/assets.js";
 import { importCssVarsFile, importDesignMdFile, importDtcgPath, importTailwindV4File } from "./io/importers.js";
@@ -95,6 +97,7 @@ export function exportStarter(options: {
   waivedCount: number;
   messages: string[];
   warnings: ImportWarning[];
+  overrides: LayerOverride[];
 } {
   const rootDir = options.rootDir ?? process.cwd();
   const manifestPath = options.manifestPath ?? defaultManifestPath(rootDir);
@@ -117,6 +120,7 @@ export function exportStarter(options: {
     waivedCount: resolved.waived.length,
     messages: brand.messages,
     warnings: brand.warnings,
+    overrides: buildLayerOverrides(manifest, priors, brand),
   };
 }
 
@@ -195,6 +199,9 @@ export function runLayerCli(argv: string[]): number {
     const result = exportStarter({ manifestPath: parsed.manifestPath, outDir: parsed.outDir, formats: parsed.formats });
     console.log(`Exported ${result.files.join(", ")} (${result.activeCount} active guardrails, ${result.waivedCount} waived)`);
     for (const message of result.messages) console.log(`note: ${message}`);
+    for (const o of result.overrides.filter((x) => x.class === "review")) {
+      console.log(`review: ${o.path} ${JSON.stringify(o.base_value)} -> ${JSON.stringify(o.target_value)} (${o.evidence.key}); proposed only, not applied`);
+    }
     for (const w of result.warnings) console.warn(`warning [${w.code}]${w.path ? ` ${w.path}` : ""}: ${w.message}`);
     return 0;
   } catch (err) {
