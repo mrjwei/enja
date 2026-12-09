@@ -90,6 +90,20 @@ function runTests() {
   assert.ok(tw.warnings.some((w) => w.path === "--breakpoint-md"));
   console.log(`PASS [3] Tailwind v4 importer matches snapshot (${tw.tokens.length} tokens, ${tw.warnings.length} warnings)`);
 
+  // 3b. shadcn-style Tailwind v4: @theme inline values resolve through :root variables
+  const shadDir = path.join(BRANDS, "tailwind-v4-shadcn");
+  const shad = importTailwindV4File(path.join(shadDir, "globals.css"));
+  matchSnapshot(path.join(shadDir, "tokenset.snapshot.json"), shad);
+  const sp = new Map(shad.tokens.map((t) => [t.path, t]));
+  assert.ok(!shad.warnings.some((w) => w.code === "unresolved-alias"), "no unresolved-alias warnings");
+  assert.equal((sp.get("color.primary")?.value as { colorSpace: string }).colorSpace, "oklch");
+  assert.deepEqual(sp.get("color.primary.foreground")?.value, sp.get("color.background")?.value, "chained :root vars resolve");
+  assert.deepEqual(sp.get("radius.lg")?.value, { value: 0.625, unit: "rem" });
+  assert.deepEqual(sp.get("font.family.sans")?.value, ["Inter", "system-ui", "sans-serif"]);
+  assert.equal(shad.warnings.filter((w) => w.code === "mode-mismatch").length, 1, ".dark block ignored with one warning");
+  assert.ok(!sp.has("color.dark"), ":root vars are not emitted as tokens");
+  console.log(`PASS [3b] Tailwind v4 :root var() resolution (${shad.tokens.length} tokens, ${shad.warnings.length} warnings)`);
+
   // 4. Plain CSS custom properties importer
   const cssDir = path.join(BRANDS, "css-vars");
   const css = importCssVarsFile(path.join(cssDir, "tokens.css"));

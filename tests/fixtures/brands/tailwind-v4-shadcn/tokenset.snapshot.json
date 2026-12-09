@@ -1,0 +1,84 @@
+{
+  "source_format": "tailwind-v4",
+  "modes": [
+    "default"
+  ],
+  "tokens": [
+    {
+      "path": "color.background",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ]
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.foreground",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.2,
+          0.02,
+          260
+        ]
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.primary",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.45,
+          0.18,
+          262
+        ]
+      },
+      "type": "color"
+    },
+    {
+      "path": "color.primary.foreground",
+      "value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ]
+      },
+      "type": "color"
+    },
+    {
+      "path": "font.family.sans",
+      "value": [
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "type": "fontFamily"
+    },
+    {
+      "path": "radius.lg",
+      "value": {
+        "value": 0.625,
+        "unit": "rem"
+      },
+      "type": "dimension"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "mode-mismatch",
+      "message": "Theme-mode blocks (.dark, [data-theme]) were ignored; only the default theme is imported"
+    },
+    {
+      "code": "low-contrast",
+      "path": "color.primary.foreground",
+      "message": "color.primary.foreground on color.background is 1.00:1 in mode \"default\"; WCAG AA needs 4.5:1 (fail)"
+    }
+  ]
+}
