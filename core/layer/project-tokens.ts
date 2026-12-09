@@ -160,7 +160,7 @@ export function specimenBridgeCss(brand: ResolvedBrand, priors: EnJaPriors, mani
   const decl: string[] = [];
   const bind = (to: string, from: string | undefined) => {
     const n = name(from);
-    if (n) decl.push(`  --${to}: var(--${n});`);
+    if (n && n !== to) decl.push(`  --${to}: var(--${n});`); // the same name already binds, and a self-reference would be a cycle
   };
   bind("font-family-sans", brand.latin_font_path ?? FONT_FALLBACK_PATH);
   bind("font-line-height-body", r.body_line_height);
