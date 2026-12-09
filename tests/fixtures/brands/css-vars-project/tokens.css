@@ -1,0 +1,10 @@
+/* Synthetic project that already reads its type through custom properties. */
+:root {
+  --color-primary: #2b5fd9;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --leading-heading: 1.2;
+  --leading-body: 1.5;
+  --tracking-heading: -0.02em;
+  --font-size-title: 2rem;
+  --font-size-body: 1rem;
+}
