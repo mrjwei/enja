@@ -1,4 +1,4 @@
-import type { StyleSnapshot, TextElementSnapshot } from "../snapshot.js";
+import type { InheritedProp, StyleSnapshot, TextElementSnapshot } from "../snapshot.js";
 import type { Thresholds } from "../thresholds.js";
 
 export type Severity = "must" | "should" | "may";
@@ -19,13 +19,22 @@ export interface Finding {
   message: string;
   observed?: string | number;
   expected?: string | number;
+  /**
+   * Set on grouped findings: how many elements share this cause. `selector` is then the element
+   * (or ancestor, or `html`) that sets the value. Absent means one element.
+   */
+  affected?: number;
+  /** Up to three selectors of the affected elements, on grouped findings. */
+  samples?: string[];
   /** Set when an unexpired manifest exception covers this finding; waived findings do not count toward the summary. */
   waived?: { owner: string; expires?: string; reason: string };
 }
 
 /** What a rule reports; the engine adds ruleId, guardrailId and severity. */
-export type RawFinding = Pick<Finding, "message" | "observed" | "expected"> & {
+export type RawFinding = Pick<Finding, "message" | "observed" | "expected" | "affected" | "samples"> & {
   element: TextElementSnapshot;
+  /** Overrides the element's selector, e.g. the ancestor that sets an inherited value. */
+  selector?: string;
 };
 
 /** A rule over an EN and a JA snapshot of the same page. */
@@ -42,6 +51,12 @@ export interface RuleContext {
 
 export interface Rule {
   id: string;
+  /**
+   * The inherited property this rule reports on. Findings that share its value origin
+   * (the nearest ancestor that sets the value, or the root) and the same message are
+   * reported once, with an `affected` count and sample selectors.
+   */
+  inherits?: InheritedProp;
   /** Must exist in guardrails.json. */
   guardrailId: string;
   description: string;
@@ -69,14 +84,41 @@ export function unmappedRules(rules: Array<Rule | PairRule>, guardrails: Guardra
   return rules.filter((r) => !ids.has(r.guardrailId));
 }
 
+/**
+ * Collapses findings of an inherited property to one per cause: elements whose value comes from the same
+ * ancestor with the same message and numbers are one finding located at that ancestor, with `affected`
+ * and up to three `samples`. Snapshots without `valueOrigin` keep one finding per element.
+ */
+export function groupByCause(rule: Pick<Rule, "inherits">, raw: RawFinding[]): RawFinding[] {
+  const prop = rule.inherits;
+  if (!prop) return raw;
+  const groups = new Map<string, { first: RawFinding; selector: string; members: string[] }>();
+  for (const r of raw) {
+    const at = r.element.valueOrigin?.[prop] ?? r.element.selector;
+    const key = JSON.stringify([at, r.message, r.observed, r.expected]);
+    const g = groups.get(key);
+    if (g) g.members.push(r.element.selector);
+    else groups.set(key, { first: r, selector: at, members: [r.element.selector] });
+  }
+  return [...groups.values()].map(({ first, selector, members }) => ({
+    element: first.element,
+    message: first.message,
+    observed: first.observed,
+    expected: first.expected,
+    selector,
+    affected: members.length,
+    samples: members.slice(0, 3),
+  }));
+}
+
 function toFindings(rule: Rule | PairRule, raw: RawFinding[], guardrails: GuardrailRef[]): Finding[] {
   const g = guardrails.find((x) => x.id === rule.guardrailId);
   if (!g) throw new Error(`Rules map to unknown guardrails: ${rule.id} -> ${rule.guardrailId}`);
-  return raw.map(({ element, ...rest }) => ({
+  return ("inherits" in rule ? groupByCause(rule, raw) : raw).map(({ element, selector, ...rest }) => ({
     ruleId: rule.id,
     guardrailId: rule.guardrailId,
     severity: g.severity,
-    selector: element.selector,
+    selector: selector ?? element.selector,
     lang: element.lang,
     ...rest,
   }));

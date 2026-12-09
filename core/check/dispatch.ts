@@ -7,7 +7,7 @@ import type { PackRule } from "../rules/load.js";
 import type { StyleSnapshot } from "./snapshot.js";
 import type { Thresholds } from "./thresholds.js";
 import { ALL_RULES } from "./rules/all.js";
-import type { Finding, Severity } from "./rules/index.js";
+import { groupByCause, type Finding, type Severity } from "./rules/index.js";
 
 export interface ManualItem {
   ruleId: string;
@@ -423,8 +423,13 @@ function runSnapshot(rule: PackRule, ctx: DispatchContext): Finding[] {
   const id = requireParam<string>(rule, "rule");
   const impl = ALL_RULES.find((r) => r.id === id);
   if (!impl) throw new Error(`Rule ${rule.id}: unknown snapshot rule "${id}"`);
-  return impl.run(ctx.snapshot, { thresholds: ctx.thresholds }).map((raw) =>
-    finding(rule, ctx, raw.element.selector, raw.message, { lang: raw.element.lang, observed: raw.observed, expected: raw.expected }),
+  return groupByCause(impl, impl.run(ctx.snapshot, { thresholds: ctx.thresholds })).map((raw) =>
+    finding(rule, ctx, raw.selector ?? raw.element.selector, raw.message, {
+      lang: raw.element.lang,
+      observed: raw.observed,
+      expected: raw.expected,
+      ...(raw.affected !== undefined ? { affected: raw.affected, samples: raw.samples } : {}),
+    }),
   );
 }
 

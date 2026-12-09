@@ -68,6 +68,32 @@ for (const rule of ALL_PAIR_RULES) {
   }
 }
 
+// Findings group by cause (P7-9): a root that never sets line-break: strict is one finding, not one per element.
+{
+  const snap = readJson("tests", "fixtures", "snapshots", "grouped-by-cause.json") as StyleSnapshot;
+  assert.deepEqual(validateStyleSnapshot(snap), [], "grouped-by-cause validates");
+  const strict = runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-missing-strict-line-break") });
+  assert.equal(strict.length, 2, "one grouped finding for the root plus one for the element that sets its own value");
+  const root = strict.find((f) => f.selector === "html")!;
+  assert.equal(root.affected, 5);
+  assert.deepEqual(root.samples, ["body > h1", "body > p:nth-of-type(1)", "body > p:nth-of-type(2)"]);
+  assert.equal(strict.find((f) => f.selector === "body > section > p")!.affected, 1);
+  // snapshots without valueOrigin keep one finding per element
+  const flat = JSON.parse(JSON.stringify(snap)) as StyleSnapshot;
+  for (const e of flat.elements) delete e.valueOrigin;
+  assert.equal(runRules(flat, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-missing-strict-line-break") }).length, 6);
+  // page-level: four weights on the page, one finding that counts the elements using the excess weights
+  const weights = runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-too-many-weights") });
+  assert.equal(weights.length, 1, "ja-too-many-weights reports once per page");
+  assert.equal(weights[0].affected, 2);
+  assert.equal(weights[0].selector, "body > p:nth-of-type(3)");
+  // denominators
+  const { countElements, per100Ja } = await import("../core/check/denominators.js");
+  assert.deepEqual(countElements(snap), { total: 6, ja: 6, ja_text: 6 });
+  assert.equal(per100Ja(strict, { ja: countElements(snap) }), 33.33);
+  assert.equal(per100Ja(strict, { en: { total: 3, ja: 0, ja_text: 0 } }), null);
+}
+
 // Page fixtures: bad triggers every rule id, good triggers none.
 const page = (name: string, lang: "en" | "ja") => readJson("tests", "fixtures", "snapshots", "pages", `${name}.${lang}.json`) as StyleSnapshot;
 const pageFindings = (name: string) => {

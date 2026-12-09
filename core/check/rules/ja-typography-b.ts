@@ -5,6 +5,7 @@ export const jaBreakAll: Rule = {
   id: "ja-break-all",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",
   description: "JA text must not use word-break: break-all.",
+  inherits: "wordBreak",
   run: (snap) =>
     snap.elements
       .filter((e) => isJa(e) && e.wordBreak === "break-all")
@@ -20,6 +21,7 @@ export const jaMissingStrictLineBreak: Rule = {
   id: "ja-missing-strict-line-break",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",
   description: "JA headings and prose should set line-break: strict.",
+  inherits: "lineBreak",
   run: (snap) =>
     snap.elements
       .filter((e) => isJa(e) && (e.role === "body" || e.role === "heading") && e.lineBreak !== "strict")
@@ -50,6 +52,7 @@ export const jaPaltOnProse: Rule = {
   id: "ja-palt-on-prose",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",
   description: "palt must not be applied to JA prose or table cells.",
+  inherits: "fontFeatureSettings",
   run: (snap) =>
     snap.elements
       .filter((e) => isJa(e) && (e.role === "body" || e.role === "table-cell") && featureOn(e.fontFeatureSettings, "palt"))
@@ -104,6 +107,7 @@ export const jaLatinOnlyFontStack: Rule = {
   id: "ja-latin-only-font-stack",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",
   description: "JA text needs a Japanese family in its font stack.",
+  inherits: "fontFamily",
   run: (snap) =>
     snap.elements
       .filter((e) => isJa(e) && !e.fontFamilies.some((f) => JA_FAMILY.test(f)))

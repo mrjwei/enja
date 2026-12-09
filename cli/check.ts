@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import type { Page } from "playwright";
 import { importOptional, importPeer } from "./io/optional.js";
 import { axeFindings, WCAG_TAGS } from "../core/check/axe.js";
+import { countElements, per100Ja, type ElementCounts } from "../core/check/denominators.js";
 import { collectorScript } from "../core/check/collect.js";
 import { renderHtmlReport, type GuardrailDetail } from "../core/check/report-html.js";
 import type { StyleSnapshot } from "../core/check/snapshot.js";
@@ -64,7 +65,10 @@ export interface CheckResult {
   advisory?: Judgment[];
   /** Present when rule packs or a manifest were used. */
   compliance?: Compliance;
-  summary: { must: number; should: number; may: number; total: number };
+  /** Element counts per locale: the denominators for comparing pages of different sizes. */
+  elements: Partial<Record<"en" | "ja", ElementCounts>>;
+  /** `total` counts causes (grouped findings), not affected elements. `per_100_ja` is JA findings per 100 JA elements. */
+  summary: { must: number; should: number; may: number; total: number; per_100_ja: number | null };
 }
 
 /** Accepts http(s)/file URLs or an existing local path. */
@@ -212,6 +216,8 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
       ? buildCompliance({ rules: packRules, locales: (Object.keys(snapshots) as Array<"en" | "ja">).sort(), findings, manual, waivers, pairRules: ALL_PAIR_RULES, today })
       : undefined;
     findings.push(...expiredWaiverFindings(waivers));
+    const elements: CheckResult["elements"] = {};
+    for (const [loc, snap] of Object.entries(snapshots) as Array<["en" | "ja", StyleSnapshot]>) elements[loc] = countElements(snap);
     const counted = findings.filter((f) => !f.waived);
     const count = (s: string) => counted.filter((f) => f.severity === s).length;
     const result: CheckResult = {
@@ -223,7 +229,8 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
       findings,
       manual,
       ...(compliance ? { compliance } : {}),
-      summary: { must: count("must"), should: count("should"), may: count("may"), total: counted.length },
+      elements,
+      summary: { must: count("must"), should: count("should"), may: count("may"), total: counted.length, per_100_ja: per100Ja(findings, elements) },
     };
     return { result, judgeInput };
   } finally {
@@ -294,6 +301,7 @@ export async function checkMain(argv: string[]): Promise<number> {
     url: result.url,
     mode: result.mode,
     locales: result.locales,
+    elements: result.elements,
     summary: result.summary,
     findings: result.findings,
     manual: result.manual,
@@ -309,6 +317,7 @@ export async function checkMain(argv: string[]): Promise<number> {
       url: result.url,
       findings: result.findings,
       summary: result.summary,
+      elements: result.elements,
       screenshots: result.screenshots,
       guardrails: details,
       manual: result.manual,
@@ -316,7 +325,7 @@ export async function checkMain(argv: string[]): Promise<number> {
       guardrailBase: REPO_BLOB_URL,
     }),
   );
-  for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]  ${f.message}`);
+  for (const f of result.findings) console.log(`${f.waived ? "WAIVED" : f.severity.toUpperCase().padEnd(6)} ${f.ruleId}  ${f.selector} [${f.lang || "-"}]${f.affected && f.affected > 1 ? ` (${f.affected} elements)` : ""}  ${f.message}`);
   for (const j of result.advisory ?? []) console.log(`ADVISORY ${j.ruleId}  ${j.verdict}  ${j.rationale}`);
   console.log(`${result.summary.total} finding(s): ${result.summary.must} must, ${result.summary.should} should, ${result.summary.may} may -> ${parsed.out}, ${htmlPath}`);
   return result.summary.must > 0 ? 1 : 0;

@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "url": "fixture://grouped-by-cause",
+  "viewport": {
+    "width": 800,
+    "height": 600
+  },
+  "documentLang": "ja",
+  "elements": [
+    {
+      "selector": "body > h1",
+      "tag": "h1",
+      "lang": "ja",
+      "role": "heading",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "valueOrigin": {
+        "lineBreak": "html"
+      }
+    },
+    {
+      "selector": "body > p:nth-of-type(1)",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "valueOrigin": {
+        "lineBreak": "html"
+      }
+    },
+    {
+      "selector": "body > p:nth-of-type(2)",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 500,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "valueOrigin": {
+        "lineBreak": "html"
+      }
+    },
+    {
+      "selector": "body > p:nth-of-type(3)",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 600,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "valueOrigin": {
+        "lineBreak": "html"
+      }
+    },
+    {
+      "selector": "body > p:nth-of-type(4)",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 700,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      },
+      "valueOrigin": {
+        "lineBreak": "html"
+      }
+    },
+    {
+      "selector": "body > section > p",
+      "tag": "p",
+      "lang": "ja",
+      "role": "body",
+      "text": "見出し",
+      "fontSizePx": 16,
+      "lineHeightPx": 27.2,
+      "lineHeightRatio": 1.7,
+      "letterSpacingPx": 0,
+      "fontFamily": "\"Noto Sans JP\", sans-serif",
+      "fontFamilies": [
+        "Noto Sans JP",
+        "sans-serif"
+      ],
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "fontFeatureSettings": "normal",
+      "fontVariantNumeric": "normal",
+      "fontKerning": "auto",
+      "lineBreak": "auto",
+      "wordBreak": "normal",
+      "overflowWrap": "normal",
+      "textAlign": "start",
+      "inlineSize": {
+        "px": 400,
+        "em": 12.5,
+        "ch": 25
+      },
+      "scrollWidth": 400,
+      "clientWidth": 400,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 400,
+        "height": 36
+      }
+    }
+  ]
+}
