@@ -123,6 +123,8 @@ npx @jessewei/enja explain font.lineHeight.heading --lang ja
 npx @jessewei/enja explain ja-heading-leading-too-tight
 ```
 
+プロジェクトが [`docs/CONTRACT.md`](./docs/CONTRACT.md) の6つの基準（トークンソースを1つに、ブランドロールの解決、文字種依存の値のトークン化、`lang` の宣言、EN/JA の URL 対応ルール、ロケールで変わる状態のマーク）を満たすと、enja は最も正確に動作します（契約文書は英語版のみ）。
+
 `check` は `enja-report.json` と `enja-report.html` を出力し、`must` の指摘が1件でもあれば終了コード1で終わります。CI で使う場合は [`action.yml`](./action.yml) の GitHub Action を利用してください（CLI は Action 自身のチェックアウトからビルドされるため、`uses:` で指定した ref がそのままバージョンになります）。パッケージはまだ npm に公開していないため、このリポジトリを clone した環境では同じコマンドを `npm run enja -- <コマンド> ...`（例：`npm run enja -- init --dir ../my-app`）で実行するか、`npm pack` で作った tarball をインストールします。
 
 [`templates/`](./templates/) には [`stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json)（生hex直書きと `word-break: break-all` のみを検査）と [`playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)（`@axe-core/playwright` による WCAG 2.2 AA 監査。手動のキーボード・IME・スクリーンリーダー検証と併用）もあります。エージェント向けの手順は [`SKILL.md`](./SKILL.md) と [`docs/agent-reference.md`](./docs/agent-reference.md) にあります。

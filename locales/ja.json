@@ -92,6 +92,19 @@
     "css-vars": "CSSカスタムプロパティ",
     "design-md": "DESIGN.md（Google仕様フロントマター）"
   },
+  "brand_role": {
+    "primary": "ブランドのプライマリ色",
+    "primary-hover": "プライマリ色のホバー状態",
+    "text": "本文テキスト色",
+    "surface": "背景（サーフェス）色",
+    "font-latin": "欧文フォントスタック",
+    "font-ja": "和文フォントスタック"
+  },
+  "locale_route_kind": {
+    "path-prefix": "パスの接頭辞（例：/ja）",
+    "query": "クエリパラメータ（例：?lang=ja）",
+    "subdomain": "サブドメイン（例：ja.example.com）"
+  },
   "guardrail_category": {
     "hierarchy-and-layout": "視覚階層・レイアウト",
     "typography-and-cjk": "タイポグラフィ・日本語組版",

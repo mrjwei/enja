@@ -89,6 +89,17 @@ export function checkLocaleCompleteness(
     enumGroups.tokens_format = tokensFormat;
   }
 
+  const projectProps = projectSchema?.properties as
+    | {
+        brand?: { properties?: { roles?: { properties?: Record<string, unknown> } } };
+        locales?: { properties?: { routes?: { properties?: { kind?: { enum?: string[] } } } } };
+      }
+    | undefined;
+  const brandRoles = projectProps?.brand?.properties?.roles?.properties;
+  if (brandRoles) enumGroups.brand_role = Object.keys(brandRoles);
+  const routeKinds = projectProps?.locales?.properties?.routes?.properties?.kind?.enum;
+  if (routeKinds) enumGroups.locale_route_kind = routeKinds;
+
   let totalSlugsChecked = 0;
   const groups: Record<string, number> = {};
 
