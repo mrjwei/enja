@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
 import { scopeTokensCss } from "../web/src/lib/scope-css.js";
 import { exportStarter, loadBrandTokenSet } from "../cli/layer.js";
-import { buildLayerZip, crc32, LAYER_ZIP_FILES, MANIFEST_FILENAME, detectTokenFormat, runPlayground, type PlaygroundData, type PlaygroundOptions, type TokenFormat } from "../core/playground/index.js";
+import { readZip } from "./lib/read-zip.js";
+import { buildLayerZip, LAYER_ZIP_FILES, MANIFEST_FILENAME, detectTokenFormat, runPlayground, type PlaygroundData, type PlaygroundOptions, type TokenFormat } from "../core/playground/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BRANDS = path.join(ROOT, "tests", "fixtures", "brands");
@@ -125,30 +126,6 @@ try {
 }
 // 5. The download zip: deterministic, valid (CRCs and offsets), bytes equal to the emitted files, and the manifest
 // leads back to the same tokens. Read in-process so no system unzip is needed (macOS unzip also mangles UTF-8 names).
-function readZip(zip: Uint8Array): Map<string, Uint8Array> {
-  const dv = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
-  const eocd = zip.length - 22;
-  assert.equal(dv.getUint32(eocd, true), 0x06054b50, "end-of-central-directory signature");
-  const count = dv.getUint16(eocd + 10, true);
-  let at = dv.getUint32(eocd + 16, true);
-  const out = new Map<string, Uint8Array>();
-  for (let i = 0; i < count; i++) {
-    assert.equal(dv.getUint32(at, true), 0x02014b50, "central directory signature");
-    const crc = dv.getUint32(at + 16, true);
-    const size = dv.getUint32(at + 20, true);
-    const nameLen = dv.getUint16(at + 28, true);
-    const local = dv.getUint32(at + 42, true);
-    const name = new TextDecoder().decode(zip.subarray(at + 46, at + 46 + nameLen));
-    assert.equal(dv.getUint32(local, true), 0x04034b50, `${name}: local header signature`);
-    const dataAt = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
-    const data = zip.subarray(dataAt, dataAt + size);
-    assert.equal(crc32(data), crc, `${name}: crc32`);
-    assert.ok(!out.has(name), `${name}: duplicate entry`);
-    out.set(name, data);
-    at += 46 + nameLen;
-  }
-  return out;
-}
 const writeEntries = (entries: Map<string, Uint8Array>, dir: string) => {
   for (const [name, data] of entries) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
