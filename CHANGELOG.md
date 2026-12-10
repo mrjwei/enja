@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+### Fixed
+- `enja layer` calibrates per-role type scales whose property is the end of the token name (`typeScale.ui-h1-line-height`, `…-letter-spacing`, `…-font-size`), including leading in px, which is compared with its role's size. The `:lang(ja)` block now overrides the custom properties such a design system reads, instead of adding `--font-line-height-*` names it never reads (P7-14).
+- The Japanese heading rule no longer forces `font-weight: 700`. It reads `font.weight.heading` when the token set has one (the starter set does); otherwise the project's own heading weights stand, as the contract says (P7-14).
+- Heading-size compression keeps the scale's order: the largest heading takes the priors ratio, smaller ones are compressed in proportion to their distance from the body size, so none drops to the body size (P7-14).
+
 ## 0.2.1
 
 ### Fixed

@@ -1,0 +1,16 @@
+PASS  S1  One machine-readable token source
+        ../design_workflows/design-systems/linework-ui/tokens.json (dtcg, 174 tokens)
+PASS  S2  Brand roles are resolvable
+        primary: brand.roles.primary -> color.solid
+        font-latin: brand.roles.font-latin -> font.family.sans
+        font-ja: a Japanese family is present
+PASS  S3  Script-dependent type values read through custom properties
+        2 stylesheet(s) scanned; no literal line-height, letter-spacing or font-size in component rules
+PASS  S4  lang is declared on pages and mixed-language fragments
+        <html lang="en"> and <html lang="ja">
+PASS  S5  EN and JA URLs map by a declared rule
+        http://localhost:3002/ -> http://localhost:3002/ja/
+PASS  S6  Locale-dependent stateful elements are marked
+        6 language-switcher or current-page link(s), all marked
+
+The project meets the checked standards.

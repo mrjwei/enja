@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { resolveManifestBrand } from "../cli/layer.js";
 import { buildDtcgTokens } from "../core/layer/index.js";
 import { emitDtcgModes } from "../core/emitters/dtcg-modes.js";
+import { emitCssLang } from "../core/emitters/css-lang.js";
 import { classifyTokenPath } from "../core/model/token-classes.js";
 import { loadBrandTokenSet } from "../cli/layer.js";
 import type { EnJaPriors, ProjectManifest } from "../core/layer/types.js";
@@ -43,6 +44,7 @@ const fixtures: Array<{ name: string; brand: Brand }> = [
   { name: "tailwind-v4", brand: { tokens_path: path.join(BRANDS, "tailwind-v4", "theme.css"), tokens_format: "tailwind-v4" } },
   { name: "tailwind-v4-shadcn", brand: { tokens_path: path.join(BRANDS, "tailwind-v4-shadcn", "globals.css"), tokens_format: "tailwind-v4" } },
   { name: "theme-grouped", brand: { tokens_path: path.join(BRANDS, "theme-grouped", "tokens.json"), tokens_format: "dtcg" } },
+  { name: "type-scale", brand: { tokens_path: path.join(BRANDS, "type-scale", "tokens.json"), tokens_format: "dtcg" } },
 ];
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -104,10 +106,42 @@ for (const f of fixtures) {
   assert.equal(leaves(emitDtcgModes(dtcg).ja).get("font.weight.label-sm").$value, 500, "review overrides are not applied");
 }
 
+// A per-role type scale in px is calibrated on the project's own names, and keeps its own heading weight.
+{
+  const brandIn: Brand = { tokens_path: path.join(BRANDS, "type-scale", "tokens.json"), tokens_format: "dtcg" };
+  const m: ProjectManifest = { ...manifestFor(brandIn), surface_scope: "marketing" };
+  const dtcg = buildDtcgTokens(m, priors, resolveManifestBrand(m, ROOT));
+  const { base, ja } = emitDtcgModes(dtcg);
+  const jaLeaves = leaves(ja);
+  const baseLeaves = leaves(base);
+  const jaOf = (p: string) => jaLeaves.get(p).$value;
+  const pxOf = (p: string) => (jaOf(p) as { value: number }).value;
+  assert.ok(!baseLeaves.has("font.lineHeight.heading") && !baseLeaves.has("font.lineHeight.body"), "no prior leading is added next to the project's own");
+  assert.deepEqual(jaOf("typeScale.ui-h1-letter-spacing"), { value: 0, unit: "px" }, "negative per-role tracking becomes 0");
+  assert.deepEqual(jaOf("typeScale.ui-badge-letter-spacing"), { value: 0.5, unit: "px" }, "positive tracking is kept");
+  assert.deepEqual(jaOf("typeScale.ui-body-line-height"), { value: 23, unit: "px" }, "body leading in px is raised to 1.6 of its size, rounded up");
+  assert.deepEqual(jaOf("typeScale.ui-label-line-height"), { value: 20, unit: "px" }, "dense UI leading is left alone");
+  assert.deepEqual(jaOf("typeScale.ui-display-font-size"), { value: 36, unit: "px" }, "the largest heading takes the full priors ratio");
+  const order = ["ui-display", "ui-h1", "ui-h3"].map((r) => pxOf(`typeScale.${r}-font-size`));
+  assert.deepEqual([...order].sort((a, b) => b - a), order, "compressed headings keep their order");
+  assert.ok(order.every((v) => v > 14), "no heading drops to the body size");
+  for (const r of ["ui-display", "ui-h1", "ui-h3"]) {
+    const ratio = pxOf(`typeScale.${r}-line-height`) / pxOf(`typeScale.${r}-font-size`);
+    assert.ok(ratio >= 1.35, `${r}: leading is at least 1.35 of the Japanese size (${ratio.toFixed(2)})`);
+    assert.equal(jaOf(`typeScale.${r}-font-weight`), 500, `${r}: the project's heading weight is kept`);
+  }
+  const css = emitCssLang(dtcg as Record<string, any>);
+  assert.match(css, /:lang\(ja\) \{[^}]*--type-scale-ui-h1-font-size: \d+px;/s, "css-lang overrides the project's own custom properties");
+  const headingRule = /:lang\(ja\) :is\(h1, h2, h3, h4\) \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.ok(!/font-weight/.test(headingRule), "no heading weight is forced on a project without font.weight.heading");
+  console.log("PASS project layer calibrates a per-role px type scale and keeps the project's heading weight");
+}
+
 // Without a token source the starter set is unchanged.
 {
   const dtcg = buildDtcgTokens(manifestFor(undefined), priors) as any;
   assert.ok(dtcg.color.primitive.neutral, "starter set kept for a new project");
   assert.equal(dtcg.font.weight.heading.$extensions["dev.enja.modes"].ja, 700);
+  assert.match(emitCssLang(dtcg), /:lang\(ja\) :is\(h1, h2, h3, h4\) \{[^}]*font-weight: var\(--font-weight-heading\);/s, "starter headings read the ja heading weight");
 }
 console.log("PASS project layer calibrates from project values and keeps the starter set for new projects");

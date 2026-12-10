@@ -1,0 +1,57 @@
+{
+  "dir": "/Users/jessewei/projects/nextjs-hp-b",
+  "manifest": "project-guardrails.yaml",
+  "results": [
+    {
+      "id": "S1",
+      "title": "One machine-readable token source",
+      "status": "pass",
+      "details": [
+        "../design_workflows/design-systems/linework-ui/tokens.json (dtcg, 174 tokens)"
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Brand roles are resolvable",
+      "status": "pass",
+      "details": [
+        "primary: brand.roles.primary -> color.solid",
+        "font-latin: brand.roles.font-latin -> font.family.sans",
+        "font-ja: a Japanese family is present"
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Script-dependent type values read through custom properties",
+      "status": "pass",
+      "details": [
+        "2 stylesheet(s) scanned; no literal line-height, letter-spacing or font-size in component rules"
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "lang is declared on pages and mixed-language fragments",
+      "status": "pass",
+      "details": [
+        "<html lang=\"en\"> and <html lang=\"ja\">"
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "EN and JA URLs map by a declared rule",
+      "status": "pass",
+      "details": [
+        "http://localhost:3002/ -> http://localhost:3002/ja/"
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Locale-dependent stateful elements are marked",
+      "status": "pass",
+      "details": [
+        "6 language-switcher or current-page link(s), all marked"
+      ]
+    }
+  ],
+  "ok": true
+}

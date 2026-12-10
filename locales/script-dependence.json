@@ -17,6 +17,7 @@
     { "pattern": "font.scaleRatio", "class": "script-dependent", "note": "Display/body type-scale ratio" },
     { "pattern": "font.featureSettings", "class": "script-dependent", "note": "palt and related OpenType features" },
     { "pattern": "typography", "class": "script-dependent", "note": "Composite type styles inherit script dependence" },
+    { "pattern": "typeScale", "class": "script-dependent", "note": "Per-role type scale (size, leading, tracking, weight per role)" },
     { "pattern": "text.lineBreak", "class": "script-dependent" },
     { "pattern": "text.wordBreak", "class": "script-dependent" },
     { "pattern": "text.overflowWrap", "class": "script-dependent" },
