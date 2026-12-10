@@ -23,12 +23,16 @@ export interface Thresholds {
   jaMeasureMaxEm: number;
   /** Maximum distinct font weights on JA text. */
   jaMaxWeights: number;
+  /** Negative letter-spacing smaller in magnitude than this (em) is invisible and ignored. */
+  trackingToleranceEm: number;
   /** Allowed relative drift between paired EN and JA values. */
   parityTolerance: number;
 }
 
 /** readable-measure-and-body-line-height caps JA prose at 40em; allow a 5em tolerance before flagging. */
 const JA_MEASURE_MAX_EM = 45;
+/** Tracking below 0.01em in magnitude (e.g. -0.08px on 16px text) is not a visible collision risk. */
+const TRACKING_TOLERANCE_EM = 0.01;
 const LH_TOLERANCE = 0.1;
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -41,6 +45,7 @@ export function thresholdsFromPriors(priors: PriorsForChecks): Thresholds {
     jaBodyLineHeightFloor: t1.blh_ge16_and_body_lh.body_lh_jp_ci.mid,
     jaMeasureMaxEm: JA_MEASURE_MAX_EM,
     jaMaxWeights: t1.n_weights.jp_median,
+    trackingToleranceEm: TRACKING_TOLERANCE_EM,
     parityTolerance: 0.05,
   };
 }

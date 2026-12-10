@@ -46,6 +46,17 @@ const explain = (...args: string[]) =>
   assert.match(ja.stdout, /ルールパック: core/);
   assert.match(ja.stdout, /日本語見出しの行間/);
 }
+// Per-rule severity differs from the guardrail and is explained
+{
+  const en = explain("ja-missing-strict-line-break");
+  assert.equal(en.status, 0, en.stderr);
+  assert.match(en.stdout, /Severity: should/);
+  assert.match(en.stdout, /Rule severity differs from the guardrail: should \/ must/);
+  assert.match(en.stdout, /Only must findings fail the run/);
+  const ja = explain("ja-missing-strict-line-break", "--lang", "ja");
+  assert.match(ja.stdout, /重要度: should/);
+  assert.match(ja.stdout, /ガードレールとは異なる/);
+}
 // Every explainable token resolves, and JSON output parses
 for (const t of EXPLAINABLE_TOKENS) {
   const r = explain(t, "--json");

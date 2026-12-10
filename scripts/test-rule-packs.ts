@@ -56,7 +56,11 @@ console.log("PASS rule-pack schema + loader");
   for (const g of guardrails) {
     const rules = core.filter((r) => r.guardrail_id === g.id);
     assert.ok(rules.length > 0, `core pack has no rule for guardrail ${g.id}`);
-    for (const r of rules) assert.equal(r.severity, g.severity, `${r.id} severity must match ${g.id}`);
+    for (const r of rules) {
+      // a snapshot rule may declare its own severity; the pack must agree with it, otherwise with the guardrail
+      const impl = r.check.kind === "snapshot" ? ALL_RULES.find((x) => x.id === r.check.params?.rule) : undefined;
+      assert.equal(r.severity, impl?.severity ?? g.severity, `${r.id} severity must match ${impl?.severity ? "its rule" : g.id}`);
+    }
   }
   const snapshotIds = new Set(core.filter((r) => r.check.kind === "snapshot").map((r) => r.check.params?.rule));
   for (const r of ALL_RULES) assert.ok(snapshotIds.has(r.id), `core pack is missing snapshot rule ${r.id}`);

@@ -70,7 +70,7 @@ rules:
   - id: ja-missing-strict-line-break
     title: "JA headings and prose set line-break: strict"
     title_ja: "日本語の見出し・本文にline-break: strictを指定する"
-    severity: must
+    severity: should
     locales: [ja]
     surface_scope: both
     guardrail_id: cjk-kinsoku-line-breaking-and-scoped-palt

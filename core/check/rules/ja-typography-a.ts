@@ -1,18 +1,22 @@
-import { isJa, isJaScript, type Rule } from "./index.js";
+import type { TextElementSnapshot } from "../snapshot.js";
+import { isJa, isJaScript, type Rule, type RuleContext } from "./index.js";
+
+/** True when letter-spacing is negative by more than the tolerance (in em of the element's own size). */
+const tooTight = (e: TextElementSnapshot, ctx: RuleContext): boolean => e.letterSpacingPx < -ctx.thresholds.trackingToleranceEm * e.fontSizePx;
 
 /** Negative tracking on JA headings makes adjacent kanji collide. */
 export const jaHeadingNegativeTracking: Rule = {
   id: "ja-heading-negative-tracking",
   guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
   description: "JA headings must not use negative letter-spacing.",
-  run: (snap) =>
+  run: (snap, ctx) =>
     snap.elements
-      .filter((e) => isJaScript(e) && e.role === "heading" && e.letterSpacingPx < 0)
+      .filter((e) => isJaScript(e) && e.role === "heading" && tooTight(e, ctx))
       .map((element) => ({
         element,
         message: "Negative letter-spacing on a Japanese heading.",
         observed: `${element.letterSpacingPx}px`,
-        expected: ">= 0",
+        expected: `>= -${ctx.thresholds.trackingToleranceEm}em`,
       })),
 };
 
@@ -21,14 +25,14 @@ export const jaNegativeTracking: Rule = {
   id: "ja-negative-tracking",
   guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
   description: "JA body, control and table text must not use negative letter-spacing.",
-  run: (snap) =>
+  run: (snap, ctx) =>
     snap.elements
-      .filter((e) => isJaScript(e) && e.role !== "heading" && e.letterSpacingPx < 0)
+      .filter((e) => isJaScript(e) && e.role !== "heading" && tooTight(e, ctx))
       .map((element) => ({
         element,
         message: "Negative letter-spacing on Japanese body or control text.",
         observed: `${element.letterSpacingPx}px`,
-        expected: ">= 0",
+        expected: `>= -${ctx.thresholds.trackingToleranceEm}em`,
       })),
 };
 
