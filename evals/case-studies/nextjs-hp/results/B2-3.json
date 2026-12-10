@@ -1,0 +1,764 @@
+{
+  "base": "http://localhost:3004",
+  "mode": "site",
+  "summary": {
+    "pages": 9,
+    "viewports": 2,
+    "results": 18,
+    "must": 17,
+    "should": 0,
+    "may": 0,
+    "total": 17,
+    "failing": 2
+  },
+  "results": [
+    {
+      "page": "/",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/",
+      "jaUrl": "http://localhost:3004/ja/",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 104,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 104,
+          "ja": 103,
+          "ja_text": 72
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/",
+      "jaUrl": "http://localhost:3004/ja/",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 101,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 101,
+          "ja": 100,
+          "ja_text": 69
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/about",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/about",
+      "jaUrl": "http://localhost:3004/ja/about",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 85,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 88,
+          "ja": 87,
+          "ja_text": 73
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/about",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/about",
+      "jaUrl": "http://localhost:3004/ja/about",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 82,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 85,
+          "ja": 84,
+          "ja_text": 70
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/projects",
+      "jaUrl": "http://localhost:3004/ja/projects",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 82,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 82,
+          "ja": 81,
+          "ja_text": 56
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/projects",
+      "jaUrl": "http://localhost:3004/ja/projects",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 79,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 79,
+          "ja": 78,
+          "ja_text": 53
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/projects/fueldelivery",
+      "jaUrl": "http://localhost:3004/ja/projects/fueldelivery",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 61,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 61,
+          "ja": 60,
+          "ja_text": 39
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/projects/fueldelivery",
+      "jaUrl": "http://localhost:3004/ja/projects/fueldelivery",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 58,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 58,
+          "ja": 57,
+          "ja_text": 36
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "jaUrl": "http://localhost:3004/ja/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 9,
+        "should": 0,
+        "may": 0,
+        "total": 9,
+        "per_100_ja": 0.43
+      },
+      "elements": {
+        "en": {
+          "total": 1174,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 1172,
+          "ja": 1171,
+          "ja_text": 127
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "ja-measure-too-long",
+          "guardrailId": "readable-measure-and-body-line-height",
+          "severity": "must",
+          "selector": "#main-content > div > section:nth-of-type(1) > div:nth-of-type(1) > nav > span:nth-of-type(4)",
+          "lang": "ja",
+          "message": "Japanese prose line is wider than the readable measure.",
+          "observed": "46.655em",
+          "expected": "<= 45em"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "jaUrl": "http://localhost:3004/ja/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 8,
+        "should": 0,
+        "may": 0,
+        "total": 8,
+        "per_100_ja": 0.34
+      },
+      "elements": {
+        "en": {
+          "total": 1171,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 1169,
+          "ja": 1168,
+          "ja_text": 124
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/posts",
+      "jaUrl": "http://localhost:3004/ja/posts",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 282,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 282,
+          "ja": 281,
+          "ja_text": 99
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/posts",
+      "jaUrl": "http://localhost:3004/ja/posts",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 262,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 262,
+          "ja": 261,
+          "ja_text": 95
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/series",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/posts/series",
+      "jaUrl": "http://localhost:3004/ja/posts/series",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 34,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 34,
+          "ja": 33,
+          "ja_text": 21
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/series",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/posts/series",
+      "jaUrl": "http://localhost:3004/ja/posts/series",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 31,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 31,
+          "ja": 30,
+          "ja_text": 18
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/posts/design-in-git",
+      "jaUrl": "http://localhost:3004/ja/posts/design-in-git",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 83,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 83,
+          "ja": 82,
+          "ja_text": 37
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/posts/design-in-git",
+      "jaUrl": "http://localhost:3004/ja/posts/design-in-git",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 75,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 75,
+          "ja": 74,
+          "ja_text": 33
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "viewport": "1280x800",
+      "url": "http://localhost:3004/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "jaUrl": "http://localhost:3004/ja/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 160,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 160,
+          "ja": 159,
+          "ja_text": 112
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "viewport": "390x844",
+      "url": "http://localhost:3004/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "jaUrl": "http://localhost:3004/ja/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 157,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 157,
+          "ja": 156,
+          "ja_text": 109
+        }
+      },
+      "findings": [],
+      "manual": []
+    }
+  ]
+}

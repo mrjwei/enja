@@ -1,5 +1,5 @@
 /**
- * Summarise B0/A/B site-check JSON (results/<condition>-<run>.json from run.sh) as Markdown:
+ * Summarise B0/A/B/A2/B2 site-check JSON (results/<condition>-<run>.json from run.sh) as Markdown:
  * findings per 100 JA elements by rule, page, viewport and condition; parity and axe in their own sections.
  * Several runs of one condition are pooled: rates are total findings over total JA elements, counts are means per run.
  * Usage: tsx evals/case-studies/nextjs-hp/summarise.ts [results-dir] [--out file]
@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CONDITIONS = ["B0", "A", "B"] as const;
+const CONDITIONS = ["B0", "A", "B", "A2", "B2"] as const;
 const PARITY = new Set(["locale-parity-drift", "text-expansion-overflow"]);
 
 interface Finding { ruleId: string; lang: string; severity?: string; waived?: unknown }
@@ -87,7 +87,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       (runs[c] ??= []).push(entries);
     }
   }
-  if (!Object.keys(runs).length) { console.error(`No B0/A/B <condition>-<run>.json results in ${dir}`); process.exit(2); }
+  if (!Object.keys(runs).length) { console.error(`No B0/A/B/A2/B2 <condition>-<run>.json results in ${dir}`); process.exit(2); }
   const md = summarise(runs);
   if (outFile) fs.writeFileSync(outFile, md + "\n"); else console.log(md);
 }

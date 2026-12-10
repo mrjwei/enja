@@ -24,11 +24,21 @@ B0, A and B each have three runs (2026-12-10). `results/SUMMARY.md` compares the
 
 ### Stage 4 run, condition B (2026-12-10)
 
-- A fresh session on Sonnet 5.5, the same model as A, got A's prompt plus the enja addendum. It took about 11 minutes, within the 60-minute limit, and committed `4bce9c6` on `exp/linework-enja` (not pushed). It ran `enja check --pages` without `--a11y`, because `@axe-core/playwright` is not installed in the HP, so axe findings were never in its loop.
-- The commit also carries two stray `-E` copies of `tokens.css` and `components.css` in `app/linework/` (a macOS `sed -i -E` side effect). Nothing imports them.
+- A fresh session on Sonnet 5.5, the same model as A, got A's prompt plus the enja addendum. It took about 11 minutes, within the 60-minute limit, and committed `4bce9c6` on `exp/linework-enja` (not pushed); the commit was later amended to `216d5f7`, which only drops the two stray files below. It ran `enja check --pages` without `--a11y`, because `@axe-core/playwright` is not installed in the HP, so axe findings were never in its loop.
+- `4bce9c6` also carried two stray `-E` copies of `tokens.css` and `components.css` in `app/linework/` (a macOS `sed -i -E` side effect). Nothing imported them, so the measured build is unaffected.
 - B is a production build on port 3002; the three runs are `results/B-1.json` to `B-3.json` and agree exactly.
 - Per run: 4,083 JA elements; 4 JA typography findings (0.10 per 100, all `ja-faux-italic`); 1.76 JA must findings per 100 JA elements against A's 15.70, which is 89% fewer (criterion 1 met); no parity findings against A's 2 and 68 EN findings, the same as A (criterion 2 met). Axe is unchanged from A (136: 120 `target-size`, 16 `scrollable-region-focusable`).
 - Criterion 3 (blind rating) is still to run.
+
+### Second round with axe installed: A2 and B2 (2026-12-10)
+
+B's agent could not run `--a11y`, because the HP did not have `@axe-core/playwright`. A2 and B2 rerun both conditions as new experiments, so A and B are kept as they are.
+
+- New worktrees from `main` (d52f150): `../nextjs-hp-a2` on `exp/linework-no-enja-axe` and `../nextjs-hp-b2` on `exp/linework-enja-axe`. Each first gets a commit adding `@axe-core/playwright@4.14.1` as a dev dependency. B2 then gets a copy of B's setup commit (manifest, layer, skill and the two doctor fixes).
+- Fresh Sonnet 5.5 sessions got the same prompts as A and B. Because the two ran at the same time, each was told a port to use (3011 and 3012); A and B were not.
+- A2 took about 3.5 minutes and committed `5c8c53f`. B2 took about 10.5 minutes and committed `572fd19`, running `enja check --pages --a11y` in its loop and using no waivers. Neither is pushed.
+- Production builds on ports 3003 (A2) and 3004 (B2), three runs each (`results/A2-*.json`, `results/B2-*.json`).
+- Per run: A2 has 8.16 JA typography findings per 100 JA elements and 9.38 JA must findings per 100; B2 has 0.02 and 0.22, which is 98% fewer (criterion 1 met). Parity is 0 in both, and EN findings are 68 in A2 and 8 in B2 (criterion 2 met). B2 cleared the 120 `target-size` findings A, B and A2 all have; the 16 `scrollable-region-focusable` findings remain in every condition.
 
 ### Stage 0 pilot (done, 2026-12-10)
 
