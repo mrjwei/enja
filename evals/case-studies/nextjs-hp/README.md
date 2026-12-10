@@ -20,7 +20,15 @@ npx tsx check-labels.ts results/B0-1.json    # pilot labels still hold (also A, 
 
 0.2.0 does not write per-entry `elements` counts in `--pages` reports, so `summarise.ts` refuses its output. 0.2.1 adds them and is the release used for the B0, A and B runs (it replaces 0.2.0 in the P7-14 acceptance).
 
-B0 has three runs (Stage 2, 2026-12-10). A and B have not been run.
+B0, A and B each have three runs (2026-12-10). `results/SUMMARY.md` compares them.
+
+### Stage 4 run, condition B (2026-12-10)
+
+- A fresh session on Sonnet 5.5, the same model as A, got A's prompt plus the enja addendum. It took about 11 minutes, within the 60-minute limit, and committed `4bce9c6` on `exp/linework-enja` (not pushed). It ran `enja check --pages` without `--a11y`, because `@axe-core/playwright` is not installed in the HP, so axe findings were never in its loop.
+- The commit also carries two stray `-E` copies of `tokens.css` and `components.css` in `app/linework/` (a macOS `sed -i -E` side effect). Nothing imports them.
+- B is a production build on port 3002; the three runs are `results/B-1.json` to `B-3.json` and agree exactly.
+- Per run: 4,083 JA elements; 4 JA typography findings (0.10 per 100, all `ja-faux-italic`); 1.76 JA must findings per 100 JA elements against A's 15.70, which is 89% fewer (criterion 1 met); no parity findings against A's 2 and 68 EN findings, the same as A (criterion 2 met). Axe is unchanged from A (136: 120 `target-size`, 16 `scrollable-region-focusable`).
+- Criterion 3 (blind rating) is still to run.
 
 ### Stage 0 pilot (done, 2026-12-10)
 
