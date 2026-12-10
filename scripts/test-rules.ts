@@ -104,6 +104,14 @@ for (const rule of ALL_PAIR_RULES) {
   for (const id of ["ja-negative-tracking", "ja-heading-negative-tracking"]) {
     assert.deepEqual(runRules(tight, { guardrails, thresholds, rules: only(id) }), [], "-0.08px on 16px (0.005em) is ignored");
   }
+  // HP pilot (Stage 0): -0.07px on a 14px control is 0.005em; labelled correct but kept below the tolerance.
+  el.fontSizePx = 14;
+  el.role = "control";
+  el.letterSpacingPx = -0.07;
+  assert.deepEqual(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }), [], "-0.07px on a 14px control is ignored");
+  el.letterSpacingPx = -0.45;
+  assert.equal(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }).length, 1, "-0.45px on 14px is flagged");
+  el.fontSizePx = 16;
   el.letterSpacingPx = -0.16; // exactly 0.01em: still within tolerance
   assert.equal(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }).length, 0);
   el.letterSpacingPx = -0.5;

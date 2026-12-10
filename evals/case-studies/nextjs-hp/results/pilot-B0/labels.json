@@ -1,0 +1,621 @@
+{
+  "source": {
+    "run": "Stage 0 pilot (B0)",
+    "enja": "0.1.0",
+    "site": "nextjs-hp main d52f150, production build",
+    "date": "2026-12-10",
+    "labelled_by": "owner"
+  },
+  "expect_values": {
+    "reported": "0.2.x still reports this rule on at least one of these pages",
+    "absent": "0.2.x must not report this rule with this value or on this selector",
+    "not-checked": "kept as a record only"
+  },
+  "groups": [
+    {
+      "group": 1,
+      "rule": "axe:button-name",
+      "lang": "ja",
+      "observed": "critical",
+      "count": 2,
+      "pages": [
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#back-to-top",
+      "label": "false-positive",
+      "expect": "not-checked",
+      "note": "Icon button; maybe an alt attribute would help",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 2,
+      "rule": "axe:color-contrast",
+      "lang": "en",
+      "observed": "serious",
+      "count": 36,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "a[lang=\"ja\"]",
+      "label": "correct",
+      "expect": "not-checked",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 3,
+      "rule": "axe:color-contrast",
+      "lang": "ja",
+      "observed": "serious",
+      "count": 36,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "a[lang=\"en\"]",
+      "label": "correct",
+      "expect": "not-checked",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 4,
+      "rule": "axe:link-in-text-block",
+      "lang": "en",
+      "observed": "serious",
+      "count": 5,
+      "pages": [
+        "/about"
+      ],
+      "example_selector": "p:nth-child(18) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "label": "correct",
+      "expect": "not-checked",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 5,
+      "rule": "axe:link-in-text-block",
+      "lang": "ja",
+      "observed": "serious",
+      "count": 5,
+      "pages": [
+        "/about"
+      ],
+      "example_selector": "p:nth-child(18) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "label": "correct",
+      "expect": "not-checked",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 6,
+      "rule": "axe:scrollable-region-focusable",
+      "lang": "en",
+      "observed": "serious",
+      "count": 4,
+      "pages": [
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "pre:nth-child(16)",
+      "label": "correct",
+      "expect": "not-checked",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 7,
+      "rule": "axe:scrollable-region-focusable",
+      "lang": "ja",
+      "observed": "serious",
+      "count": 4,
+      "pages": [
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "pre:nth-child(16)",
+      "label": "correct",
+      "expect": "not-checked",
+      "why": "axe-core owns this rule; enja passes it through."
+    },
+    {
+      "group": 8,
+      "rule": "ja-body-leading-too-tight",
+      "lang": "ja",
+      "observed": "1.333",
+      "count": 3,
+      "pages": [
+        "/projects/fueldelivery"
+      ],
+      "example_selector": "#main-content > div > header > div:nth-of-type(1) > span:nth-of-type(1)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 9,
+      "rule": "ja-body-leading-too-tight",
+      "lang": "ja",
+      "observed": "1.429",
+      "count": 36,
+      "pages": [
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content  > section > div > div:nth-of-type(1) > nav > span:nth-of-type(1)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 10,
+      "rule": "ja-body-leading-too-tight",
+      "lang": "ja",
+      "observed": "1.5",
+      "count": 879,
+      "pages": [
+        "/about",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > section > div > div > ul > li:nth-of-type(1)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 11,
+      "rule": "ja-faux-italic",
+      "lang": "ja",
+      "observed": "italic",
+      "count": 18,
+      "pages": [
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > article > p:nth-of-type(2) > em",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 12,
+      "rule": "ja-heading-leading-too-tight",
+      "lang": "ja",
+      "observed": "1",
+      "count": 1,
+      "pages": [
+        "/about"
+      ],
+      "example_selector": "#main-content > section > h1",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 13,
+      "rule": "ja-heading-leading-too-tight",
+      "lang": "ja",
+      "observed": "1.1",
+      "count": 4,
+      "pages": [
+        "/posts",
+        "/posts/design-in-git"
+      ],
+      "example_selector": "#main-content > section > aside > div > h2",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 14,
+      "rule": "ja-heading-leading-too-tight",
+      "lang": "ja",
+      "observed": "1.111",
+      "count": 4,
+      "pages": [
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/series",
+        "/projects"
+      ],
+      "example_selector": "#main-content > section > div > div:nth-of-type(1) > h1",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 15,
+      "rule": "ja-heading-leading-too-tight",
+      "lang": "ja",
+      "observed": "1.2",
+      "count": 3,
+      "pages": [
+        "/"
+      ],
+      "example_selector": "#main-content > section > div:nth-of-type(3) > div > div:nth-of-type(1) > div > h2",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 16,
+      "rule": "ja-latin-only-font-stack",
+      "lang": "ja",
+      "observed": "__GeistMono_8a4d12, ui-monospace, SFMono-Regular, \"Roboto Mono\", Menlo, Monaco, \"Liberation Mono\", \"DejaVu Sans Mono\", \"Courier New\", monospace, \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+      "count": 1074,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "#main-content > section > span",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 17,
+      "rule": "ja-latin-only-font-stack",
+      "lang": "ja",
+      "observed": "__GeistSans_ac79ff, __GeistSans_Fallback_ac79ff, Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "count": 9,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "body > header > div > div:nth-of-type(2) > div > a:nth-of-type(2)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 18,
+      "rule": "ja-latin-only-font-stack",
+      "lang": "ja",
+      "observed": "__Newsreader_d13f9c, Newsreader, ui-serif, Georgia, \"Times New Roman\", serif",
+      "count": 9,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "body > footer > div > div > h2",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 19,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "46.368em",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > div:nth-of-type(1) > nav > span:nth-of-type(4)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 20,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "49.778em",
+      "count": 2,
+      "pages": [
+        "/posts",
+        "/posts/design-in-git"
+      ],
+      "example_selector": "#main-content > section > div > div:nth-of-type(1) > p",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 21,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "49.979em",
+      "count": 13,
+      "pages": [
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > article > figure:nth-of-type(1) > figcaption",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 22,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "53.333em",
+      "count": 1,
+      "pages": [
+        "/posts/series"
+      ],
+      "example_selector": "#main-content > div > p",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 23,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "58.667em",
+      "count": 1,
+      "pages": [
+        "/projects"
+      ],
+      "example_selector": "#main-content > div > div:nth-of-type(1) > p",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 24,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "64.667em",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > header > p:nth-of-type(2) > span",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 25,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "66.5em",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > header > p:nth-of-type(3)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 26,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "70.2em",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > article > pre:nth-of-type(3) > code > span:nth-of-type(3) > span:nth-of-type(15)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 27,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "73.647em",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery"
+      ],
+      "example_selector": "#main-content > div > header > p:nth-of-type(2) > span",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 28,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "75.429em",
+      "count": 2,
+      "pages": [
+        "/projects"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > div:nth-of-type(1) > p",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 29,
+      "rule": "ja-measure-too-long",
+      "lang": "ja",
+      "observed": "88em",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery"
+      ],
+      "example_selector": "#main-content > div > header > p:nth-of-type(3)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 30,
+      "rule": "ja-missing-strict-line-break",
+      "lang": "ja",
+      "observed": "auto",
+      "count": 1368,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "#main-content > section > span",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 31,
+      "rule": "ja-negative-tracking",
+      "lang": "ja",
+      "observed": "-0.07px",
+      "count": 13,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "body > footer > div > div > div > form > div > div > button",
+      "label": "correct",
+      "expect": "absent",
+      "why": "Correct, but within the 0.01em tracking tolerance, which is kept (owner decision 2026-12-10)."
+    },
+    {
+      "group": 32,
+      "rule": "ja-negative-tracking",
+      "lang": "ja",
+      "observed": "-0.08px",
+      "count": 2,
+      "pages": [
+        "/"
+      ],
+      "example_selector": "#main-content > section > div:nth-of-type(1) > div > a:nth-of-type(1)",
+      "label": "correct",
+      "expect": "absent",
+      "why": "Correct, but within the 0.01em tracking tolerance, which is kept (owner decision 2026-12-10)."
+    },
+    {
+      "group": 33,
+      "rule": "ja-negative-tracking",
+      "lang": "ja",
+      "observed": "-0.45px",
+      "count": 1,
+      "pages": [
+        "/projects/fueldelivery"
+      ],
+      "example_selector": "#\\:R3puufdkva\\:-trigger > span:nth-of-type(1) > span:nth-of-type(2)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 34,
+      "rule": "ja-too-many-weights",
+      "lang": "ja",
+      "observed": "400, 500, 600",
+      "count": 5,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/series",
+        "/projects"
+      ],
+      "example_selector": "#main-content > section > h1",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 35,
+      "rule": "ja-too-many-weights",
+      "lang": "ja",
+      "observed": "400, 500, 600, 700",
+      "count": 7,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "#main-content > section > div > div > p:nth-of-type(1) > strong:nth-of-type(1)",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 36,
+      "rule": "ja-too-many-weights",
+      "lang": "ja",
+      "observed": "400, 500, 700",
+      "count": 4,
+      "pages": [
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "#main-content > div > section:nth-of-type(1) > h1",
+      "label": "correct",
+      "expect": "reported"
+    },
+    {
+      "group": 37,
+      "rule": "locale-parity-drift",
+      "lang": "en",
+      "observed": "\"rgb(156, 163, 175)\"",
+      "count": 9,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "body > header > div > div:nth-of-type(2) > div > a:nth-of-type(1)",
+      "label": "false-positive",
+      "expect": "absent",
+      "note": "Active and inactive language tabs differ in color"
+    },
+    {
+      "group": 38,
+      "rule": "locale-parity-drift",
+      "lang": "ja",
+      "observed": "\"rgb(17, 24, 39)\"",
+      "count": 9,
+      "pages": [
+        "/about",
+        "/posts",
+        "/posts/design-in-git",
+        "/posts/design-in-git/i-was-reinventing-git-in-figma",
+        "/posts/series",
+        "/projects",
+        "/projects/fueldelivery",
+        "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+        "/"
+      ],
+      "example_selector": "body > header > div > div:nth-of-type(2) > div > a:nth-of-type(2)",
+      "label": "false-positive",
+      "expect": "absent",
+      "note": "Active and inactive language tabs differ in color"
+    }
+  ]
+}
