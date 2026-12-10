@@ -1,6 +1,6 @@
 {
   "name": "@jessewei/enja",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Empirically calibrated EN/JA bilingual design system benchmarks knowledge base for human designers and AI coding/design agents.",
   "publishConfig": {
     "access": "public"
