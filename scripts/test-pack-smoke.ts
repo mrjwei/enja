@@ -41,7 +41,16 @@ assert.match(sh(bin, ["--help"], app), /init\s+Scaffold/);
 sh(bin, ["init", "--yes", "--locales", "bilingual", "--surface", "web-app", "--sector", "tech", "--name", "smoke"], app);
 assert.ok(fs.existsSync(path.join(app, "project-guardrails.yaml")), "manifest written");
 assert.ok(fs.existsSync(path.join(app, "enja-layer", "DESIGN.md")), "layer written");
+assert.equal(sh(bin, ["--version"], app), JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version, "installed version matches package.json");
 assert.match(sh(bin, ["explain", "font.lineHeight.heading", "--lang", "ja"], app), /中央値/);
+
+// 3b. doctor and layer in the clean dir
+const doctor = spawnSync(bin, ["doctor", "--json"], { cwd: app, encoding: "utf8" });
+assert.ok([0, 1].includes(doctor.status ?? -1), `doctor ran (exit ${doctor.status}):\n${doctor.stderr}`);
+assert.doesNotThrow(() => JSON.parse(doctor.stdout), "doctor --json prints JSON");
+const layerOut = path.join(tmp, "layer-out");
+sh(bin, ["layer", "--manifest", "project-guardrails.yaml", "--out", layerOut], app);
+assert.ok(fs.readdirSync(layerOut).length > 0, "layer wrote files");
 
 // 4. check against served fixtures
 const server = http.createServer((req, res) => {
@@ -56,7 +65,15 @@ const check = (page: string) =>
     // async: the in-process server must keep serving while the CLI runs
     spawn(bin, ["check", `${base}/${page}`, "--lang-param", "lang", "--no-screenshots", "--manifest", "project-guardrails.yaml", "--out", path.join(tmp, `${page}.json`)], { cwd: app, stdio: "ignore" }).on("close", resolve);
   });
+const checkPages = (list: string) =>
+  new Promise<number | null>((resolve) => {
+    spawn(bin, ["check", base, "--pages", list, "--lang-param", "lang", "--no-screenshots", "--manifest", "project-guardrails.yaml", "--out", path.join(tmp, "pages.json")], { cwd: app, stdio: "ignore" }).on("close", resolve);
+  });
+fs.writeFileSync(path.join(tmp, "bad-pages.txt"), "/bad.html\n/good.html\n");
+fs.writeFileSync(path.join(tmp, "good-pages.txt"), "/good.html\n");
 try {
+  assert.equal(await checkPages(path.join(tmp, "bad-pages.txt")), 1, "check --pages with bad.html exits 1");
+  assert.equal(await checkPages(path.join(tmp, "good-pages.txt")), 0, "check --pages with good.html exits 0");
   assert.equal(await check("bad.html"), 1, "bad.html exits 1");
   assert.equal(await check("good.html"), 0, "good.html exits 0");
 } finally {
@@ -64,5 +81,5 @@ try {
 }
 
 const seconds = Math.round((Date.now() - started) / 1000);
-console.log(`PASS pack smoke: ${tgzName} installed clean, init + explain + check (bad exits 1, good exits 0) in ${seconds}s`);
+console.log(`PASS pack smoke: ${tgzName} installed clean, init + explain + doctor + layer + check/--pages (bad exits 1, good exits 0) in ${seconds}s`);
 fs.rmSync(tmp, { recursive: true, force: true });
