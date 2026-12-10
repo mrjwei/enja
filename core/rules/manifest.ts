@@ -11,6 +11,8 @@ export interface ManifestException {
   reason: string;
   owner: string;
   expires?: string;
+  /** CSS selector that scopes the exception to matching elements (and their descendants). */
+  selector?: string;
 }
 
 export interface ManifestRuleConfig {

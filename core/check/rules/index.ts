@@ -150,12 +150,29 @@ export function runPairRules(en: StyleSnapshot, ja: StyleSnapshot, options: Pair
   return options.rules.flatMap((rule) => toFindings(rule, rule.run(en, ja, ctx), options.guardrails));
 }
 
+const STATE_KEYS = ["ariaCurrent", "ariaPressed", "ariaSelected", "hreflang"] as const;
+
 /**
- * Pair EN and JA elements by key (own `data-testid`, else role + selector path).
- * Elements sharing a key pair by document order: 1st EN with 1st JA, and so on.
+ * True when a pair differs by a legitimate state (`aria-current`, `aria-pressed`, `aria-selected`,
+ * `hreflang`) or either side sits in a `data-enja-ignore` subtree. Paired rules skip such pairs.
+ */
+export function isStateDifference(en: TextElementSnapshot, ja: TextElementSnapshot): boolean {
+  if (en.state?.ignore || ja.state?.ignore) return true;
+  return STATE_KEYS.some((k) => en.state?.[k] !== ja.state?.[k]);
+}
+
+/** Pairing key: own `data-testid`, else role + the last PAIR_PATH_SEGMENTS segments of the selector path. */
+const PAIR_PATH_SEGMENTS = 4;
+const pairKey = (e: TextElementSnapshot): string =>
+  e.testId ? `t:${e.testId}` : `r:${e.role}|${e.selector.split(" > ").slice(-PAIR_PATH_SEGMENTS).join(" > ")}`;
+
+/**
+ * Pair EN and JA elements by key (own `data-testid`, else role + the tail of the selector path, so an
+ * extra wrapper in one template does not break pairing). Elements sharing a key pair by document
+ * order: 1st EN with 1st JA, and so on. Pairs that differ by a legitimate state are dropped.
  */
 export function pairElements(en: StyleSnapshot, ja: StyleSnapshot): Array<[TextElementSnapshot, TextElementSnapshot]> {
-  const keyOf = (e: TextElementSnapshot) => (e.testId ? `t:${e.testId}` : `r:${e.role}|${e.selector}`);
+  const keyOf = pairKey;
   const index = new Map<string, TextElementSnapshot[]>();
   for (const e of en.elements) {
     const list = index.get(keyOf(e));
@@ -170,7 +187,7 @@ export function pairElements(en: StyleSnapshot, ja: StyleSnapshot): Array<[TextE
     const e = index.get(k)?.[n];
     if (e) {
       used.set(k, n + 1);
-      pairs.push([e, j]);
+      if (!isStateDifference(e, j)) pairs.push([e, j]);
     }
   }
   return pairs;

@@ -19,6 +19,8 @@ Each decision is a possible follow-up commit.
 
 ## Decision 1: how selectors are used to pair EN and JA elements
 
+> **Settled in P7-10 (#157): option B.** `pairElements` now keys unlabelled elements on `role` plus the last four segments of the selector path, and pairs elements that share a key by document order. The snapshot keeps the full unique selector for reports; no schema change was needed. An extra wrapper `div` in one template no longer breaks pairing. Option C (a warning for unpaired elements) is not done and can follow. Record kept here so the open decision is closed; the text below is the original analysis.
+
 **Where:** `core/check/collect.ts` (`selectorOf`), `core/check/rules/index.ts` (`pairElements`, `keyOf`).
 
 **What happens now:** An element without its own `data-testid` is paired on `role + selector`. The selector is now a full path from `body`, for example `body > main > table > tbody > tr:nth-of-type(2) > td:nth-of-type(2)`. It stops early only at an id that is unique on the page. Before the fix it stopped after 4 levels.

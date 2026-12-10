@@ -47,6 +47,20 @@ export function collectStyleSnapshot(): StyleSnapshot {
     }
     return parts.join(" > ");
   };
+  /** State attributes that may differ by locale; omitted when the element has none. */
+  const stateOf = (el: Element): { state?: NonNullable<StyleSnapshot["elements"][number]["state"]> } => {
+    const state: NonNullable<StyleSnapshot["elements"][number]["state"]> = {};
+    const ac = el.getAttribute("aria-current");
+    if (ac !== null) state.ariaCurrent = ac;
+    const ap = el.getAttribute("aria-pressed");
+    if (ap !== null) state.ariaPressed = ap;
+    const as = el.getAttribute("aria-selected");
+    if (as !== null) state.ariaSelected = as;
+    const hl = el.getAttribute("hreflang");
+    if (hl !== null) state.hreflang = hl;
+    if (el.closest("[data-enja-ignore]")) state.ignore = true;
+    return Object.keys(state).length ? { state } : {};
+  };
   const ownText = (el: Element): string => {
     let t = "";
     el.childNodes.forEach((n) => {
@@ -147,6 +161,7 @@ export function collectStyleSnapshot(): StyleSnapshot {
       lang: el.closest("[lang]")?.getAttribute("lang") ?? "",
       role: roleOf(el),
       testId: el.getAttribute("data-testid") ?? undefined,
+      ...stateOf(el),
       paint: {
         color: cs.color,
         backgroundColor: cs.backgroundColor,
