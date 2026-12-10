@@ -6,7 +6,7 @@
 
 **Make your design system read right in Japanese, and keep it one system in both languages.**
 
-`enja` takes the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Colour, radius and spacing stay yours. Then it checks the rendered page in English and Japanese and tells you what drifted.
+`enja` takes the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Your own tokens stay as they are: colour, radius and spacing pass through unchanged, and only script-dependent values get a `:lang(ja)` override: the Japanese font stack, plus line height, tracking and heading size calibrated from your values. Choices that touch the brand, such as font weights, are listed as `review` proposals and never applied. Then it checks the rendered page in English and Japanese and tells you what drifted.
 
 ### Before / after
 
@@ -132,7 +132,9 @@ npx @jessewei/enja explain ja-heading-leading-too-tight
 
 Your project works best with enja when it meets the six standards in [`docs/CONTRACT.md`](./docs/CONTRACT.md): one token source, resolvable brand roles, tokenised script-dependent type values, declared `lang`, a URL rule for EN/JA pairs, and marked locale-dependent state.
 
-`check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI (it builds the CLI from the action's own checkout, so the `uses:` ref pins the version). The package is not on npm yet: in a clone of this repo run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`), or `npm pack` and install the tarball.
+`check` writes `enja-report.json` and `enja-report.html` and exits 1 when any `must` finding is reported; use the [`action.yml`](./action.yml) GitHub Action to run it in CI (it builds the CLI from the action's own checkout, so the `uses:` ref pins the version). In a clone of this repo, run the same commands as `npm run enja -- <command> ...` (for example `npm run enja -- init --dir ../my-app`).
+
+**Already have a design system?** Run `doctor`, map `brand.roles` in `project-guardrails.yaml`, run `layer`, import `enja-layer/tokens.css` after your own tokens, then `check` and `explain`. The step-by-step path is in [`SKILL.md`](./SKILL.md). If your token source is a `DESIGN.md`, it must start with a YAML front-matter block (`---` on the first line); a file without one is not detected as a token source. The full list of requirements is in [`docs/CONTRACT.md`](./docs/CONTRACT.md).
 
 Also in [`templates/`](./templates/): [`stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json) (raw hex outside token files and `word-break: break-all` only) and [`playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts) (`@axe-core/playwright` WCAG 2.2 AA; pair with manual keyboard, IME and screen-reader testing). The agent workflow is in [`SKILL.md`](./SKILL.md) and [`docs/agent-reference.md`](./docs/agent-reference.md).
 
