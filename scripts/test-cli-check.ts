@@ -181,6 +181,7 @@ try {
     assert.equal(site.summary.total, total("total"));
     assert.equal(site.summary.failing, site.results.filter((r: any) => r.summary.must > 0).length);
     assert.ok(site.results.every((r: any) => r.summary.total === r.findings.filter((f: any) => !f.waived).length), "each result's total matches its findings");
+    assert.ok(site.results.every((r: any) => r.elements?.ja && r.elements.ja.ja > 0), "each site result carries per-locale element counts");
     assert.equal(site.results.find((r: any) => r.page === "/good.html").summary.total, 0, "good page is clean at both viewports");
     assert.ok(site.results.find((r: any) => r.page === "/bad.html" && r.viewport === "390x844").summary.must > 0);
     const siteHtml = fs.readFileSync(path.join(tmp, "site.html"), "utf8");

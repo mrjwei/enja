@@ -65,6 +65,7 @@ export async function runSite(options: SiteOptions): Promise<Array<{ entry: Site
           mode: result.mode,
           locales: result.locales,
           summary: result.summary,
+          elements: result.elements,
           findings: result.findings,
           manual: result.manual,
           ...(result.advisory ? { advisory: result.advisory } : {}),

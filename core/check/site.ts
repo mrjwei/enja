@@ -64,7 +64,9 @@ export interface SiteEntry {
   jaUrl?: string;
   mode: string;
   locales: Array<"en" | "ja">;
-  summary: { must: number; should: number; may: number; total: number };
+  summary: { must: number; should: number; may: number; total: number; per_100_ja?: number | null };
+  /** Element counts per locale: the denominators for per-100-JA-element rates. */
+  elements?: Partial<Record<"en" | "ja", { total: number; ja: number; ja_text: number }>>;
   findings: Finding[];
   manual: unknown[];
   /** Judge verdicts (`--judge`); advisory only, never counted. */
