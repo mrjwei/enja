@@ -11,6 +11,22 @@ Use for UI work that ships in English, Japanese, or both. Load only what the ste
 
 ## Workflow
 
+Pick the path first: an **existing design system** (tokens already in the repo) follows the next section; a **new project** follows steps 1-4 below.
+
+## Existing system: keep the brand
+```bash
+npx @jessewei/enja doctor                                  # 1. contract check; each failure names its fix
+# 2. map brand.roles in project-guardrails.yaml (primary, primary-hover, text, surface, font-latin, font-ja)
+npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer --binding-report   # 3.
+npx @jessewei/enja check <url> --lang-param lang --manifest project-guardrails.yaml            # 4. repeat per key page
+npx @jessewei/enja explain ja-heading-leading-too-tight    # 5. evidence for every override
+```
+- 1: if no token source is found, run `init` (step 1 below). A `DESIGN.md` token source must start with a YAML front-matter block (`---`), or it is not detected.
+- 2: declare roles for unconventional token names; never guess which blue is the brand. See [`docs/CONTRACT.md`](./docs/CONTRACT.md).
+- 3: import `enja-layer/tokens.css` (or `theme.css` for Tailwind v4) after your own tokens. Your tokens stay as they are; only script-dependent values get a `:lang(ja)` override, and `review` items are proposals you decide on.
+- 4: re-run until no `must` findings (exit 0); waive only through `exceptions[]`.
+- 5: quote the output when justifying a value.
+
 ### 1. Start: `init` or `layer`
 ```bash
 npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech

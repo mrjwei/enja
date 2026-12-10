@@ -6,7 +6,7 @@
 
 **あなたのデザインシステムを日本語でも読みやすくし、日英で「ひとつのシステム」のまま保つ。**
 
-`enja` は、いま使っているトークン（Tailwind v4 の `@theme`、DTCG の JSON、CSS 変数、`DESIGN.md`）に日本語レイヤーを足します。変えるのは文字体系に依存する部分だけです。書体、行間、字間、禁則処理がそれにあたります。色、角丸、余白はそのままです。そのうえで、描画したページを日英で検査し、ずれた箇所を知らせます。
+`enja` は、いま使っているトークン（Tailwind v4 の `@theme`、DTCG の JSON、CSS 変数、`DESIGN.md`）に日本語レイヤーを足します。変えるのは文字体系に依存する部分だけです。書体、行間、字間、禁則処理がそれにあたります。手元のトークンはそのまま使います。色、角丸、余白は変えず、文字体系に依存する値（行間、字間、見出しサイズ）だけに、あなたの値から補正した `:lang(ja)` の上書きを足します。フォントウェイトのようにブランドに関わる選択は `review` の提案として一覧にするだけで、適用しません。そのうえで、描画したページを日英で検査し、ずれた箇所を知らせます。
 
 ### Before / After
 
@@ -127,7 +127,9 @@ npx @jessewei/enja explain ja-heading-leading-too-tight
 
 プロジェクトが [`docs/CONTRACT.md`](./docs/CONTRACT.md) の6つの基準（トークンソースを1つに、ブランドロールの解決、文字種依存の値のトークン化、`lang` の宣言、EN/JA の URL 対応ルール、ロケールで変わる状態のマーク）を満たすと、enja は最も正確に動作します（契約文書は英語版のみ）。
 
-`check` は `enja-report.json` と `enja-report.html` を出力し、`must` の指摘が1件でもあれば終了コード1で終わります。CI で使う場合は [`action.yml`](./action.yml) の GitHub Action を利用してください（CLI は Action 自身のチェックアウトからビルドされるため、`uses:` で指定した ref がそのままバージョンになります）。パッケージはまだ npm に公開していないため、このリポジトリを clone した環境では同じコマンドを `npm run enja -- <コマンド> ...`（例：`npm run enja -- init --dir ../my-app`）で実行するか、`npm pack` で作った tarball をインストールします。
+`check` は `enja-report.json` と `enja-report.html` を出力し、`must` の指摘が1件でもあれば終了コード1で終わります。CI で使う場合は [`action.yml`](./action.yml) の GitHub Action を利用してください（CLI は Action 自身のチェックアウトからビルドされるため、`uses:` で指定した ref がそのままバージョンになります）。このリポジトリを clone した環境では、同じコマンドを `npm run enja -- <コマンド> ...`（例：`npm run enja -- init --dir ../my-app`）で実行できます。
+
+**すでにデザインシステムがある場合：** `doctor` を実行し、`project-guardrails.yaml` の `brand.roles` を対応づけ、`layer` を実行して、自分のトークンのあとに `enja-layer/tokens.css` を読み込みます。そのうえで `check` と `explain` を実行します。手順は [`SKILL.md`](./SKILL.md) にあります。トークンの出所が `DESIGN.md` の場合、先頭行が `---` で始まる YAML フロントマターが必須です。ない場合はトークンソースとして検出されません。要件の全体は [`docs/CONTRACT.md`](./docs/CONTRACT.md)（英語版のみ）を参照してください。
 
 [`templates/`](./templates/) には [`stylelint-cjk-guardrails.json`](./templates/stylelint-cjk-guardrails.json)（生hex直書きと `word-break: break-all` のみを検査）と [`playwright-a11y.spec.ts`](./templates/playwright-a11y.spec.ts)（`@axe-core/playwright` による WCAG 2.2 AA 監査。手動のキーボード・IME・スクリーンリーダー検証と併用）もあります。エージェント向けの手順は [`SKILL.md`](./SKILL.md) と [`docs/agent-reference.md`](./docs/agent-reference.md) にあります。
 
