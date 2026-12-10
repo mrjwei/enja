@@ -65,11 +65,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const oi = args.indexOf("--out");
   const outFile = oi >= 0 ? args.splice(oi, 2)[1] : undefined;
+  if (oi >= 0 && !outFile) { console.error("--out needs a file path"); process.exit(2); }
   const dir = args[0] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "results");
   const runs: Runs = {};
   for (const c of CONDITIONS) {
     const f = path.join(dir, `${c}.json`);
-    if (fs.existsSync(f)) runs[c] = JSON.parse(fs.readFileSync(f, "utf8")).results;
+    if (!fs.existsSync(f)) continue;
+    const entries: Entry[] = JSON.parse(fs.readFileSync(f, "utf8")).results;
+    // Site entries carry `elements` only from releases after 0.2.0; without it every rate would silently read as "–".
+    const missing = entries.filter((e) => !e.elements);
+    if (missing.length) { console.error(`${f}: ${missing.length} result(s) have no "elements" counts; rerun with an enja release that writes them (after 0.2.0)`); process.exit(2); }
+    runs[c] = entries;
   }
   if (!Object.keys(runs).length) { console.error(`No B0/A/B .json results in ${dir}`); process.exit(2); }
   const md = summarise(runs);
