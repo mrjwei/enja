@@ -1,0 +1,7 @@
+# English paths of the bilingual HP pages under test. One per line; JA URLs come from --ja-pattern.
+# Owner input: replace with the real page list before the runs.
+/
+/about
+/services
+/blog
+/contact
