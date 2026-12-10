@@ -31,13 +31,14 @@ enja 0.1.0, one EN/JA pair at a time with `--a11y`, against the HP's `main` (d52
 - `-0.07px` and `-0.08px` tracking on JA controls is labelled correct, but sits inside the 0.01em tolerance, which the owner chose to keep. Those groups are expected `absent`.
 - `check-labels.ts` checks a 0.2.x report against `labels.json`. A single-viewport 0.2.1 run over `pages.txt` matched 31 of 31 checked groups. `scripts/test-case-study.ts` tests the check itself in CI.
 
-### Trial decisions (owner, 2026-12-10, before any B0/A/B run)
+### Trial decisions (owner, 2026-12-10)
 
 - **Success threshold.** B succeeds only if all three hold, using the mean of the three runs per condition:
   1. at least 60% fewer JA must findings per 100 JA elements in B than in A, counting enja's typography rules and axe together;
   2. no increase in parity findings or EN findings in B compared with A;
   3. blind raters prefer B in at least 60% of A-vs-B pairs.
 - **Runs per condition:** three. Each A and B run is its own fresh agent session.
+- **Time limit:** 60 minutes per A or B run, the same for both conditions. Set by the owner on 2026-12-10, after B0 and once A had already started, so unlike the other decisions it was not fixed before every run.
 - **H2:** the old hand-tuned `:lang(ja)` block is removed in both A and B, to isolate enja's effect.
 - **Heading weight:** Linework UI's 500.
 - **Manifest:** surface `marketing`, sector `tech`.
