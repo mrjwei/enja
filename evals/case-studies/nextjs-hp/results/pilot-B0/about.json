@@ -1,0 +1,877 @@
+{
+  "url": "http://localhost:3000/about",
+  "mode": "ja-url",
+  "locales": [
+    "en",
+    "ja"
+  ],
+  "summary": {
+    "must": 86,
+    "should": 0,
+    "may": 0,
+    "total": 86
+  },
+  "findings": [
+    {
+      "ruleId": "ja-latin-only-font-stack",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "body > header > div > div:nth-of-type(2) > div > a:nth-of-type(2)",
+      "lang": "ja",
+      "message": "No Japanese family in the font stack; the browser falls back to an arbitrary CJK font.",
+      "observed": "__GeistSans_ac79ff, __GeistSans_Fallback_ac79ff, Geist, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "expected": "a Japanese family such as Noto Sans JP"
+    },
+    {
+      "ruleId": "ja-negative-tracking",
+      "guardrailId": "cjk-heading-leading-and-zero-negative-tracking",
+      "severity": "must",
+      "selector": "body > footer > div > div > div > form > div > div > button",
+      "lang": "ja",
+      "message": "Negative letter-spacing on Japanese body or control text.",
+      "observed": "-0.07px",
+      "expected": ">= 0"
+    },
+    {
+      "ruleId": "ja-heading-leading-too-tight",
+      "guardrailId": "cjk-heading-leading-and-zero-negative-tracking",
+      "severity": "must",
+      "selector": "#main-content > section > h1",
+      "lang": "ja",
+      "message": "Japanese heading line-height is tighter than the JA floor.",
+      "observed": 1,
+      "expected": 1.3
+    },
+    {
+      "ruleId": "ja-body-leading-too-tight",
+      "guardrailId": "readable-measure-and-body-line-height",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(1)",
+      "lang": "ja",
+      "message": "Japanese prose line-height is tighter than the JA body floor.",
+      "observed": 1.5,
+      "expected": 1.6
+    },
+    {
+      "ruleId": "ja-body-leading-too-tight",
+      "guardrailId": "readable-measure-and-body-line-height",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(2)",
+      "lang": "ja",
+      "message": "Japanese prose line-height is tighter than the JA body floor.",
+      "observed": 1.5,
+      "expected": 1.6
+    },
+    {
+      "ruleId": "ja-body-leading-too-tight",
+      "guardrailId": "readable-measure-and-body-line-height",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(3)",
+      "lang": "ja",
+      "message": "Japanese prose line-height is tighter than the JA body floor.",
+      "observed": 1.5,
+      "expected": 1.6
+    },
+    {
+      "ruleId": "ja-body-leading-too-tight",
+      "guardrailId": "readable-measure-and-body-line-height",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(4)",
+      "lang": "ja",
+      "message": "Japanese prose line-height is tighter than the JA body floor.",
+      "observed": 1.5,
+      "expected": 1.6
+    },
+    {
+      "ruleId": "ja-body-leading-too-tight",
+      "guardrailId": "readable-measure-and-body-line-height",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(5)",
+      "lang": "ja",
+      "message": "Japanese prose line-height is tighter than the JA body floor.",
+      "observed": 1.5,
+      "expected": 1.6
+    },
+    {
+      "ruleId": "ja-too-many-weights",
+      "guardrailId": "cjk-two-weight-ceiling-and-no-faux-italic",
+      "severity": "must",
+      "selector": "#main-content > section > h1",
+      "lang": "ja",
+      "message": "Japanese text uses more than 2 distinct font weights.",
+      "observed": "400, 500, 600",
+      "expected": "<= 2 weights"
+    },
+    {
+      "ruleId": "ja-too-many-weights",
+      "guardrailId": "cjk-two-weight-ceiling-and-no-faux-italic",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(1) > strong:nth-of-type(1)",
+      "lang": "ja",
+      "message": "Japanese text uses more than 2 distinct font weights.",
+      "observed": "400, 500, 600, 700",
+      "expected": "<= 2 weights"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > span",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > h1",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(1)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(1) > strong:nth-of-type(1)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(1) > strong:nth-of-type(2)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(2)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(2) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > h2:nth-of-type(1)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(3)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(3) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(4)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(4) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(5)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(5) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(6)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(6) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > h2:nth-of-type(2)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(7)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(7) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(8)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(8) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(9)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(9) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(10)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(10) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(11)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(11) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > h2:nth-of-type(3)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(12)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(12) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(13)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(13) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(14)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(14) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(15)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(15) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(16)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(16) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > h2:nth-of-type(4)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(17)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(17) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(18)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(18) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(19)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(19) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(20)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(20) > strong",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > h2:nth-of-type(5)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(1)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(2)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(3)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(4)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > ul > li:nth-of-type(5)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > h2:nth-of-type(6)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(21)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > div > div > p:nth-of-type(22)",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "body > footer > div > div > h2",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-missing-strict-line-break",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "body > footer > div > p",
+      "lang": "ja",
+      "message": "Japanese text does not set line-break: strict.",
+      "observed": "auto",
+      "expected": "strict"
+    },
+    {
+      "ruleId": "ja-latin-only-font-stack",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "#main-content > section > span",
+      "lang": "ja",
+      "message": "No Japanese family in the font stack; the browser falls back to an arbitrary CJK font.",
+      "observed": "__GeistMono_8a4d12, ui-monospace, SFMono-Regular, \"Roboto Mono\", Menlo, Monaco, \"Liberation Mono\", \"DejaVu Sans Mono\", \"Courier New\", monospace, \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+      "expected": "a Japanese family such as Noto Sans JP"
+    },
+    {
+      "ruleId": "ja-latin-only-font-stack",
+      "guardrailId": "cjk-kinsoku-line-breaking-and-scoped-palt",
+      "severity": "must",
+      "selector": "body > footer > div > div > h2",
+      "lang": "ja",
+      "message": "No Japanese family in the font stack; the browser falls back to an arbitrary CJK font.",
+      "observed": "__Newsreader_d13f9c, Newsreader, ui-serif, Georgia, \"Times New Roman\", serif",
+      "expected": "a Japanese family such as Noto Sans JP"
+    },
+    {
+      "ruleId": "locale-parity-drift",
+      "guardrailId": "token-only-color-declarations",
+      "severity": "must",
+      "selector": "body > header > div > div:nth-of-type(2) > div > a:nth-of-type(1)",
+      "lang": "en",
+      "message": "color differs between locales for a property that must stay invariant.",
+      "observed": "\"rgb(156, 163, 175)\"",
+      "expected": "\"rgb(17, 24, 39)\""
+    },
+    {
+      "ruleId": "locale-parity-drift",
+      "guardrailId": "token-only-color-declarations",
+      "severity": "must",
+      "selector": "body > header > div > div:nth-of-type(2) > div > a:nth-of-type(2)",
+      "lang": "ja",
+      "message": "color differs between locales for a property that must stay invariant.",
+      "observed": "\"rgb(17, 24, 39)\"",
+      "expected": "\"rgb(156, 163, 175)\""
+    },
+    {
+      "ruleId": "axe:color-contrast",
+      "guardrailId": "enforce-wcag-contrast-floors",
+      "severity": "must",
+      "selector": "a[lang=\"ja\"]",
+      "lang": "en",
+      "message": "Elements must meet minimum color contrast ratio thresholds",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright"
+    },
+    {
+      "ruleId": "axe:color-contrast",
+      "guardrailId": "enforce-wcag-contrast-floors",
+      "severity": "must",
+      "selector": ".mt-8",
+      "lang": "en",
+      "message": "Elements must meet minimum color contrast ratio thresholds",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "p:nth-child(18) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "en",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "p:nth-child(19) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "en",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "li:nth-child(1) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "en",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "li:nth-child(2) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "en",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "li:nth-child(3) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "en",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:color-contrast",
+      "guardrailId": "enforce-wcag-contrast-floors",
+      "severity": "must",
+      "selector": "a[lang=\"en\"]",
+      "lang": "ja",
+      "message": "Elements must meet minimum color contrast ratio thresholds",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright"
+    },
+    {
+      "ruleId": "axe:color-contrast",
+      "guardrailId": "enforce-wcag-contrast-floors",
+      "severity": "must",
+      "selector": ".mt-8",
+      "lang": "ja",
+      "message": "Elements must meet minimum color contrast ratio thresholds",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "p:nth-child(18) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "ja",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "p:nth-child(19) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "ja",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "li:nth-child(1) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "ja",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "li:nth-child(2) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "ja",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    },
+    {
+      "ruleId": "axe:link-in-text-block",
+      "guardrailId": "never-convey-state-by-color-alone",
+      "severity": "must",
+      "selector": "li:nth-child(3) > .text-\\[var\\(--color-brand-text\\)\\].hover\\:underline",
+      "lang": "ja",
+      "message": "Links must be distinguishable without relying on color",
+      "observed": "serious",
+      "expected": "https://dequeuniversity.com/rules/axe/4.14/link-in-text-block?application=playwright"
+    }
+  ],
+  "manual": []
+}

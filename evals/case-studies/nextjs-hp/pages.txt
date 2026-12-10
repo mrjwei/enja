@@ -2,6 +2,10 @@
 # Owner input: replace with the real page list before the runs.
 /
 /about
-/services
-/blog
-/contact
+/projects
+/projects/fueldelivery
+/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline
+/posts
+/posts/series
+/posts/design-in-git
+/posts/design-in-git/i-was-reinventing-git-in-figma
