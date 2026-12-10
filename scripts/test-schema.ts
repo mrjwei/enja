@@ -23,6 +23,7 @@ import {
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 import { parseMasterWorkbook, validateAgainstSchemaAndLocales } from "./import-master.js";
 import { calibrateJaToEn, JA_ONLY_REQUIREMENTS_RELAXED_FOR_EN } from "../core/calibrate/ja-to-en.js";
+import { emitFigmaVariables } from "../core/emitters/figma-variables.js";
 import { calibrateEnToJa } from "../core/calibrate/en-to-ja.js";
 import type { LocaleLayer } from "../core/model/locale-layer.js";
 import { findParityViolations } from "../core/model/layer-parity.js";
@@ -359,6 +360,46 @@ async function runTests() {
     "brand colors normalize to lowercase hex"
   );
 
+  const withContractFields = normalizeProjectManifest({
+    ...validProjectMinimal,
+    brand: {
+      tokens_path: "design/tokens.json",
+      tokens_format: "dtcg",
+      roles: {
+        primary: "color-light.solid.9",
+        "primary-hover": "color-light.solid.10",
+        text: "color-light.text.1",
+        surface: "color-light.surface.1",
+        "font-latin": "fontFamily.sans",
+        "font-ja": "fontFamily.sans-ja",
+      },
+    },
+    locales: { routes: { kind: "path-prefix", ja: "/ja" } },
+    exceptions: [
+      {
+        rule_id: "ja-form-postal-code-autofill",
+        reason: "Postal code lookup is handled by a vendor widget on this form.",
+        owner: "design-systems-team",
+        selector: "#checkout .vendor-widget",
+      },
+    ],
+  });
+  assert.equal(
+    validateProjectManifest(withContractFields),
+    true,
+    JSON.stringify(validateProjectManifest.errors)
+  );
+  for (const routes of [
+    { kind: "query", ja: "lang" },
+    { kind: "subdomain", ja: "ja" },
+  ]) {
+    assert.equal(
+      validateProjectManifest({ ...validProjectMinimal, locales: { routes } }),
+      true,
+      `locales.routes ${routes.kind} must validate`
+    );
+  }
+
   const validProjectWithDateObj = normalizeProjectManifest({
     ...validProjectMinimal,
     pinned_guardrails: ["avoid-raw-color-hex"],
@@ -527,6 +568,61 @@ async function runTests() {
       },
     },
     {
+      label: "brand.roles with unknown role",
+      mutate: (o) => {
+        o.brand = { roles: { accent: "color.accent" } };
+      },
+    },
+    {
+      label: "brand.roles value that is not a token path",
+      mutate: (o) => {
+        o.brand = { roles: { primary: "color light/solid" } };
+      },
+    },
+    {
+      label: "brand.roles value of the wrong type",
+      mutate: (o) => {
+        o.brand = { roles: { primary: ["color.primary"] } };
+      },
+    },
+    {
+      label: "locales.routes with unknown kind",
+      mutate: (o) => {
+        o.locales = { routes: { kind: "cookie", ja: "ja" } };
+      },
+    },
+    {
+      label: "locales.routes missing ja",
+      mutate: (o) => {
+        o.locales = { routes: { kind: "path-prefix" } };
+      },
+    },
+    {
+      label: "locales.routes missing kind",
+      mutate: (o) => {
+        o.locales = { routes: { ja: "/ja" } };
+      },
+    },
+    {
+      label: "locales with unknown key",
+      mutate: (o) => {
+        o.locales = { default: "en" };
+      },
+    },
+    {
+      label: "exception with empty selector",
+      mutate: (o) => {
+        o.exceptions = [
+          {
+            guardrail_id: "avoid-raw-color-hex",
+            reason: "Temporary waiver for legacy data visualization widget.",
+            owner: "platform-team",
+            selector: "",
+          },
+        ];
+      },
+    },
+    {
       label: "brand with unknown key",
       mutate: (o) => {
         o.brand = { logo: "logo.svg" };
@@ -602,8 +698,8 @@ async function runTests() {
   );
   assert.equal(
     localeCheck.totalSlugsChecked,
-    90,
-    `Expected 90 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
+    99,
+    `Expected 99 total locale slugs checked, got ${localeCheck.totalSlugsChecked}`
   );
   console.log(
     `PASS [10/21] locales/ja.json covers 100% of benchmark + guardrail enums + empirical sectors (${localeCheck.totalSlugsChecked} slugs)`
@@ -1081,11 +1177,17 @@ async function runTests() {
   const figmaDir = path.join(ROOT, "tests", "golden", "brand-export", "figma-variables");
   const figmaBase = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.base.json"), "utf8"));
   const figmaJa = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.ja.json"), "utf8"));
-  assert.equal(figmaBase.font.lineHeight, undefined, "unitless line-heights removed for Figma");
   assert.equal(figmaBase.typography, undefined, "composite typography removed for Figma");
-  assert.equal(figmaBase.font.lineHeightPx.heading.$value.value, Math.round(32 * 1.16));
-  assert.equal(figmaJa.font.lineHeightPx.heading.$value.value, Math.round(28 * 1.4));
-  assert.equal(figmaJa.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
+  // A project's own tokens have no composite styles: their unitless line-heights stay as numbers, the ja mode differs.
+  assert.equal(figmaBase.font.lineHeight["headline-lg"].$value, 1.25);
+  assert.equal(figmaJa.font.lineHeight["headline-lg"].$value, 1.35);
+  assert.equal(figmaBase.font.lineHeightPx, undefined);
+  // The starter set computes pixel line-heights: round(size * lh) per locale, no unitless line-heights remain.
+  const starterFigma = emitFigmaVariables(buildDtcgTokens(loaded.manifest, loaded.priors));
+  assert.equal(starterFigma.base.font.lineHeight, undefined, "unitless line-heights removed for Figma");
+  assert.equal(starterFigma.base.font.lineHeightPx.heading.$value.value, Math.round(32 * 1.16));
+  assert.equal(starterFigma.ja.font.lineHeightPx.heading.$value.value, Math.round(28 * 1.4));
+  assert.equal(starterFigma.ja.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
   assert.ok(fs.existsSync(path.join(figmaDir, "FIGMA.md")));
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 

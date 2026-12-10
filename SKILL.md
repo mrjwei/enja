@@ -51,6 +51,7 @@ Never load all benchmarks or guardrails. Query indices first, then read 2–5 ca
 - Priors describe public marketing/web CSS, not authenticated product apps; do not conflate them.
 
 ## Rules
+- Projects meet the six standards in [`docs/CONTRACT.md`](./docs/CONTRACT.md); `npx @jessewei/enja doctor [--url <page>]` checks them and names each fix; declare `brand.roles` and `locales.routes` in the manifest when token names or URLs are unconventional.
 - Waivers go in `project-guardrails.yaml` under `exceptions[]` (`guardrail_id` or `rule_id`, `reason`, `owner`, optional `expires`); never ignore a finding silently.
 - Automated checks catch a subset of accessibility defects; still test keyboard, IME, 320px/200% zoom and a screen reader.
 - Clean-room writing only: original text from open standards (WCAG 2.2, DTCG 2025.10, WAI-ARIA APG, JLReq). Never copy proprietary books, paid kits or third-party `DESIGN.md`.

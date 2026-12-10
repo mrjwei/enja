@@ -1,0 +1,16 @@
+project_name: "Hinode"
+locale_mode: "bilingual-en-ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+brand:
+  tokens_path: "tokens.json"
+  tokens_format: "dtcg"
+  roles:
+    primary: "color-light.solid.9"
+    primary-hover: "color-light.solid.10"
+    text: "color-light.text.1"
+    surface: "color-light.surface.1"
+    font-latin: "fontFamily.sans"
+    font-ja: "fontFamily.sans-ja"

@@ -1,0 +1,9 @@
+project_name: "Mixed Stack"
+locale_mode: "bilingual-en-ja"
+surface_scope: "web-app"
+empirical_sector: "tech"
+required_guardrail_categories:
+  - "typography-and-cjk"
+brand:
+  tokens_path: "tokens.css"
+  tokens_format: "css-vars"

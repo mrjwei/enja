@@ -105,7 +105,7 @@ try {
         assert.equal(f.content, fs.readFileSync(path.join(outDir, f.filename), "utf8"), `${c.name} ${locale_mode}: ${f.filename} is byte-equal to enja layer`);
       }
       assert.ok(result.tokenSet.tokens.length > 0, `${c.name}: tokenSet populated`);
-      assert.ok(result.overrides.length >= 5, `${c.name}: overrides from the LocaleLayer`);
+      assert.ok(result.overrides.length >= 1, `${c.name}: overrides from the project calibration`);
       for (const o of result.overrides) assert.ok(o.path && o.class && o.evidence && "base_value" in o && "target_value" in o);
     }
   }
@@ -122,9 +122,10 @@ try {
   assert.doesNotMatch(before, /:lang\(ja\)/, "Before has no JA layer");
   // The real emitter writes two bare :lang(ja) rules; the last value of each JA override must win in After.
   const lastValue = (out: string, prop: string) => [...out.matchAll(new RegExp(`${prop}:\\s*([^;]+);`, "g"))].pop()?.[1];
-  assert.equal(lastValue(after, "--font-size-heading"), "28px", "After keeps the JA heading size");
+  assert.equal(lastValue(after, "--font-line-height-heading"), "1.4", "After keeps the JA heading leading (prior, since the project defines none)");
   assert.equal(lastValue(after, "line-break"), "strict", "After keeps the JA utility rules");
-  assert.match(before, /--font-size-heading: 32px/);
+  assert.match(before, /--font-line-height-heading: 1\.16;/);
+  assert.match(before, /--font-line-height-body: 1\.6;/, "the project's own body leading is untouched");
   for (const out of [after, before]) {
     // Every rule header is the line that ends with "{"; declarations never do.
     for (const line of out.split("\n").filter((l) => l.endsWith("{"))) assert.ok(line.startsWith(".s"), `unscoped selector: ${line}`);

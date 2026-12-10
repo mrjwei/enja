@@ -19,6 +19,8 @@ export const jaBreakAll: Rule = {
 
 export const jaMissingStrictLineBreak: Rule = {
   id: "ja-missing-strict-line-break",
+  // The guardrail wording is "should"; the card's must covers the rules that break text outright.
+  severity: "should",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",
   description: "JA headings and prose should set line-break: strict.",
   inherits: "lineBreak",
@@ -95,6 +97,9 @@ const JA_FAMILY = new RegExp(
     "^ricty",
     "^vl ?p?gothic",
     "^源ノ",
+    "^ibm plex sans (jp|japanese)",
+    "(^| )jp$",
+    "japanese$",
     "^游",
   ].join("|"),
   "i",
@@ -105,6 +110,7 @@ export const hasJapaneseFamily = (families: readonly string[]): boolean => famil
 
 export const jaLatinOnlyFontStack: Rule = {
   id: "ja-latin-only-font-stack",
+  severity: "must",
   guardrailId: "cjk-kinsoku-line-breaking-and-scoped-palt",
   description: "JA text needs a Japanese family in its font stack.",
   inherits: "fontFamily",

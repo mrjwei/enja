@@ -1,0 +1,8 @@
+/* Synthetic: a mixed Latin + Japanese stack and a brand-named colour. */
+:root {
+  --color-brand: #0b7a75;
+  --color-brand-hover: #09645f;
+  --font-sans: "Inter", "IBM Plex Sans JP", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-size-body: 16px;
+}

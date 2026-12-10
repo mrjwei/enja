@@ -11,7 +11,9 @@ import {
   type DetectedTokens,
   type InitAnswers,
 } from "../core/init/manifest.js";
-import { exportStarter } from "./layer.js";
+import { JA_FONT_STACK, LATIN_FONT_STACK } from "../core/calibrate/en-to-ja.js";
+import { resolveBrand, unresolvedPrimaryMessage } from "../core/brand/resolve-brand.js";
+import { exportStarter, loadBrandTokenSet } from "./layer.js";
 
 const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", "out", "coverage", ".turbo"]);
 const MAX_DEPTH = 3;
@@ -207,6 +209,24 @@ export async function initMain(argv: string[]): Promise<number> {
   yaml.load(text); // sanity: must round-trip
   fs.writeFileSync(manifestPath, text, "utf8");
   console.log(`Wrote ${manifestPath}`);
+
+  // A token file was found: it must yield a primary colour, or the layer silently uses the placeholder palette.
+  if (tokens) {
+    const resolved = resolveBrand(undefined, loadBrandTokenSet({ tokens_path: tokens.path, tokens_format: tokens.format }, p.dir), {
+      locale_mode: answers.localeMode,
+      latin_default: LATIN_FONT_STACK,
+      ja_default: JA_FONT_STACK,
+      token_source: tokens.path,
+    });
+    if (resolved.unresolved_primary) {
+      const message = unresolvedPrimaryMessage(tokens.path, resolved.unresolved_primary);
+      if (!p.yes) {
+        console.error(`${message}\n\nThe manifest was written without the layer. Add the role, then run: enja layer --manifest ${manifestPath} --out ${p.out}`);
+        return 1;
+      }
+      if (!p.layer) console.warn(`warning [unresolved-role]: ${message}`); // with the layer, `enja layer` prints the same warning
+    }
+  }
 
   if (!p.layer) return 0;
   try {

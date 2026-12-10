@@ -94,6 +94,28 @@ for (const rule of ALL_PAIR_RULES) {
   assert.equal(per100Ja(strict, { en: { total: 3, ja: 0, ja_text: 0 } }), null);
 }
 
+// Per-rule severity and tolerances (P7-8).
+{
+  const only = (id: string) => ALL_RULES.filter((r) => r.id === id);
+  const tight = readJson("tests", "fixtures", "snapshots", "ja-negative-tracking.pass.json") as StyleSnapshot;
+  const el = tight.elements.find((e) => e.role !== "heading")!;
+  el.fontSizePx = 16;
+  el.letterSpacingPx = -0.08;
+  for (const id of ["ja-negative-tracking", "ja-heading-negative-tracking"]) {
+    assert.deepEqual(runRules(tight, { guardrails, thresholds, rules: only(id) }), [], "-0.08px on 16px (0.005em) is ignored");
+  }
+  el.letterSpacingPx = -0.16; // exactly 0.01em: still within tolerance
+  assert.equal(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }).length, 0);
+  el.letterSpacingPx = -0.5;
+  assert.equal(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }).length, 1, "-0.5px on 16px is flagged");
+
+  const strict = readJson("tests", "fixtures", "snapshots", "ja-missing-strict-line-break.fail.json") as StyleSnapshot;
+  const sf = runRules(strict, { guardrails, thresholds, rules: only("ja-missing-strict-line-break") });
+  assert.ok(sf.length >= 1 && sf.every((f) => f.severity === "should"), "ja-missing-strict-line-break reports as should");
+  const stack = readJson("tests", "fixtures", "snapshots", "ja-latin-only-font-stack.fail.json") as StyleSnapshot;
+  assert.ok(runRules(stack, { guardrails, thresholds, rules: only("ja-latin-only-font-stack") }).every((f) => f.severity === "must"));
+}
+
 // Script-aware rules (P7-7): Latin-only labels inside a lang="ja" page are not held to JA typography.
 {
   const mixed = readJson("tests", "fixtures", "snapshots", "latin-labels-in-ja.json") as StyleSnapshot;

@@ -151,7 +151,7 @@ function runTests() {
     ["css-vars", css],
     ["design-md", md],
   ];
-  const TOKEN_KEYS = new Set(["path", "type", "value", "alias_of", "description", "extensions", "modes"]);
+  const TOKEN_KEYS = new Set(["path", "type", "value", "alias_of", "description", "extensions", "modes", "origin"]);
   const shapeOf = (v: unknown): string => {
     if (Array.isArray(v)) return `[${[...new Set(v.map(shapeOf))].join("|")}]`;
     if (v && typeof v === "object") {
@@ -254,17 +254,16 @@ function runTests() {
     const brandTokens = fs.readFileSync(path.join(tmp, "brand", "tokens.dtcg.json"), "utf8");
     const brandMd = fs.readFileSync(path.join(tmp, "brand", "DESIGN.md"), "utf8");
     const tokens = JSON.parse(brandTokens);
-    assert.equal(tokens.color.primitive.brand.primary.$value.hex, "#2b5fd9", "brand primary is exported");
-    assert.ok(tokens.color.primitive.brand.secondary, "extra brand colors are exported");
-    assert.equal(tokens.color.primitive.blue, undefined, "stock blue primitive is dropped");
-    assert.equal(tokens.color.semantic.accent.primary.$value, "{color.primitive.brand.primary}");
+    assert.equal(tokens.color.primary.$value.hex, "#2b5fd9", "the project's own primary is passed through");
+    assert.ok(tokens.color.secondary, "the project's other colours are passed through");
+    assert.equal(tokens.color.primitive, undefined, "no starter primitives when a token source is present");
     assert.ok(!brandTokens.includes("1d4ed8") && !brandMd.includes("#1d4ed8"), "no stock blue-700 value remains");
     assert.ok(brandMd.includes("#2b5fd9"));
     assert.deepEqual(tokens.font.family.sans.$value, ["Inter", "system-ui", "sans-serif"], "brand latin stack");
     const ext = tokens.$extensions["dev.enja"];
-    assert.equal(ext.layer_overrides.length, 1, "missing brand.fonts.ja records one fallback override");
-    assert.equal(ext.layer_overrides[0].class, "script-dependent");
-    assert.equal(ext.layer_overrides[0].evidence.source, "guardrail");
+    const fallback = ext.layer_overrides.filter((o: { class: string; evidence: { source: string } }) => o.class === "script-dependent" && o.evidence.source === "guardrail");
+    assert.equal(fallback.length, 1, "missing brand.fonts.ja records one fallback override");
+    assert.ok(ext.layer_overrides.some((o: { class: string }) => o.class === "review"), "three weights are proposed for review, not applied");
     assert.ok(brandRun.messages.some((m) => m.includes("fallback stack")));
     assert.ok(!brandRun.messages.includes(NO_BRAND_MESSAGE));
 
@@ -281,9 +280,9 @@ function runTests() {
       formats: ["tailwind-v4"],
     });
     const twSet = importTailwindV4File(twRun.files[0]);
-    const twBrand = twSet.tokens.find((t) => t.path === "color.brand.primary");
+    const twBrand = twSet.tokens.find((t) => t.path === "color.primary");
     assert.ok(twBrand, "tailwind-v4 emitter output round-trips the brand primary through the importer");
-    assert.ok(twSet.tokens.some((t) => t.path === "font.lineHeight.body"));
+    assert.ok(twSet.tokens.some((t) => t.path === "font.lineHeight.body.md"));
 
     const plainRun = exportStarter({ outDir: path.join(tmp, "plain"), rootDir: ROOT });
     assert.ok(plainRun.messages.includes(NO_BRAND_MESSAGE), "no brand prints the placeholder message");
@@ -301,7 +300,7 @@ function runTests() {
     const lowRun = exportStarter({ manifestPath: lowManifest, outDir: path.join(tmp, "low"), rootDir: ROOT });
     assert.ok(lowRun.warnings.some((w) => w.code === "low-contrast" && w.path === "color.primary"));
     const lowTokens = JSON.parse(fs.readFileSync(path.join(tmp, "low", "tokens.dtcg.json"), "utf8"));
-    assert.equal(lowTokens.color.primitive.brand.primary.$value.hex, "#a0a0a0", "brand color is never changed");
+    assert.equal(lowTokens.color.brand.primary.$value.hex, "#a0a0a0", "brand color is never changed");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

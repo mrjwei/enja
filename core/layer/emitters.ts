@@ -5,7 +5,7 @@ import { emitCssLang } from "../emitters/css-lang.js";
 import { emitTailwindV4 } from "../emitters/tailwind-v4.js";
 import { emitDtcgModes } from "../emitters/dtcg-modes.js";
 import { emitFigmaVariables, FIGMA_MD } from "../emitters/figma-variables.js";
-import { buildDtcgTokens } from "./tokens.js";
+import { buildDtcgTokens, buildStarterDtcgTokens } from "./tokens.js";
 import type { BenchmarkIndexRecord, EnJaPriors, ProjectManifest, ResolvedGuardrails } from "./types.js";
 
 export interface EmitContext {
@@ -31,7 +31,8 @@ export const EMITTERS = {
   "design-md-google": (c: EmitContext): EmittedFile => ({
     filename: "DESIGN.md",
     content: emitGoogleDesignMd({
-      tokens: buildDtcgTokens(c.manifest, c.priors, c.brand),
+      // The Google DESIGN.md front matter reads the starter's semantic groups, so it maps the brand onto them.
+      tokens: buildStarterDtcgTokens(c.manifest, c.priors, c.brand),
       projectName: c.manifest.project_name,
       localeMode: c.manifest.locale_mode,
       surfaceScope: c.manifest.surface_scope,

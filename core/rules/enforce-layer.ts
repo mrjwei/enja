@@ -51,6 +51,9 @@ const isDimension = (v: TokenValue): v is { value: number; unit: "px" | "rem" | 
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isStack = (v: TokenValue): v is Array<string | number> => Array.isArray(v);
 
+/** Same tolerance as the checker: em tracking within -trackingToleranceEm is left alone; other units have no font size to scale by. */
+const tooTightFor = (tol: number) => (d: { value: number; unit: string }): boolean => (d.unit === "em" ? d.value < -tol : d.value < 0);
+
 /** Japanese families to add: those from the stock stack, placed before any trailing generic family. */
 export function withJapaneseFamilies(stack: ReadonlyArray<string | number>): string[] {
   const names = stack.map(String);
@@ -73,6 +76,7 @@ export function enforceLayer(layer: LocaleLayer, ctx: EnforceContext): EnforceRe
   const fixes: EnforcementFix[] = [];
   const warnings: EnforcementWarning[] = [];
   const overrides: LayerOverride[] = layer.overrides.map((o) => ({ ...o }));
+  const tooTight = tooTightFor(ctx.thresholds.trackingToleranceEm);
 
   /** Only script-dependent tokens may be rewritten; anything else is reported instead. */
   const fixable = (o: LayerOverride): boolean => {
@@ -88,7 +92,7 @@ export function enforceLayer(layer: LocaleLayer, ctx: EnforceContext): EnforceRe
     } else if (o.path === BODY_LH && isNumber(o.target_value) && o.target_value < ctx.thresholds.jaBodyLineHeightFloor && fixable(o)) {
       fixes.push({ path: o.path, rule: "ja-body-leading-too-tight", guardrail_id: "readable-measure-and-body-line-height", from: o.target_value, to: ctx.thresholds.jaBodyLineHeightMin });
       o.target_value = ctx.thresholds.jaBodyLineHeightMin;
-    } else if (o.path === HEADING_TRACKING && isDimension(o.target_value) && o.target_value.value < 0 && fixable(o)) {
+    } else if (o.path === HEADING_TRACKING && isDimension(o.target_value) && tooTight(o.target_value) && fixable(o)) {
       fixes.push({ path: o.path, rule: "ja-heading-negative-tracking", guardrail_id: "cjk-heading-leading-and-zero-negative-tracking", from: o.target_value, to: { ...o.target_value, value: 0 } });
       o.target_value = { ...o.target_value, value: 0 };
     } else if (o.path.startsWith(FONT_FAMILY_PREFIX) && isStack(o.target_value) && !hasJapaneseFamily(o.target_value.map(String)) && fixable(o)) {
