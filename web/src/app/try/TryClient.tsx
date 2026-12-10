@@ -91,7 +91,8 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const tokensCss = result?.files.find((f) => f.filename === "tokens.css")?.content ?? null;
+  const emittedCss = result?.files.find((f) => f.filename === "tokens.css")?.content;
+  const tokensCss = emittedCss === undefined ? null : emittedCss + (result?.specimenCss ?? "");
 
   const download = () => {
     if (!result || !ran) return;

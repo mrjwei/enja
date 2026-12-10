@@ -14,7 +14,7 @@ Only script-dependent tokens change: the font stack, heading size and weight, an
 
 ## Line-heights
 
-Figma line-height variables take pixels, not unitless multipliers. Each text style therefore has a pixel value at `font.lineHeightPx.<style>`, computed as `round(font size x line-height)` for that mode. The unitless `font.lineHeight` group and the composite `typography` group are left out of these files because Figma variables cannot store them; use the web outputs (`tokens.css`, `theme.css`) for those.
+Figma line-height variables take pixels, not unitless multipliers. Each text style therefore has a pixel value at `font.lineHeightPx.<style>`, computed as `round(font size x line-height)` for that mode. The unitless `font.lineHeight` group and the composite `typography` group are left out of these files because Figma variables cannot store them; use the web outputs (`tokens.css`, `theme.css`) for those. Tokens imported from your own system have no composite text styles, so their unitless `font.lineHeight` values stay in the files as number variables.
 
 ## Using the modes
 

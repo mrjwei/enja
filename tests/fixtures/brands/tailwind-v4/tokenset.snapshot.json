@@ -15,7 +15,8 @@
         ],
         "alpha": 0.8
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-accent"
     },
     {
       "path": "color.action",
@@ -29,7 +30,8 @@
         "hex": "#2b5fd9"
       },
       "type": "color",
-      "alias_of": "color.brand.500"
+      "alias_of": "color.brand.500",
+      "origin": "--color-action"
     },
     {
       "path": "color.after.keyframes",
@@ -42,7 +44,8 @@
         ],
         "hex": "#102030"
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-after-keyframes"
     },
     {
       "path": "color.brand.500",
@@ -55,7 +58,8 @@
         ],
         "hex": "#2b5fd9"
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-brand-500"
     },
     {
       "path": "color.brand.600",
@@ -67,12 +71,14 @@
           262
         ]
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-brand-600"
     },
     {
       "path": "color.glow",
       "value": "rgb(10 20 30)",
-      "type": "color"
+      "type": "color",
+      "origin": "--color-glow"
     },
     {
       "path": "color.ink",
@@ -85,7 +91,8 @@
         ],
         "hex": "#1c2330"
       },
-      "type": "color"
+      "type": "color",
+      "origin": "--color-ink"
     },
     {
       "path": "font.family.jp",
@@ -94,7 +101,8 @@
         "Hiragino Sans",
         "sans-serif"
       ],
-      "type": "fontFamily"
+      "type": "fontFamily",
+      "origin": "--font-jp"
     },
     {
       "path": "font.family.sans",
@@ -104,7 +112,8 @@
         "system-ui",
         "sans-serif"
       ],
-      "type": "fontFamily"
+      "type": "fontFamily",
+      "origin": "--font-sans"
     },
     {
       "path": "font.letterSpacing.display",
@@ -112,7 +121,8 @@
         "value": -0.02,
         "unit": "em"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--text-display--letter-spacing"
     },
     {
       "path": "font.letterSpacing.tight",
@@ -120,22 +130,26 @@
         "value": -0.025,
         "unit": "em"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--tracking-tight"
     },
     {
       "path": "font.lineHeight.body",
       "value": 1.6,
-      "type": "number"
+      "type": "number",
+      "origin": "--text-body--line-height"
     },
     {
       "path": "font.lineHeight.display",
       "value": 1.2,
-      "type": "number"
+      "type": "number",
+      "origin": "--text-display--line-height"
     },
     {
       "path": "font.lineHeight.snug",
       "value": 1.375,
-      "type": "number"
+      "type": "number",
+      "origin": "--leading-snug"
     },
     {
       "path": "font.size.body",
@@ -143,7 +157,8 @@
         "value": 1,
         "unit": "rem"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--text-body"
     },
     {
       "path": "font.size.display",
@@ -151,12 +166,14 @@
         "value": 2.5,
         "unit": "rem"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--text-display"
     },
     {
       "path": "font.weight.heading",
       "value": 700,
-      "type": "fontWeight"
+      "type": "fontWeight",
+      "origin": "--font-weight-heading"
     },
     {
       "path": "radius.card",
@@ -164,7 +181,8 @@
         "value": 0.75,
         "unit": "rem"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--radius-card"
     },
     {
       "path": "radius.control",
@@ -172,7 +190,8 @@
         "value": 6,
         "unit": "px"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--radius-control"
     },
     {
       "path": "space.base",
@@ -180,7 +199,8 @@
         "value": 0.25,
         "unit": "rem"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--spacing"
     },
     {
       "path": "space.gutter",
@@ -188,7 +208,8 @@
         "value": 1.5,
         "unit": "rem"
       },
-      "type": "dimension"
+      "type": "dimension",
+      "origin": "--spacing-gutter"
     }
   ],
   "warnings": [

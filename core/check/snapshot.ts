@@ -7,6 +7,10 @@
 export const TEXT_ROLES = ["heading", "body", "control", "table-cell"] as const;
 export type TextRole = (typeof TEXT_ROLES)[number];
 
+/** Inherited properties whose value origin the collector records (see `valueOrigin`). */
+export const INHERITED_PROPS = ["lineBreak", "wordBreak", "letterSpacing", "fontFamily", "fontStyle", "fontFeatureSettings", "lineHeight"] as const;
+export type InheritedProp = (typeof INHERITED_PROPS)[number];
+
 export interface SnapshotBox {
   x: number;
   y: number;
@@ -23,6 +27,15 @@ export interface PaintSnapshot {
   paddingPx: [number, number, number, number];
 }
 
+/** Own `aria-current`, `aria-pressed`, `aria-selected`, `hreflang`, and whether the element sits in a `data-enja-ignore` subtree. */
+export interface ElementState {
+  ariaCurrent?: string;
+  ariaPressed?: string;
+  ariaSelected?: string;
+  hreflang?: string;
+  ignore?: boolean;
+}
+
 export interface TextElementSnapshot {
   /** Short CSS-like locator, e.g. `main > p:nth-of-type(2)`. */
   selector: string;
@@ -34,6 +47,8 @@ export interface TextElementSnapshot {
   testId?: string;
   /** Computed non-type values; optional so older snapshots stay valid. */
   paint?: PaintSnapshot;
+  /** State attributes that legitimately differ between locales; optional so older snapshots stay valid. */
+  state?: ElementState;
   /** First 80 characters of the element's own text. */
   text: string;
   /**
@@ -61,6 +76,12 @@ export interface TextElementSnapshot {
   wordBreak: string;
   overflowWrap: string;
   textAlign: string;
+  /**
+   * For each inherited property, the selector of the nearest ancestor (or `html`) from which this
+   * element's value comes, i.e. the first element up the chain whose value differs from its parent's.
+   * Absent for a property the element sets itself, and in snapshots captured before this field existed.
+   */
+  valueOrigin?: Partial<Record<InheritedProp, string>>;
   /** Content-box inline size expressed in em and in ch of the element's font. */
   inlineSize: { px: number; em: number; ch: number };
   scrollWidth: number;
@@ -119,12 +140,22 @@ export function validateStyleSnapshot(value: unknown): string[] {
     if (!inl || !isNum(inl.px) || !isNum(inl.em) || !isNum(inl.ch)) errors.push(`${at}.inlineSize must be {px,em,ch}`);
     if (e.hasKanaKanji !== undefined && typeof e.hasKanaKanji !== "boolean") errors.push(`${at}.hasKanaKanji must be a boolean`);
     if (e.testId !== undefined && typeof e.testId !== "string") errors.push(`${at}.testId must be a string`);
+    if (e.state !== undefined) {
+      const st = e.state as Record<string, unknown>;
+      const bad = !st || typeof st !== "object" || ["ariaCurrent", "ariaPressed", "ariaSelected", "hreflang"].some((k) => st[k] !== undefined && typeof st[k] !== "string") || (st.ignore !== undefined && typeof st.ignore !== "boolean");
+      if (bad) errors.push(`${at}.state must be {ariaCurrent?,ariaPressed?,ariaSelected?,hreflang?: string, ignore?: boolean}`);
+    }
     if (e.paint !== undefined) {
       const pt = e.paint as Record<string, unknown>;
       const okPad = Array.isArray(pt.paddingPx) && pt.paddingPx.length === 4 && pt.paddingPx.every(isNum);
       if (typeof pt.color !== "string" || typeof pt.backgroundColor !== "string" || !isNum(pt.borderRadiusPx) || !okPad) {
         errors.push(`${at}.paint must be {color,backgroundColor,borderRadiusPx,paddingPx[4]}`);
       }
+    }
+    if (e.valueOrigin !== undefined) {
+      const vo = e.valueOrigin as Record<string, unknown> | null;
+      const ok = vo && typeof vo === "object" && Object.entries(vo).every(([k, v]) => (INHERITED_PROPS as readonly string[]).includes(k) && typeof v === "string");
+      if (!ok) errors.push(`${at}.valueOrigin must map inherited property names to selectors`);
     }
     const b = e.box as Record<string, unknown> | undefined;
     if (!b || !["x", "y", "width", "height"].every((k) => isNum(b[k]))) errors.push(`${at}.box must be {x,y,width,height}`);

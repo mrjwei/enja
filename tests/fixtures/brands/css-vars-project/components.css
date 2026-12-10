@@ -1,0 +1,21 @@
+/* Component rules: the first two read tokens; the others hard-code script-dependent values. */
+.card-title {
+  font-size: var(--font-size-title);
+  line-height: var(--leading-heading);
+}
+
+.card-body {
+  line-height: 1.5;
+}
+
+.hero h1 {
+  font-size: 2.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 40rem) {
+  .banner {
+    line-height: 1.3;
+  }
+}

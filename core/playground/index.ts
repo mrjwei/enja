@@ -2,7 +2,6 @@
  * Browser-safe entry for the gallery playground: pasted or uploaded tokens in, the same layer files
  * as `enja layer` out. Pure: no Node built-ins, no file or network access; the caller passes the data.
  */
-import { calibrateEnToJa } from "../calibrate/en-to-ja.js";
 import { importCssVars } from "../importers/css-vars.js";
 import { importDesignMd } from "../importers/design-md.js";
 import { importDtcg, importFigmaModes } from "../importers/dtcg.js";
@@ -10,6 +9,7 @@ import { importTailwindV4 } from "../importers/tailwind-v4.js";
 import { resolveManifestBrand } from "../layer/brand.js";
 import { generateLayer, type EmittedFile } from "../layer/emitters.js";
 import { resolveProjectGuardrails } from "../layer/guardrails.js";
+import { buildLayerOverrides, specimenBridgeCss } from "../layer/project-tokens.js";
 import { resolveManifestReferences, type ManifestData } from "../layer/manifest-refs.js";
 import type { EnJaPriors, GuardrailsIndex, ProjectManifest, RegistryData } from "../layer/types.js";
 import type { LayerOverride } from "../model/locale-layer.js";
@@ -42,6 +42,8 @@ export interface PlaygroundResult {
   warnings: ImportWarning[];
   overrides: LayerOverride[];
   files: EmittedFile[];
+  /** `:root` declarations that bind the /try specimen to the project's own variable names; empty for the starter set. */
+  specimenCss: string;
   /** The guardrail categories this run required, so a downloaded manifest regenerates the same files. */
   categories: string[];
 }
@@ -113,10 +115,10 @@ export function runPlayground(options: PlaygroundOptions, data: PlaygroundData):
   const brand = resolveManifestBrand(manifest, tokenSet);
   const files = generateLayer({ manifest, benchmarks, resolved, priors, brand });
 
-  const layer = calibrateEnToJa(manifest, priors);
-  const overrides = [...layer.overrides, ...(brand.ja_fallback_override ? [brand.ja_fallback_override] : [])];
+  const overrides = buildLayerOverrides(manifest, priors, brand);
+  const specimenCss = specimenBridgeCss(brand, priors, manifest);
 
-  return { tokenSet, warnings: brand.warnings, overrides, files, categories };
+  return { tokenSet, warnings: brand.warnings, overrides, files, categories, specimenCss };
 }
 
 export type { EnJaPriors, GuardrailsIndex, RegistryData };

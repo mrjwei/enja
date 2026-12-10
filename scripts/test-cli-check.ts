@@ -33,6 +33,14 @@ try {
   const bad = await run("bad.html", "bad.json");
   assert.equal(bad.status, 1, "bad.html exits 1");
   assert.ok(bad.report.summary.must > 0);
+  // Denominators and grouped causes are part of the report contract (P7-9).
+  for (const loc of ["en", "ja"]) {
+    const c = bad.report.elements[loc];
+    assert.ok(c && c.total > 0 && c.ja >= 0 && c.ja_text <= c.ja, `elements.${loc} has total/ja/ja_text`);
+  }
+  assert.ok(bad.report.elements.ja.ja > 0 && bad.report.elements.ja.ja_text > 0, "JA locale counts Japanese elements");
+  assert.equal(typeof bad.report.summary.per_100_ja, "number", "summary.per_100_ja is a number when JA elements exist");
+  assert.ok(bad.report.findings.every((f: { affected?: number }) => f.affected === undefined || (Number.isInteger(f.affected) && f.affected >= 1)), "affected is a positive integer when present");
   const good = await run("good.html", "good.json");
   const html = fs.readFileSync(path.join(tmp, "bad.html"), "utf8");
   assert.ok(html.includes("data:image/png;base64,") && html.includes("ja-heading-negative-tracking") && html.includes("日本語見出しの行間"), "HTML report has screenshots, rule ids and JA guardrail titles");
@@ -138,6 +146,20 @@ try {
   assert.equal(rowOf(expired, "acme-banned-words").cells.ja, "fail", "expired waiver no longer waives");
   assert.ok(expired.report.findings.some((f: { ruleId: string }) => f.ruleId === "waiver-expired:acme-banned-words"), "expired waiver is reported");
   assert.ok(expired.report.summary.must > live.report.summary.must && expired.status === 1, "expired waiver fails the run");
+  // P7-10: state differences are not parity drift; selector-scoped waivers cover only matching elements
+  const parity = (report: any) => report.findings.filter((f: { ruleId: string }) => f.ruleId === "locale-parity-drift");
+  const sw = await run("switcher.html", "switcher.json", ["--no-screenshots"]);
+  assert.equal(parity(sw.report).length, 1, `only the promo drifts; the aria-current switcher is skipped (${JSON.stringify(parity(sw.report))})`);
+  assert.ok(parity(sw.report)[0].selector.includes("p") && !parity(sw.report)[0].waived, "unwaived promo drift counts");
+  const scoped = (manifest: string, out: string) => run("switcher.html", out, ["--no-screenshots", "--manifest", path.join(ROOT, "tests", "fixtures", "rules", manifest), "--today", "2026-12-07"]);
+  const swWaived = await scoped("switcher-waiver-manifest.yaml", "switcher-waived.json");
+  assert.equal(parity(swWaived.report).length, 1);
+  assert.equal(parity(swWaived.report)[0].waived?.owner, "design-team", "selector-scoped waiver marks the finding waived");
+  assert.equal(swWaived.report.compliance.parity.find((r: { ruleId: string }) => r.ruleId === "locale-parity-drift").status, "waived", "compliance matrix shows parity as waived");
+  assert.ok(fs.readFileSync(path.join(tmp, "switcher-waived.html"), "utf8").includes("data-testid=&#39;promo&#39;") || fs.readFileSync(path.join(tmp, "switcher-waived.html"), "utf8").includes("promo"), "HTML report shows the waiver scope");
+  assert.equal(swWaived.report.summary.total, sw.report.summary.total - 1, "waived finding is not counted");
+  const swMiss = await scoped("switcher-waiver-miss-manifest.yaml", "switcher-miss.json");
+  assert.ok(!parity(swMiss.report)[0].waived, "a waiver scoped elsewhere does not cover the finding");
   // P7-11: three pages at two viewports -> one report with six results and correct totals
   {
     const pagesFile = path.join(tmp, "pages.txt");

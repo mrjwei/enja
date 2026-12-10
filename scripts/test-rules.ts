@@ -68,6 +68,54 @@ for (const rule of ALL_PAIR_RULES) {
   }
 }
 
+// Findings group by cause (P7-9): a root that never sets line-break: strict is one finding, not one per element.
+{
+  const snap = readJson("tests", "fixtures", "snapshots", "grouped-by-cause.json") as StyleSnapshot;
+  assert.deepEqual(validateStyleSnapshot(snap), [], "grouped-by-cause validates");
+  const strict = runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-missing-strict-line-break") });
+  assert.equal(strict.length, 2, "one grouped finding for the root plus one for the element that sets its own value");
+  const root = strict.find((f) => f.selector === "html")!;
+  assert.equal(root.affected, 5);
+  assert.deepEqual(root.samples, ["body > h1", "body > p:nth-of-type(1)", "body > p:nth-of-type(2)"]);
+  assert.equal(strict.find((f) => f.selector === "body > section > p")!.affected, 1);
+  // snapshots without valueOrigin keep one finding per element
+  const flat = JSON.parse(JSON.stringify(snap)) as StyleSnapshot;
+  for (const e of flat.elements) delete e.valueOrigin;
+  assert.equal(runRules(flat, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-missing-strict-line-break") }).length, 6);
+  // page-level: four weights on the page, one finding that counts the elements using the excess weights
+  const weights = runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-too-many-weights") });
+  assert.equal(weights.length, 1, "ja-too-many-weights reports once per page");
+  assert.equal(weights[0].affected, 2);
+  assert.equal(weights[0].selector, "body > p:nth-of-type(3)");
+  // denominators
+  const { countElements, per100Ja } = await import("../core/check/denominators.js");
+  assert.deepEqual(countElements(snap), { total: 6, ja: 6, ja_text: 6 });
+  assert.equal(per100Ja(strict, { ja: countElements(snap) }), 33.33);
+  assert.equal(per100Ja(strict, { en: { total: 3, ja: 0, ja_text: 0 } }), null);
+}
+
+// Per-rule severity and tolerances (P7-8).
+{
+  const only = (id: string) => ALL_RULES.filter((r) => r.id === id);
+  const tight = readJson("tests", "fixtures", "snapshots", "ja-negative-tracking.pass.json") as StyleSnapshot;
+  const el = tight.elements.find((e) => e.role !== "heading")!;
+  el.fontSizePx = 16;
+  el.letterSpacingPx = -0.08;
+  for (const id of ["ja-negative-tracking", "ja-heading-negative-tracking"]) {
+    assert.deepEqual(runRules(tight, { guardrails, thresholds, rules: only(id) }), [], "-0.08px on 16px (0.005em) is ignored");
+  }
+  el.letterSpacingPx = -0.16; // exactly 0.01em: still within tolerance
+  assert.equal(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }).length, 0);
+  el.letterSpacingPx = -0.5;
+  assert.equal(runRules(tight, { guardrails, thresholds, rules: only("ja-negative-tracking") }).length, 1, "-0.5px on 16px is flagged");
+
+  const strict = readJson("tests", "fixtures", "snapshots", "ja-missing-strict-line-break.fail.json") as StyleSnapshot;
+  const sf = runRules(strict, { guardrails, thresholds, rules: only("ja-missing-strict-line-break") });
+  assert.ok(sf.length >= 1 && sf.every((f) => f.severity === "should"), "ja-missing-strict-line-break reports as should");
+  const stack = readJson("tests", "fixtures", "snapshots", "ja-latin-only-font-stack.fail.json") as StyleSnapshot;
+  assert.ok(runRules(stack, { guardrails, thresholds, rules: only("ja-latin-only-font-stack") }).every((f) => f.severity === "must"));
+}
+
 // Script-aware rules (P7-7): Latin-only labels inside a lang="ja" page are not held to JA typography.
 {
   const mixed = readJson("tests", "fixtures", "snapshots", "latin-labels-in-ja.json") as StyleSnapshot;
@@ -151,6 +199,34 @@ assert.throws(
     [["Home", "ホーム"], ["Terms", "規約"], ["Hi", "やあ"]],
     "shared keys pair by document order",
   );
+}
+// --- P7-10: state differences and ignore markers skip pairs; pairing tolerates an extra wrapper ---
+{
+  const mk = (selector: string, text: string, extra: Partial<StyleSnapshot["elements"][number]> = {}) =>
+    ({ ...snap.elements[0], selector, text, role: "control", testId: undefined, paint: { color: "rgb(0, 0, 0)", backgroundColor: "rgb(255, 255, 255)", borderRadiusPx: 4, paddingPx: [4, 8, 4, 8] }, ...extra }) as StyleSnapshot["elements"][number];
+  const wrap = (elements: StyleSnapshot["elements"]) => ({ ...snap, elements }) as StyleSnapshot;
+  const parity = ALL_PAIR_RULES.find((r) => r.id === "locale-parity-drift")!;
+  const run = (en: StyleSnapshot, ja: StyleSnapshot) => runPairRules(en, ja, { guardrails, thresholds, rules: [parity] });
+  const hi = { color: "rgb(255, 255, 255)", backgroundColor: "rgb(29, 78, 216)", borderRadiusPx: 4, paddingPx: [4, 8, 4, 8] as [number, number, number, number] };
+  const sel = "nav > a:nth-of-type(1)";
+  // plain drift is reported
+  assert.equal(run(wrap([mk(sel, "English")]), wrap([mk(sel, "English", { paint: hi })])).length >= 1, true, "drift without state is reported");
+  // language switcher: aria-current on one side
+  assert.equal(run(wrap([mk(sel, "English", { state: { ariaCurrent: "page", hreflang: "en" } })]), wrap([mk(sel, "English", { paint: hi, state: { hreflang: "en" } })])).length, 0, "aria-current difference is skipped");
+  for (const k of ["ariaPressed", "ariaSelected", "hreflang"] as const) {
+    assert.equal(run(wrap([mk(sel, "x", { state: { [k]: "true" } })]), wrap([mk(sel, "x", { paint: hi, state: { [k]: "false" } })])).length, 0, `${k} difference is skipped`);
+  }
+  // equal state is still compared
+  assert.ok(run(wrap([mk(sel, "x", { state: { ariaCurrent: "page" } })]), wrap([mk(sel, "x", { paint: hi, state: { ariaCurrent: "page" } })])).length >= 1, "same state still compares");
+  // data-enja-ignore on either side
+  assert.equal(run(wrap([mk(sel, "x")]), wrap([mk(sel, "x", { paint: hi, state: { ignore: true } })])).length, 0, "ignored element is skipped");
+  // an extra wrapper in the JA template does not break pairing (last 4 path segments)
+  const enP = mk("body > main > section > div > ul > li:nth-of-type(2) > a", "Home");
+  const jaP = mk("body > main > section > div > div > ul > li:nth-of-type(2) > a", "ホーム");
+  assert.equal(pairElements(wrap([enP]), wrap([jaP])).length, 1, "extra wrapper still pairs");
+  assert.equal(validateStyleSnapshot(wrap([mk(sel, "x", { state: { ariaCurrent: "page", ignore: true } })])).length, 0, "state validates");
+  assert.ok(validateStyleSnapshot(wrap([mk(sel, "x", { state: { ignore: "yes" } as never })])).length > 0, "bad state is rejected");
+  console.log("PASS P7-10 parity state skips and pairing");
 }
 console.log(`PASS ${ALL_RULES.length} rules and ${ALL_PAIR_RULES.length} pair rules have pass/fail fixtures; rule engine runs on ${files.length} stored snapshot(s) without a browser`);
 

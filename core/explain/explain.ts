@@ -17,6 +17,7 @@ interface Bilingual {
 
 interface GuardrailRef {
   id: string;
+  severity?: string;
   title: string;
   title_ja: string;
   summary_en: string;
@@ -105,6 +106,8 @@ const L = {
   enforcedBy: { en: "Enforced by rules", ja: "このトークンを検査するルール" },
   guidance: { en: "Guidance", ja: "指針" },
   severity: { en: "Severity", ja: "重要度" },
+  ruleSeverity: { en: "Rule severity differs from the guardrail", ja: "ルール固有の重要度（ガードレールとは異なる）" },
+  exit: { en: "Only must findings fail the run (exit 1).", ja: "must の検出のみが失敗（終了コード 1）になります。" },
   locales: { en: "Locales", ja: "対象ロケール" },
   surface: { en: "Surface", ja: "対象サーフェス" },
   check: { en: "Check", ja: "検査方法" },
@@ -182,10 +185,12 @@ function explainRule(rule: PackRule, packName: string, data: ExplainData, lang: 
     `${rule.id}  (${L.rule[lang]})`,
     lang === "ja" ? rule.title_ja : rule.title,
     `${L.severity[lang]}: ${rule.severity}   ${L.locales[lang]}: ${rule.locales.join(", ")}   ${L.surface[lang]}: ${rule.surface_scope}`,
+    g?.severity && g.severity !== rule.severity ? `${L.ruleSeverity[lang]}: ${rule.severity} / ${g.severity}` : undefined,
+    rule.severity === "must" ? undefined : L.exit[lang],
     `${L.check[lang]}: ${rule.check.kind}`,
     `${L.pack[lang]}: ${packName} (${L.builtin[lang]}, rules/packs/${packName}.yaml)`,
     guardrailLine(g, lang, data.blobBase),
     rule.sources.length ? `${L.sources[lang]}: ${rule.sources.map((s) => (s.url ? `${s.title} <${s.url}>` : s.title)).join("; ")}` : undefined,
   );
-  return { kind: "rule", text, json: { id: rule.id, kind: "rule", pack: packName, severity: rule.severity, check: rule.check.kind, guardrail: g?.id, sources: rule.sources } };
+  return { kind: "rule", text, json: { id: rule.id, kind: "rule", pack: packName, severity: rule.severity, guardrail_severity: g?.severity, check: rule.check.kind, guardrail: g?.id, sources: rule.sources } };
 }

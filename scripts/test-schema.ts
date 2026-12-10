@@ -23,6 +23,7 @@ import {
 import { assertNoForbiddenKeys } from "./extract-en-ja-priors.js";
 import { parseMasterWorkbook, validateAgainstSchemaAndLocales } from "./import-master.js";
 import { calibrateJaToEn, JA_ONLY_REQUIREMENTS_RELAXED_FOR_EN } from "../core/calibrate/ja-to-en.js";
+import { emitFigmaVariables } from "../core/emitters/figma-variables.js";
 import { calibrateEnToJa } from "../core/calibrate/en-to-ja.js";
 import type { LocaleLayer } from "../core/model/locale-layer.js";
 import { findParityViolations } from "../core/model/layer-parity.js";
@@ -1176,11 +1177,17 @@ async function runTests() {
   const figmaDir = path.join(ROOT, "tests", "golden", "brand-export", "figma-variables");
   const figmaBase = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.base.json"), "utf8"));
   const figmaJa = JSON.parse(fs.readFileSync(path.join(figmaDir, "figma.ja.json"), "utf8"));
-  assert.equal(figmaBase.font.lineHeight, undefined, "unitless line-heights removed for Figma");
   assert.equal(figmaBase.typography, undefined, "composite typography removed for Figma");
-  assert.equal(figmaBase.font.lineHeightPx.heading.$value.value, Math.round(32 * 1.16));
-  assert.equal(figmaJa.font.lineHeightPx.heading.$value.value, Math.round(28 * 1.4));
-  assert.equal(figmaJa.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
+  // A project's own tokens have no composite styles: their unitless line-heights stay as numbers, the ja mode differs.
+  assert.equal(figmaBase.font.lineHeight["headline-lg"].$value, 1.25);
+  assert.equal(figmaJa.font.lineHeight["headline-lg"].$value, 1.35);
+  assert.equal(figmaBase.font.lineHeightPx, undefined);
+  // The starter set computes pixel line-heights: round(size * lh) per locale, no unitless line-heights remain.
+  const starterFigma = emitFigmaVariables(buildDtcgTokens(loaded.manifest, loaded.priors));
+  assert.equal(starterFigma.base.font.lineHeight, undefined, "unitless line-heights removed for Figma");
+  assert.equal(starterFigma.base.font.lineHeightPx.heading.$value.value, Math.round(32 * 1.16));
+  assert.equal(starterFigma.ja.font.lineHeightPx.heading.$value.value, Math.round(28 * 1.4));
+  assert.equal(starterFigma.ja.font.lineHeightPx.body.$value.value, Math.round(16 * 1.7));
   assert.ok(fs.existsSync(path.join(figmaDir, "FIGMA.md")));
   console.log(`PASS [22/22] golden files ${update ? "updated" : "match"} for ${EMIT_FORMATS.join(", ")}`);
 

@@ -16,6 +16,8 @@ export interface Waiver {
   owner: string;
   reason: string;
   expires?: string;
+  /** CSS selector that scopes the waiver to matching elements (and their descendants). */
+  selector?: string;
   expired: boolean;
 }
 
@@ -52,13 +54,27 @@ export function toWaivers(exceptions: ManifestException[], today: string): Waive
     owner: e.owner,
     reason: e.reason,
     expires: e.expires,
+    ...(e.selector ? { selector: e.selector } : {}),
     expired: e.expires !== undefined && e.expires < today,
   }));
 }
 
-/** The active (unexpired) waiver covering a finding, matched by rule id or guardrail id. */
-export function activeWaiverFor(f: Pick<Finding, "ruleId" | "guardrailId">, waivers: Waiver[]): Waiver | undefined {
-  return waivers.find((w) => !w.expired && ((w.rule_id !== undefined && w.rule_id === f.ruleId) || (w.guardrail_id !== undefined && w.guardrail_id !== "" && w.guardrail_id === f.guardrailId)));
+/**
+ * The active (unexpired) waiver covering a finding, matched by rule id or guardrail id.
+ * A waiver with a `selector` covers only findings for which `inScope(waiver, finding)` is true;
+ * without that callback a scoped waiver covers nothing.
+ */
+export function activeWaiverFor(
+  f: Pick<Finding, "ruleId" | "guardrailId" | "selector">,
+  waivers: Waiver[],
+  inScope?: (w: Waiver, f: Pick<Finding, "selector">) => boolean,
+): Waiver | undefined {
+  return waivers.find(
+    (w) =>
+      !w.expired &&
+      ((w.rule_id !== undefined && w.rule_id === f.ruleId) || (w.guardrail_id !== undefined && w.guardrail_id !== "" && w.guardrail_id === f.guardrailId)) &&
+      (w.selector === undefined || (inScope?.(w, f) ?? false)),
+  );
 }
 
 /** One must-level finding per expired waiver, so expired waivers fail the run. */
@@ -134,8 +150,8 @@ export function renderComplianceHtml(c: Compliance): string {
     })
     .join("\n");
   const waivers = c.waivers.length
-    ? `<h3>Waivers / 例外</h3><table><thead><tr><th>Target</th><th>Owner</th><th>Expires</th><th>Reason</th></tr></thead><tbody>
-${c.waivers.map((w) => `<tr class="${w.expired ? "must" : ""}"><td><code>${esc(w.rule_id ?? w.guardrail_id)}</code></td><td>${esc(w.owner)}</td><td>${esc(w.expires ?? "none")}${w.expired ? " (expired)" : ""}</td><td>${esc(w.reason)}</td></tr>`).join("\n")}
+    ? `<h3>Waivers / 例外</h3><table><thead><tr><th>Target</th><th>Scope</th><th>Owner</th><th>Expires</th><th>Reason</th></tr></thead><tbody>
+${c.waivers.map((w) => `<tr class="${w.expired ? "must" : ""}"><td><code>${esc(w.rule_id ?? w.guardrail_id)}</code></td><td>${w.selector ? `<code>${esc(w.selector)}</code>` : "page"}</td><td>${esc(w.owner)}</td><td>${esc(w.expires ?? "none")}${w.expired ? " (expired)" : ""}</td><td>${esc(w.reason)}</td></tr>`).join("\n")}
 </tbody></table>`
     : "";
   const parity = c.parity.length

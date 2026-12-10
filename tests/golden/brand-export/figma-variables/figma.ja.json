@@ -1,558 +1,169 @@
 {
-  "$description": "W3C Design Tokens Community Group (DTCG) 2025.10 starter token set calibrated with empirical EN<->JA CSS priors (scope: public-web-css).",
+  "$description": "Design tokens imported from the project, with a Japanese (ja) mode on script-dependent paths only.",
   "color": {
-    "primitive": {
-      "neutral": {
-        "0": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              1,
-              1,
-              1
-            ],
-            "hex": "#ffffff"
-          }
-        },
-        "50": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.973,
-              0.98,
-              0.988
-            ],
-            "hex": "#f8fafc"
-          }
-        },
-        "100": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.945,
-              0.961,
-              0.976
-            ],
-            "hex": "#f1f5f9"
-          }
-        },
-        "300": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.796,
-              0.835,
-              0.882
-            ],
-            "hex": "#cbd5e1"
-          }
-        },
-        "500": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.392,
-              0.455,
-              0.545
-            ],
-            "hex": "#64748b"
-          }
-        },
-        "600": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.278,
-              0.333,
-              0.412
-            ],
-            "hex": "#475569"
-          }
-        },
-        "950": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.059,
-              0.09,
-              0.165
-            ],
-            "hex": "#0f172a"
-          }
-        }
-      },
-      "brand": {
-        "primary": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.169,
-              0.373,
-              0.851
-            ],
-            "hex": "#2b5fd9"
-          }
-        },
-        "secondary": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.42,
-              0.478,
-              0.6
-            ],
-            "hex": "#6b7a99"
-          }
-        }
-      },
-      "sky": {
-        "700": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.012,
-              0.412,
-              0.631
-            ],
-            "hex": "#0369a1"
-          }
-        }
-      },
-      "green": {
-        "700": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.082,
-              0.502,
-              0.239
-            ],
-            "hex": "#15803d"
-          }
-        }
-      },
-      "amber": {
-        "700": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.706,
-              0.325,
-              0.035
-            ],
-            "hex": "#b45309"
-          }
-        }
-      },
-      "red": {
-        "700": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.725,
-              0.11,
-              0.11
-            ],
-            "hex": "#b91c1c"
-          }
-        }
+    "action": {
+      "$type": "color",
+      "$value": "{color.primary}"
+    },
+    "on-surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.11,
+          0.137,
+          0.188
+        ],
+        "hex": "#1c2330"
       }
     },
-    "semantic": {
-      "surface": {
-        "canvas": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.0}",
-          "$description": "Primary canvas surface."
-        },
-        "subtle": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.50}",
-          "$description": "Secondary surface for sidebars, grouped panels, and zebra rows."
-        },
-        "muted": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.100}",
-          "$description": "Muted surface for subtle interactive backgrounds."
-        }
-      },
-      "text": {
-        "primary": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.950}",
-          "$description": "Primary text (>= 15:1 contrast against canvas)."
-        },
-        "secondary": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.600}",
-          "$description": "Secondary metadata and helper text (>= 4.5:1 WCAG AA on canvas)."
-        },
-        "inverse": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.0}",
-          "$description": "Foreground text on solid accent or status fills."
-        }
-      },
-      "border": {
-        "subtle": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.300}",
-          "$description": "Non-interactive structural divider hairline."
-        },
-        "control": {
-          "$type": "color",
-          "$value": "{color.primitive.neutral.500}",
-          "$description": "Form input and control border (>= 3:1 WCAG 2.2 SC 1.4.11)."
-        },
-        "focus": {
-          "$type": "color",
-          "$value": "{color.primitive.brand.primary}",
-          "$description": "Keyboard focus ring color (>= 3:1 against adjacent surfaces)."
-        }
-      },
-      "accent": {
-        "primary": {
-          "$type": "color",
-          "$value": "{color.primitive.brand.primary}"
-        },
-        "hover": {
-          "$type": "color",
-          "$value": "{color.primitive.brand.primary}"
-        }
-      },
-      "status": {
-        "info": {
-          "$type": "color",
-          "$value": "{color.primitive.sky.700}"
-        },
-        "success": {
-          "$type": "color",
-          "$value": "{color.primitive.green.700}"
-        },
-        "warning": {
-          "$type": "color",
-          "$value": "{color.primitive.amber.700}"
-        },
-        "danger": {
-          "$type": "color",
-          "$value": "{color.primitive.red.700}"
-        }
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.169,
+          0.373,
+          0.851
+        ],
+        "hex": "#2b5fd9"
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.42,
+          0.478,
+          0.6
+        ],
+        "hex": "#6b7a99"
+      }
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          1,
+          1
+        ],
+        "hex": "#ffffff"
       }
     }
   },
   "font": {
     "family": {
+      "body-md": {
+        "$type": "fontFamily",
+        "$value": "Noto Sans JP, sans-serif"
+      },
+      "headline-lg": {
+        "$type": "fontFamily",
+        "$value": "Inter, system-ui, sans-serif"
+      },
+      "label-sm": {
+        "$type": "fontFamily",
+        "$value": "Inter"
+      },
       "sans": {
         "$type": "fontFamily",
         "$value": "Inter, Hiragino Kaku Gothic ProN, Hiragino Sans, BIZ UDPGothic, Noto Sans JP, Yu Gothic UI, sans-serif",
-        "$description": "Base UI family. The ja mode swaps in a cross-OS Japanese gothic fallback stack paired with Latin UI metrics."
-      },
-      "mono": {
-        "$type": "fontFamily",
-        "$value": "JetBrains Mono, BIZ UDGothic, ui-monospace, monospace"
+        "$description": "Base UI family from the manifest or the default stack."
       }
     },
-    "weight": {
-      "regular": {
-        "$type": "fontWeight",
-        "$value": 400
+    "letterSpacing": {
+      "headline-lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0,
+          "unit": "em"
+        }
+      }
+    },
+    "lineHeight": {
+      "body-md": {
+        "$type": "number",
+        "$value": 1.7
       },
-      "medium": {
-        "$type": "fontWeight",
-        "$value": 500,
-        "$description": "Latin UI emphasis only; omit for CJK-JA to stay within the 2-weight ceiling."
+      "headline-lg": {
+        "$type": "number",
+        "$value": 1.35
       },
-      "semibold": {
-        "$type": "fontWeight",
-        "$value": 600,
-        "$description": "Latin heading/button emphasis only; use 700 for CJK-JA."
-      },
-      "bold": {
-        "$type": "fontWeight",
-        "$value": 700
-      },
-      "heading": {
-        "$type": "fontWeight",
-        "$value": 700,
-        "$description": "Heading and primary-button weight."
+      "label-sm": {
+        "$type": "number",
+        "$value": 1.4
       }
     },
     "size": {
-      "body": {
+      "body-md": {
         "$type": "dimension",
         "$value": {
           "value": 16,
           "unit": "px"
         }
       },
-      "caption": {
-        "$type": "dimension",
-        "$value": {
-          "value": 14,
-          "unit": "px"
-        }
-      },
-      "heading": {
+      "headline-lg": {
         "$type": "dimension",
         "$value": {
           "value": 28,
           "unit": "px"
-        },
-        "$description": "Display cap calibrated for surface_scope=web-app (marketing: 48px EN / 36px JA; web-app: 32px EN / 28px JA)."
-      }
-    },
-    "letterSpacing": {
-      "heading": {
-        "$type": "dimension",
-        "$value": {
-          "value": 0,
-          "unit": "rem"
-        },
-        "$description": "Latin display negative tracking (-0.02em equivalent at 16px root)."
+        }
       },
-      "body": {
+      "label-sm": {
         "$type": "dimension",
         "$value": {
-          "value": 0,
-          "unit": "rem"
+          "value": 12,
+          "unit": "px"
         }
       }
     },
-    "scaleRatio": {
-      "$type": "number",
-      "$value": 1.75
-    },
-    "lineHeightPx": {
-      "heading": {
-        "$type": "dimension",
-        "$value": {
-          "value": 39,
-          "unit": "px"
-        },
-        "$description": "round(28px x 1.4) for the heading text style."
+    "weight": {
+      "body-md": {
+        "$type": "fontWeight",
+        "$value": 400
       },
-      "body": {
-        "$type": "dimension",
-        "$value": {
-          "value": 27,
-          "unit": "px"
-        },
-        "$description": "round(16px x 1.7) for the body text style."
+      "headline-lg": {
+        "$type": "fontWeight",
+        "$value": 700
       },
-      "bodyDense": {
-        "$type": "dimension",
-        "$value": {
-          "value": 21,
-          "unit": "px"
-        },
-        "$description": "round(14px x 1.5) for the bodyDense text style."
+      "label-sm": {
+        "$type": "fontWeight",
+        "$value": 500
       }
     }
   },
-  "space": {
-    "1": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "2": {
+  "radius": {
+    "md": {
       "$type": "dimension",
       "$value": {
         "value": 8,
         "unit": "px"
       }
     },
-    "3": {
+    "sm": {
       "$type": "dimension",
       "$value": {
-        "value": 12,
+        "value": 4,
         "unit": "px"
       }
-    },
-    "4": {
+    }
+  },
+  "space": {
+    "md": {
       "$type": "dimension",
       "$value": {
         "value": 16,
         "unit": "px"
       }
     },
-    "6": {
-      "$type": "dimension",
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      }
-    },
-    "8": {
-      "$type": "dimension",
-      "$value": {
-        "value": 32,
-        "unit": "px"
-      }
-    },
-    "12": {
-      "$type": "dimension",
-      "$value": {
-        "value": 48,
-        "unit": "px"
-      }
-    }
-  },
-  "radius": {
-    "control": {
+    "sm": {
       "$type": "dimension",
       "$value": {
         "value": 8,
         "unit": "px"
-      },
-      "$description": "Single control radius shared by every locale; set it from your base system."
-    },
-    "card": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
-        "unit": "px"
-      }
-    },
-    "pill": {
-      "$type": "dimension",
-      "$value": {
-        "value": 9999,
-        "unit": "px"
-      }
-    }
-  },
-  "size": {
-    "target": {
-      "aaMinimum": {
-        "$type": "dimension",
-        "$value": {
-          "value": 24,
-          "unit": "px"
-        },
-        "$description": "WCAG 2.2 SC 2.5.8 minimum interactive target floor."
-      },
-      "touchRecommended": {
-        "$type": "dimension",
-        "$value": {
-          "value": 44,
-          "unit": "px"
-        },
-        "$description": "Recommended mobile/civic/AAA interactive hit target."
-      }
-    },
-    "measure": {
-      "jaProseMax": {
-        "$type": "dimension",
-        "$value": {
-          "value": 40,
-          "unit": "rem"
-        },
-        "$description": "Upper bound for comfortable Japanese prose measure (~35-40 full-width glyphs at 16px)."
-      }
-    }
-  },
-  "elevation": {
-    "shadow": {
-      "popover": {
-        "$type": "shadow",
-        "$value": {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.059,
-              0.09,
-              0.165
-            ],
-            "hex": "#0f172a"
-          },
-          "offsetX": {
-            "value": 0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 4,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 12,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          }
-        }
-      },
-      "modal": {
-        "$type": "shadow",
-        "$value": {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.059,
-              0.09,
-              0.165
-            ],
-            "hex": "#0f172a"
-          },
-          "offsetX": {
-            "value": 0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 12,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 28,
-            "unit": "px"
-          },
-          "spread": {
-            "value": -4,
-            "unit": "px"
-          }
-        }
-      }
-    }
-  },
-  "motion": {
-    "duration": {
-      "fast": {
-        "$type": "duration",
-        "$value": {
-          "value": 120,
-          "unit": "ms"
-        }
-      },
-      "normal": {
-        "$type": "duration",
-        "$value": {
-          "value": 200,
-          "unit": "ms"
-        }
-      },
-      "reduced": {
-        "$type": "duration",
-        "$value": {
-          "value": 0,
-          "unit": "ms"
-        }
       }
     }
   },
@@ -571,6 +182,16 @@
         "source_format": "design-md"
       },
       "layer_overrides": [
+        {
+          "path": "font.weight.label-sm",
+          "base_value": 500,
+          "target_value": 400,
+          "class": "review",
+          "evidence": {
+            "source": "guardrail",
+            "key": "cjk-two-weight-ceiling-and-no-faux-italic"
+          }
+        },
         {
           "path": "font.family.sans",
           "base_value": [

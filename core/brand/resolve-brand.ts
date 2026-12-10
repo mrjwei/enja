@@ -29,6 +29,10 @@ export interface ResolvedBrand {
   /** Set when `brand.fonts.ja` was missing and the stock Japanese stack is proposed instead. */
   ja_fallback_override?: LayerOverride;
   source_format?: TokenSet["source_format"] | "manifest";
+  /** The imported token set, passed through unchanged as the base of the layer. */
+  token_set?: TokenSet;
+  /** Path of the token the Latin font role resolved to, when it came from the token file. */
+  latin_font_path?: string;
   /** Where each role came from, for example `primary: "brand.roles.primary -> color-light.solid.9"`. */
   role_sources: Record<string, string>;
   /** Set when a token file was supplied but no primary colour could be resolved from it. */
@@ -275,6 +279,8 @@ export function resolveBrand(
     ja_stack: ja,
     ja_fallback_override: override,
     source_format: tokenSet?.source_format ?? (input?.colors ? "manifest" : undefined),
+    token_set: tokenSet,
+    latin_font_path: !input?.fonts?.latin && fromToken && latinRoleToken ? latinRoleToken.path : undefined,
     role_sources: sources,
     unresolved_primary: unresolved,
     messages,

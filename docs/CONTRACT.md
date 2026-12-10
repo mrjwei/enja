@@ -48,6 +48,9 @@ Values that must differ between English and Japanese (`line-height`, `letter-spa
 - **Why:** enja's Japanese layer works by overriding tokens. A literal `line-height: 1.2` in a component rule is out of its reach.
 - **`enja doctor` checks:** scans the project's CSS for literal `line-height`, `letter-spacing` and `font-size` values in rules outside the token file, and lists each location.
 - **Fix:** replace the literal with a custom property defined in the token file.
+- **`enja layer` writes your names:** the `:lang(ja)` block in `tokens.css` and `theme.css` overrides the custom properties your CSS reads (for example `--font-sans` and `--leading-heading`), because each imported token keeps the name it was declared under.
+- **`enja layer --binding-report`** lists the literals the layer cannot reach (selector, property, value, line) and the fix: expose the value as a custom property, or use the one that already holds it. `--css <path>` limits the scan to a file or folder.
+- **What `enja layer` does with your tokens:** when a token source is present, the base output is your token set unchanged (aliases and values kept), and the `ja` mode overrides only script-dependent paths, calibrated from your own values: leading is raised to the Japanese floor (1.35 heading, 1.6 body) only where you are below it, negative tracking becomes 0, and heading sizes are compressed by the priors' Japanese/English ratio, never below your body size. Font weights stay as they are when they meet the two-weight limit; otherwise the proposed changes are listed as `review` overrides and never applied. The priors fill in only a heading or body line-height your tokens do not define. Without a token source the starter set is used.
 
 ## S4. `lang` is declared
 

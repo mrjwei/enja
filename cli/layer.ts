@@ -5,6 +5,9 @@ import type { ImportWarning, TokenSet } from "../core/model/token-set.js";
 import {
   DEFAULT_EMIT_FORMATS,
   EMIT_FORMATS,
+  buildBindingReport,
+  buildLayerOverrides,
+  formatBindingReport,
   generateLayer,
   resolveManifestBrand as resolveBrandFromTokens,
   resolveProjectGuardrails,
@@ -16,7 +19,9 @@ import {
   type ProjectManifest,
   type RegistryData,
 } from "../core/layer/index.js";
+import type { LayerOverride } from "../core/model/locale-layer.js";
 import type { ResolvedBrand } from "../core/brand/resolve-brand.js";
+import { cssFiles } from "./io/css-files.js";
 import { readAssetJson } from "./io/assets.js";
 import { importCssVarsFile, importDesignMdFile, importDtcgPath, importTailwindV4File } from "./io/importers.js";
 
@@ -95,6 +100,7 @@ export function exportStarter(options: {
   waivedCount: number;
   messages: string[];
   warnings: ImportWarning[];
+  overrides: LayerOverride[];
 } {
   const rootDir = options.rootDir ?? process.cwd();
   const manifestPath = options.manifestPath ?? defaultManifestPath(rootDir);
@@ -117,6 +123,7 @@ export function exportStarter(options: {
     waivedCount: resolved.waived.length,
     messages: brand.messages,
     warnings: brand.warnings,
+    overrides: buildLayerOverrides(manifest, priors, brand),
   };
 }
 
@@ -126,11 +133,16 @@ function printHelp() {
 Options:
   --manifest <path>  Path to project-guardrails.yaml (default: ./${PROJECT_MANIFEST_PATH} if it exists, else ${DEFAULT_MANIFEST_PATH})
   --out <dir>        Output directory (required)
+  --binding-report   List script-dependent values hard-coded in component CSS (selector, property, value) that the layer
+                     cannot reach, with the fix. Scans the manifest's folder; --out is then optional
+  --css <path>       File or folder to scan for --binding-report; repeatable (default: the manifest's folder)
   --format <name>    Emitter to run; repeatable or comma-separated (default: ${DEFAULT_EMIT_FORMATS.join(", ")}; all: ${EMIT_FORMATS.join(", ")})
   -h, --help         Show this help message`);
 }
 
-function parseCliArgs(argv: string[]): { help: boolean; manifestPath?: string; outDir: string; formats: string[] } {
+function parseCliArgs(argv: string[]): { help: boolean; manifestPath?: string; outDir: string; formats: string[]; bindingReport: boolean; css: string[] } {
+  let bindingReport = false;
+  const css: string[] = [];
   let help = false;
   let manifestPath: string | undefined;
   let outDir = "";
@@ -164,6 +176,16 @@ function parseCliArgs(argv: string[]): { help: boolean; manifestPath?: string; o
       i = nextIdx;
       continue;
     }
+    if (flag === "--binding-report") {
+      bindingReport = true;
+      continue;
+    }
+    if (flag === "--css") {
+      const [val, nextIdx] = readVal(flag, inlineVal, i);
+      css.push(val);
+      i = nextIdx;
+      continue;
+    }
     if (flag === "--format") {
       const [val, nextIdx] = readVal(flag, inlineVal, i);
       formats.push(...val.split(",").filter(Boolean));
@@ -180,7 +202,29 @@ function parseCliArgs(argv: string[]): { help: boolean; manifestPath?: string; o
     throw new Error(`Unknown flag "${token}". Run with --help for usage.`);
   }
 
-  return { help, manifestPath, outDir, formats };
+  return { help, manifestPath, outDir, formats, bindingReport, css };
+}
+
+/** Scan component CSS for hard-coded script-dependent values; the token file and the layer output are skipped. */
+export function runBindingReport(manifestPath: string | undefined, cssPaths: string[], outDir: string | undefined, rootDir = process.cwd()): string {
+  const manifestFile = manifestPath ?? defaultManifestPath(rootDir);
+  const resolvedManifest = path.resolve(rootDir, manifestFile);
+  const { manifest } = loadAndValidateManifest(manifestFile, rootDir);
+  const tokenSet = loadBrandTokenSet(manifest.brand, path.dirname(resolvedManifest));
+  const skip = new Set<string>();
+  if (manifest.brand?.tokens_path) skip.add(path.resolve(path.dirname(resolvedManifest), manifest.brand.tokens_path));
+  const outAbs = outDir ? path.resolve(rootDir, outDir) : undefined;
+  const roots = cssPaths.length ? cssPaths.map((c) => path.resolve(rootDir, c)) : [path.dirname(resolvedManifest)];
+  const files: Array<{ path: string; text: string }> = [];
+  for (const r of roots) {
+    if (!fs.existsSync(r)) throw new Error(`--css path not found: ${r}`);
+    const list = fs.statSync(r).isDirectory() ? [...cssFiles(r)] : [r];
+    for (const f of list) {
+      if (skip.has(f) || (outAbs && (f === outAbs || f.startsWith(outAbs + path.sep)))) continue;
+      files.push({ path: path.relative(rootDir, f) || f, text: fs.readFileSync(f, "utf8") });
+    }
+  }
+  return formatBindingReport(buildBindingReport(files, tokenSet));
 }
 
 /** CLI entry shared by `npm run export:starter` and `enja layer`. Returns the process exit code. */
@@ -191,10 +235,15 @@ export function runLayerCli(argv: string[]): number {
       printHelp();
       return 0;
     }
-    if (!parsed.outDir) throw new Error("Missing required --out <dir> flag. Run with --help for usage.");
+    if (!parsed.outDir && !parsed.bindingReport) throw new Error("Missing required --out <dir> flag. Run with --help for usage.");
+    if (parsed.bindingReport) console.log(runBindingReport(parsed.manifestPath, parsed.css, parsed.outDir));
+    if (!parsed.outDir) return 0;
     const result = exportStarter({ manifestPath: parsed.manifestPath, outDir: parsed.outDir, formats: parsed.formats });
     console.log(`Exported ${result.files.join(", ")} (${result.activeCount} active guardrails, ${result.waivedCount} waived)`);
     for (const message of result.messages) console.log(`note: ${message}`);
+    for (const o of result.overrides.filter((x) => x.class === "review")) {
+      console.log(`review: ${o.path} ${JSON.stringify(o.base_value)} -> ${JSON.stringify(o.target_value)} (${o.evidence.key}); proposed only, not applied`);
+    }
     for (const w of result.warnings) console.warn(`warning [${w.code}]${w.path ? ` ${w.path}` : ""}: ${w.message}`);
     return 0;
   } catch (err) {

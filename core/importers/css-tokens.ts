@@ -237,6 +237,7 @@ export function buildCssTokenSet(
     const token: Token = { path: e.path, value: r.value };
     if (r.type) token.type = r.type;
     if (r.alias_of) token.alias_of = r.alias_of;
+    token.origin = e.name;
     tokens.push(token);
   }
   return withContrastWarnings({ source_format: format, modes: ["default"], tokens: sortTokens(tokens), warnings });
