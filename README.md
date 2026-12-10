@@ -6,7 +6,7 @@
 
 **Make your design system read right in Japanese, and keep it one system in both languages.**
 
-`enja` takes the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Your own tokens stay as they are: colour, radius and spacing pass through unchanged, and only script-dependent values (line height, tracking, heading size) get a `:lang(ja)` override, calibrated from your values. Choices that touch the brand, such as font weights, are listed as `review` proposals and never applied. Then it checks the rendered page in English and Japanese and tells you what drifted.
+`enja` takes the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Your own tokens stay as they are: colour, radius and spacing pass through unchanged, and only script-dependent values get a `:lang(ja)` override: the Japanese font stack, plus line height, tracking and heading size calibrated from your values. Choices that touch the brand, such as font weights, are listed as `review` proposals and never applied. Then it checks the rendered page in English and Japanese and tells you what drifted.
 
 ### Before / after
 
