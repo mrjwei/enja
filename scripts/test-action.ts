@@ -40,4 +40,21 @@ for (const [page, code] of [["good", "0"], ["bad", "1"]] as const) {
   assert.match(fs.readFileSync(out, "utf8"), new RegExp(`^exit-code=${code}$`, "m"), page);
   assert.ok(fs.existsSync(path.join(dir, "enja-report.json")) && fs.existsSync(path.join(dir, "enja-report.html")), `${page} reports written`);
 }
+// pages file, JA pattern and viewports reach the CLI as flags
+{
+  const stub = path.join(tmp, "enja-echo");
+  fs.writeFileSync(stub, '#!/bin/sh\nprintf "%s\\n" "$@" > "$ARGS_OUT"\n', { mode: 0o755 });
+  const argsOut = path.join(tmp, "args.txt");
+  const r = spawnSync(path.join(ROOT, "action", "run-check.sh"), [], {
+    cwd: ROOT,
+    encoding: "utf8",
+    env: { ...process.env, ENJA_BIN: stub, ARGS_OUT: argsOut, REPORT_DIR: path.join(tmp, "report-echo"), GITHUB_OUTPUT: path.join(tmp, "echo.out"), INPUT_URL: "https://example.com", INPUT_PAGES: "pages.txt", INPUT_JA_PATTERN: "/ja{path}", INPUT_VIEWPORTS: "1280x800, 390x844\n768x1024" },
+  });
+  assert.equal(r.status, 0);
+  const args = fs.readFileSync(argsOut, "utf8").trim().split("\n");
+  const flag = (f: string) => args.flatMap((a, i) => (a === f ? [args[i + 1]] : []));
+  assert.deepEqual(flag("--pages"), ["pages.txt"]);
+  assert.deepEqual(flag("--ja-pattern"), ["/ja{path}"]);
+  assert.deepEqual(flag("--viewport"), ["1280x800", "390x844", "768x1024"]);
+}
 console.log("PASS action: action.yml wiring; run-check.sh reports exit 0 for good.html and 1 for bad.html");

@@ -14,10 +14,19 @@ args=("${INPUT_URL:?url is required}" --out "$report_dir/enja-report.json")
 [ "${INPUT_SET_LANG:-false}" = "true" ] && args+=(--set-lang)
 [ "${INPUT_A11Y:-false}" = "true" ] && args+=(--a11y)
 [ "${INPUT_SCREENSHOTS:-true}" = "false" ] && args+=(--no-screenshots)
+[ -n "${INPUT_PAGES:-}" ] && args+=(--pages "$INPUT_PAGES")
+[ -n "${INPUT_JA_PATTERN:-}" ] && args+=(--ja-pattern "$INPUT_JA_PATTERN")
+if [ -n "${INPUT_VIEWPORTS:-}" ]; then
+  # comma- or newline-separated
+  while IFS= read -r vp || [ -n "$vp" ]; do
+    vp="$(printf '%s' "$vp" | tr -d '[:space:]')"
+    [ -n "$vp" ] && args+=(--viewport "$vp")
+  done < <(printf '%s' "$INPUT_VIEWPORTS" | tr ',' '\n')
+fi
 [ -n "${INPUT_MANIFEST:-}" ] && args+=(--manifest "$INPUT_MANIFEST")
 if [ -n "${INPUT_RULE_PACKS:-}" ]; then
   # comma- or newline-separated
-  while IFS= read -r pack; do
+  while IFS= read -r pack || [ -n "$pack" ]; do
     pack="$(printf '%s' "$pack" | tr -d '[:space:]')"
     [ -n "$pack" ] && args+=(--rule-pack "$pack")
   done < <(printf '%s' "$INPUT_RULE_PACKS" | tr ',' '\n')
