@@ -4,6 +4,7 @@
  */
 import { deriveJaUrl } from "../doctor/page.js";
 import type { ManifestLocales } from "../layer/types.js";
+import type { Judgment } from "./judge.js";
 import type { Finding } from "./rules/index.js";
 
 export const DEFAULT_VIEWPORT = { width: 1280, height: 800 } as const;
@@ -66,6 +67,8 @@ export interface SiteEntry {
   summary: { must: number; should: number; may: number; total: number };
   findings: Finding[];
   manual: unknown[];
+  /** Judge verdicts (`--judge`); advisory only, never counted. */
+  advisory?: Judgment[];
   compliance?: unknown;
 }
 
