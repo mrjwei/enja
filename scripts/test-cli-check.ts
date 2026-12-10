@@ -156,7 +156,7 @@ try {
   assert.equal(parity(swWaived.report).length, 1);
   assert.equal(parity(swWaived.report)[0].waived?.owner, "design-team", "selector-scoped waiver marks the finding waived");
   assert.equal(swWaived.report.compliance.parity.find((r: { ruleId: string }) => r.ruleId === "locale-parity-drift").status, "waived", "compliance matrix shows parity as waived");
-  assert.ok(fs.readFileSync(path.join(tmp, "switcher-waived.html"), "utf8").includes("data-testid=&#39;promo&#39;") || fs.readFileSync(path.join(tmp, "switcher-waived.html"), "utf8").includes("promo"), "HTML report shows the waiver scope");
+  assert.ok(fs.readFileSync(path.join(tmp, "switcher-waived.html"), "utf8").includes("<td><code>[data-testid=&#39;promo&#39;]</code></td>"), "HTML report shows the waiver scope");
   assert.equal(swWaived.report.summary.total, sw.report.summary.total - 1, "waived finding is not counted");
   const swMiss = await scoped("switcher-waiver-miss-manifest.yaml", "switcher-miss.json");
   assert.ok(!parity(swMiss.report)[0].waived, "a waiver scoped elsewhere does not cover the finding");

@@ -161,34 +161,52 @@ export function isStateDifference(en: TextElementSnapshot, ja: TextElementSnapsh
   return STATE_KEYS.some((k) => en.state?.[k] !== ja.state?.[k]);
 }
 
-/** Pairing key: own `data-testid`, else role + the last PAIR_PATH_SEGMENTS segments of the selector path. */
+/** Pairing keys: own `data-testid`, else role + the full selector path, else role + its last PAIR_PATH_SEGMENTS segments. */
 const PAIR_PATH_SEGMENTS = 4;
-const pairKey = (e: TextElementSnapshot): string =>
+const exactKey = (e: TextElementSnapshot): string => (e.testId ? `t:${e.testId}` : `r:${e.role}|${e.selector}`);
+const tailKey = (e: TextElementSnapshot): string =>
   e.testId ? `t:${e.testId}` : `r:${e.role}|${e.selector.split(" > ").slice(-PAIR_PATH_SEGMENTS).join(" > ")}`;
 
-/**
- * Pair EN and JA elements by key (own `data-testid`, else role + the tail of the selector path, so an
- * extra wrapper in one template does not break pairing). Elements sharing a key pair by document
- * order: 1st EN with 1st JA, and so on. Pairs that differ by a legitimate state are dropped.
- */
-export function pairElements(en: StyleSnapshot, ja: StyleSnapshot): Array<[TextElementSnapshot, TextElementSnapshot]> {
-  const keyOf = pairKey;
+/** Pairs `en` and `ja` elements that share `keyOf`, by document order; returns the pairs and the unpaired elements. */
+function pairBy(
+  en: TextElementSnapshot[],
+  ja: TextElementSnapshot[],
+  keyOf: (e: TextElementSnapshot) => string,
+): { pairs: Array<[TextElementSnapshot, TextElementSnapshot]>; restEn: TextElementSnapshot[]; restJa: TextElementSnapshot[] } {
   const index = new Map<string, TextElementSnapshot[]>();
-  for (const e of en.elements) {
+  for (const e of en) {
     const list = index.get(keyOf(e));
     if (list) list.push(e);
     else index.set(keyOf(e), [e]);
   }
   const used = new Map<string, number>();
+  const pairedEn = new Set<TextElementSnapshot>();
   const pairs: Array<[TextElementSnapshot, TextElementSnapshot]> = [];
-  for (const j of ja.elements) {
+  const restJa: TextElementSnapshot[] = [];
+  for (const j of ja) {
     const k = keyOf(j);
     const n = used.get(k) ?? 0;
     const e = index.get(k)?.[n];
     if (e) {
       used.set(k, n + 1);
-      if (!isStateDifference(e, j)) pairs.push([e, j]);
-    }
+      pairedEn.add(e);
+      pairs.push([e, j]);
+    } else restJa.push(j);
   }
-  return pairs;
+  return { pairs, restEn: en.filter((e) => !pairedEn.has(e)), restJa };
+}
+
+/**
+ * Pair EN and JA elements: first by own `data-testid` or role + full selector path, then the leftovers by
+ * role + the tail of the path, so an extra wrapper in one template does not break pairing while elements
+ * whose full paths match are never re-paired across regions. Elements sharing a key pair by document
+ * order: 1st EN with 1st JA, and so on. Pairs that differ by a legitimate state are dropped.
+ */
+export function pairElements(en: StyleSnapshot, ja: StyleSnapshot): Array<[TextElementSnapshot, TextElementSnapshot]> {
+  const exact = pairBy(en.elements, ja.elements, exactKey);
+  const tail = pairBy(exact.restEn, exact.restJa, tailKey);
+  const order = new Map(ja.elements.map((j, i) => [j, i]));
+  return [...exact.pairs, ...tail.pairs]
+    .sort((a, b) => order.get(a[1])! - order.get(b[1])!)
+    .filter(([e, j]) => !isStateDifference(e, j));
 }
