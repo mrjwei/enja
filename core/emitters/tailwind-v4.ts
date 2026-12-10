@@ -1,5 +1,5 @@
 import { cssName, flattenTokens } from "./css-vars-common.js";
-import { JA_UTILITY_CSS } from "./ja-utilities.js";
+import { jaUtilityCss } from "./ja-utilities.js";
 
 /** DTCG path -> Tailwind v4 theme variable name (no `--`); undefined means the token has no theme slot. */
 export function tailwindName(dotted: string): string | undefined {
@@ -30,7 +30,7 @@ export function emitTailwindV4(tokens: Record<string, any>): string {
     .filter((t) => t.ja !== undefined)
     .map((t) => `    --${t.name}: ${t.ja};`)
     .join("\n");
-  const utilities = JA_UTILITY_CSS.trimEnd()
+  const utilities = jaUtilityCss(flat).trimEnd()
     .split("\n")
     .map((l) => (l ? `  ${l}` : l))
     .join("\n");

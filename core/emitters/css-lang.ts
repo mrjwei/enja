@@ -1,5 +1,5 @@
 import { flattenTokens } from "./css-vars-common.js";
-import { JA_UTILITY_CSS } from "./ja-utilities.js";
+import { jaUtilityCss } from "./ja-utilities.js";
 
 /**
  * Emit tokens.css: `:root` holds the base tokens, `:lang(ja)` overrides only the custom
@@ -22,5 +22,5 @@ ${root}
 ${ja}
 }
 
-${JA_UTILITY_CSS}`;
+${jaUtilityCss(flat)}`;
 }

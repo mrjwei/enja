@@ -52,6 +52,12 @@ enja 0.1.0, one EN/JA pair at a time with `--a11y`, against the HP's `main` (d52
 - Criterion 1 counts every Japanese finding at must, enja's typography rules and axe together (owner, 2026-12-10). Parity findings count only under criterion 2.
 - `results/B0-doctor.txt` and `.json` hold `enja doctor` on `main` with `--url http://localhost:3000/`: S1, S3 and S4 pass; S2, S5 and S6 fail, because the HP has no manifest yet and its switcher and current-page links are unmarked. S1 reads `app/global.css` (13 tokens), not the HP's DTCG `tokens/tokens.json`.
 
+### Stage 4 setup in worktree B (2026-12-10)
+
+- `enja init` (marketing, tech) detected the HP's own `app/global.css`. The manifest was edited to point at Linework UI v3's `tokens.json` (82d5cf4) instead, with `brand.roles` from Linework's "Tokens for tools" table (primary `color.solid`, primary-hover `color.graphite`, text `color.ink`, surface `color.paper`, both fonts `font.family.sans`), `brand.fonts.ja` led by IBM Plex Sans JP, and `locales.routes` path-prefix `/ja`.
+- `enja doctor` needed two site changes in B, which A does not get: the literal `line-height: 1.5` on `.prose pre code` now reads `var(--font-line-height-normal)` (same value), and the header marks the language switcher with `data-enja-ignore` and the current home and nav links with `aria-current="page"`. Doctor then passes S1–S6 on `/` and `/posts` (`results/B-doctor.txt`, `.json`).
+- 0.2.1's layer forced weight 700 on Japanese headings (against the 500 decision) and wrote leading overrides under its own names, which Linework never reads. 0.2.2 fixes both, so B's layer is generated with 0.2.2. The checks stay on 0.2.1 for every condition: 0.2.2 changes only the layer, not `enja check`.
+
 ### Owner input still needed
 
 - Slug approval and the final merge in the HP repo.
