@@ -9,6 +9,7 @@ export const jaHeadingNegativeTracking: Rule = {
   id: "ja-heading-negative-tracking",
   guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
   description: "JA headings must not use negative letter-spacing.",
+  inherits: "letterSpacing",
   run: (snap, ctx) =>
     snap.elements
       .filter((e) => isJaScript(e) && e.role === "heading" && tooTight(e, ctx))
@@ -25,6 +26,7 @@ export const jaNegativeTracking: Rule = {
   id: "ja-negative-tracking",
   guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
   description: "JA body, control and table text must not use negative letter-spacing.",
+  inherits: "letterSpacing",
   run: (snap, ctx) =>
     snap.elements
       .filter((e) => isJaScript(e) && e.role !== "heading" && tooTight(e, ctx))
@@ -40,6 +42,7 @@ export const jaHeadingLeadingTooTight: Rule = {
   id: "ja-heading-leading-too-tight",
   guardrailId: "cjk-heading-leading-and-zero-negative-tracking",
   description: "JA heading line-height must stay at or above the priors-derived floor.",
+  inherits: "lineHeight",
   run: (snap, ctx) =>
     snap.elements
       .filter(
@@ -58,6 +61,7 @@ export const jaBodyLeadingTooTight: Rule = {
   id: "ja-body-leading-too-tight",
   guardrailId: "readable-measure-and-body-line-height",
   description: "JA prose line-height must stay at or above the priors-derived floor.",
+  inherits: "lineHeight",
   run: (snap, ctx) =>
     snap.elements
       .filter(
@@ -76,6 +80,7 @@ export const jaFauxItalic: Rule = {
   id: "ja-faux-italic",
   guardrailId: "cjk-two-weight-ceiling-and-no-faux-italic",
   description: "JA text must not be italic or oblique.",
+  inherits: "fontStyle",
   run: (snap) =>
     snap.elements
       .filter((e) => isJa(e) && /^(italic|oblique)/.test(e.fontStyle))
@@ -87,26 +92,30 @@ export const jaFauxItalic: Rule = {
       })),
 };
 
-/** Reports the first element that introduces each weight beyond the ceiling. */
+/**
+ * Page-level: reports once per snapshot. Weights are ranked by first appearance; those past the
+ * ceiling are excess, and the finding sits on the first element that uses one of them.
+ */
 export const jaTooManyWeights: Rule = {
   id: "ja-too-many-weights",
   guardrailId: "cjk-two-weight-ceiling-and-no-faux-italic",
   description: "JA text may use at most the priors-derived number of distinct weights.",
   run: (snap, ctx) => {
-    const seen = new Set<number>();
-    const out = [];
-    for (const element of snap.elements.filter(isJa)) {
-      if (seen.has(element.fontWeight)) continue;
-      seen.add(element.fontWeight);
-      if (seen.size > ctx.thresholds.jaMaxWeights) {
-        out.push({
-          element,
-          message: `Japanese text uses more than ${ctx.thresholds.jaMaxWeights} distinct font weights.`,
-          observed: [...seen].sort((a, b) => a - b).join(", "),
-          expected: `<= ${ctx.thresholds.jaMaxWeights} weights`,
-        });
-      }
-    }
-    return out;
+    const ja = snap.elements.filter(isJa);
+    const order: number[] = [];
+    for (const e of ja) if (!order.includes(e.fontWeight)) order.push(e.fontWeight);
+    if (order.length <= ctx.thresholds.jaMaxWeights) return [];
+    const excess = new Set(order.slice(ctx.thresholds.jaMaxWeights));
+    const users = ja.filter((e) => excess.has(e.fontWeight));
+    return [
+      {
+        element: users[0],
+        message: `Japanese text uses more than ${ctx.thresholds.jaMaxWeights} distinct font weights.`,
+        observed: [...order].sort((a, b) => a - b).join(", "),
+        expected: `<= ${ctx.thresholds.jaMaxWeights} weights`,
+        affected: users.length,
+        samples: users.slice(0, 3).map((e) => e.selector),
+      },
+    ];
   },
 };

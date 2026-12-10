@@ -33,6 +33,14 @@ try {
   const bad = await run("bad.html", "bad.json");
   assert.equal(bad.status, 1, "bad.html exits 1");
   assert.ok(bad.report.summary.must > 0);
+  // Denominators and grouped causes are part of the report contract (P7-9).
+  for (const loc of ["en", "ja"]) {
+    const c = bad.report.elements[loc];
+    assert.ok(c && c.total > 0 && c.ja >= 0 && c.ja_text <= c.ja, `elements.${loc} has total/ja/ja_text`);
+  }
+  assert.ok(bad.report.elements.ja.ja > 0 && bad.report.elements.ja.ja_text > 0, "JA locale counts Japanese elements");
+  assert.equal(typeof bad.report.summary.per_100_ja, "number", "summary.per_100_ja is a number when JA elements exist");
+  assert.ok(bad.report.findings.every((f: { affected?: number }) => f.affected === undefined || (Number.isInteger(f.affected) && f.affected >= 1)), "affected is a positive integer when present");
   const good = await run("good.html", "good.json");
   const html = fs.readFileSync(path.join(tmp, "bad.html"), "utf8");
   assert.ok(html.includes("data:image/png;base64,") && html.includes("ja-heading-negative-tracking") && html.includes("日本語見出しの行間"), "HTML report has screenshots, rule ids and JA guardrail titles");

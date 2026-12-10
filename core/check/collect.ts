@@ -60,6 +60,43 @@ export function collectStyleSnapshot(): StyleSnapshot {
       .map((f) => f.trim().replace(/^["']|["']$/g, ""))
       .filter(Boolean);
 
+  // Where an inherited value comes from: the first element up the chain whose value differs from its parent's.
+  const styleCache = new Map<Element, CSSStyleDeclaration>();
+  const styleOf = (el: Element) => {
+    let c = styleCache.get(el);
+    if (!c) styleCache.set(el, (c = getComputedStyle(el)));
+    return c;
+  };
+  const originValue = (el: Element, prop: string): string => {
+    const c = styleOf(el);
+    if (prop === "lineHeight") {
+      const fs = parseFloat(c.fontSize);
+      const lh = parseFloat(c.lineHeight);
+      return c.lineHeight === "normal" || !fs || !Number.isFinite(lh) ? "normal" : String(Math.round((lh / fs) * 1000) / 1000);
+    }
+    return String((c as unknown as Record<string, string>)[prop]);
+  };
+  // A fixed line-height (px) inherits as the same px, a unitless one as the same ratio: either match means inherited.
+  const sameValue = (a: Element, b: Element, prop: string): boolean =>
+    originValue(a, prop) === originValue(b, prop) || (prop === "lineHeight" && styleOf(a).lineHeight === styleOf(b).lineHeight);
+  const originOf = (el: Element, prop: string): Element => {
+    let cur = el;
+    for (let p = cur.parentElement; p; p = cur.parentElement) {
+      if (!sameValue(p, cur, prop)) break;
+      cur = p;
+    }
+    return cur;
+  };
+  const originSelector = (el: Element): string => (el === document.documentElement ? "html" : selectorOf(el));
+  const valueOriginOf = (el: Element): StyleSnapshot["elements"][number]["valueOrigin"] => {
+    const out: Record<string, string> = {};
+    for (const prop of ["lineBreak", "wordBreak", "letterSpacing", "fontFamily", "fontStyle", "fontFeatureSettings", "lineHeight"]) {
+      const o = originOf(el, prop);
+      if (o !== el) out[prop] = originSelector(o);
+    }
+    return Object.keys(out).length ? (out as StyleSnapshot["elements"][number]["valueOrigin"]) : undefined;
+  };
+
   const normalLineHeights = new Map<string, number>();
   const elements: StyleSnapshot["elements"] = [];
   for (const el of Array.from(document.body.querySelectorAll("*"))) {
@@ -133,6 +170,7 @@ export function collectStyleSnapshot(): StyleSnapshot {
       wordBreak: cs.wordBreak,
       overflowWrap: cs.overflowWrap,
       textAlign: cs.textAlign,
+      valueOrigin: valueOriginOf(el),
       inlineSize: { px: round(inlinePx), em: round(inlinePx / fontSizePx), ch: round(inlinePx / chPx) },
       scrollWidth: (el as HTMLElement).scrollWidth,
       clientWidth: (el as HTMLElement).clientWidth,

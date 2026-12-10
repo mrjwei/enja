@@ -1,4 +1,5 @@
 import type { ManualItem } from "./dispatch.js";
+import type { ElementCounts } from "./denominators.js";
 import type { Finding } from "./rules/index.js";
 
 export interface GuardrailDetail {
@@ -11,7 +12,9 @@ export interface GuardrailDetail {
 export interface ReportInput {
   url: string;
   findings: Finding[];
-  summary: { must: number; should: number; may: number; total: number };
+  summary: { must: number; should: number; may: number; total: number; per_100_ja?: number | null };
+  /** Element counts per locale (denominators); shown in the summary line when present. */
+  elements?: Partial<Record<"en" | "ja", ElementCounts>>;
   /** Data URIs keyed by locale. */
   screenshots: Partial<Record<"en" | "ja", string>>;
   guardrails: GuardrailDetail[];
@@ -25,6 +28,23 @@ export interface ReportInput {
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+const affectedHtml = (f: Finding) =>
+  f.affected && f.affected > 1
+    ? `<br><small>${f.affected} elements, e.g. ${(f.samples ?? []).map((s) => `<code>${esc(s)}</code>`).join(", ")}</small>`
+    : "";
+
+const denominators = (input: ReportInput): string => {
+  const parts = (["en", "ja"] as const)
+    .filter((l) => input.elements?.[l])
+    .map((l) => {
+      const c = input.elements![l]!;
+      return `${l.toUpperCase()}: ${c.total} elements, ${c.ja} Japanese, ${c.ja_text} with kana/kanji`;
+    });
+  const per = input.summary.per_100_ja;
+  if (per !== undefined && per !== null) parts.push(`${per} findings per 100 Japanese elements`);
+  return parts.length ? `<br><small>${esc(parts.join(" · "))}</small>` : "";
+};
 
 /** Self-contained HTML (no scripts, inline CSS) with paired screenshots and a findings table. */
 export function renderHtmlReport(input: ReportInput): string {
@@ -45,7 +65,7 @@ export function renderHtmlReport(input: ReportInput): string {
       : esc(f.guardrailId);
     const w = f.waived;
     const status = w ? `waived<br><small>${esc(w.owner)}${w.expires ? ` until ${esc(w.expires)}` : ""}: ${esc(w.reason)}</small>` : esc(f.severity);
-    return `<tr class="${w ? "waived" : esc(f.severity)}"><td>${status}</td><td><code>${esc(f.ruleId)}</code></td><td><code>${esc(f.selector)}</code> <small>[${esc(f.lang || "-")}]</small></td><td>${esc(f.message)}<br><small>observed ${esc(f.observed ?? "")} / expected ${esc(f.expected ?? "")}</small></td><td>${link}</td></tr>`;
+    return `<tr class="${w ? "waived" : esc(f.severity)}"><td>${status}</td><td><code>${esc(f.ruleId)}</code></td><td><code>${esc(f.selector)}</code> <small>[${esc(f.lang || "-")}]</small>${affectedHtml(f)}</td><td>${esc(f.message)}<br><small>observed ${esc(f.observed ?? "")} / expected ${esc(f.expected ?? "")}</small></td><td>${link}</td></tr>`;
   };
   const table = (list: Finding[], first: string) =>
     `<table><thead><tr><th>${first}</th><th>Rule</th><th>Element</th><th>Detail</th><th>Guardrail / ガードレール</th></tr></thead><tbody>
@@ -72,7 +92,7 @@ ${[...manualItems.values()].map((m) => `<li><strong>${esc(m.severity)}</strong> 
   tr.waived td:first-child{color:#b45309}tr.must td:first-child{color:#b91c1c;font-weight:700}tr.should td:first-child{color:#b45309;font-weight:700}
 </style></head><body>
 <h1>enja check report / チェックレポート</h1>
-<p><code>${esc(input.url)}</code> — ${input.summary.total} finding(s): ${input.summary.must} must, ${input.summary.should} should, ${input.summary.may} may</p>
+<p><code>${esc(input.url)}</code> — ${input.summary.total} finding(s): ${input.summary.must} must, ${input.summary.should} should, ${input.summary.may} may${denominators(input)}</p>
 <div class="shots">
 ${shots}
 </div>
