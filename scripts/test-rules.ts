@@ -224,6 +224,13 @@ assert.throws(
   const enP = mk("body > main > section > div > ul > li:nth-of-type(2) > a", "Home");
   const jaP = mk("body > main > section > div > div > ul > li:nth-of-type(2) > a", "ホーム");
   assert.equal(pairElements(wrap([enP]), wrap([jaP])).length, 1, "extra wrapper still pairs");
+  // full-path matches win over tail matches: a JA footer link is not paired with an EN header link of the same tail
+  const enHead = mk("body > header > nav > ul > li:nth-of-type(3) > a", "Blog");
+  const enFoot = mk("body > footer > nav > ul > li:nth-of-type(3) > a", "Legal");
+  const jaFoot = mk("body > footer > nav > ul > li:nth-of-type(3) > a", "法務");
+  const exactPairs = pairElements(wrap([enHead, enFoot]), wrap([jaFoot]));
+  assert.equal(exactPairs.length, 1);
+  assert.equal(exactPairs[0][0].text, "Legal", "full path pairs before the shared tail");
   assert.equal(validateStyleSnapshot(wrap([mk(sel, "x", { state: { ariaCurrent: "page", ignore: true } })])).length, 0, "state validates");
   assert.ok(validateStyleSnapshot(wrap([mk(sel, "x", { state: { ignore: "yes" } as never })])).length > 0, "bad state is rejected");
   console.log("PASS P7-10 parity state skips and pairing");

@@ -152,26 +152,42 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
     const packFindings: Finding[] = [];
     const manual: ManualItem[] = [];
     const axeByLocale: Partial<Record<"en" | "ja", ReturnType<typeof axeFindings>>> = {};
-    // Selector-scoped waivers: per exception selector, the finding selectors (snapshot paths, pack and axe selectors) it covers.
+    // Selector-scoped waivers: per exception selector, the finding selectors (snapshot paths, pack and axe selectors) it covers,
+    // recorded per locale page so a path that is in scope on one page does not waive the same path on the other.
     const scopeSelectors = [...new Set(exceptions.flatMap((e) => (e.selector ? [e.selector] : [])))];
     const scopeMatches = new Map<string, Set<string>>(scopeSelectors.map((sel) => [sel, new Set<string>()]));
-    const recordScope = async (paths: string[]) => {
+    const scopeKey = (locale: "en" | "ja", path: string) => `${locale}\u0000${path}`;
+    const localeOf = new Map<Finding, "en" | "ja">();
+    const recordScope = async (locale: "en" | "ja", paths: string[]) => {
       if (!scopeSelectors.length || !paths.length) return;
-      const hits = await page.evaluate(
-        ({ sels, paths }) =>
-          sels.map((sel) =>
-            paths.filter((p) => {
-              try {
-                const el = document.querySelector(p);
-                return !!el && !!el.closest(sel);
-              } catch {
-                return false;
-              }
-            }),
-          ),
+      const { invalid, hits } = await page.evaluate(
+        ({ sels, paths }) => {
+          const invalid = sels.filter((sel) => {
+            try {
+              document.querySelector(sel);
+              return false;
+            } catch {
+              return true;
+            }
+          });
+          const hits = sels.map((sel) =>
+            invalid.includes(sel)
+              ? []
+              : paths.filter((p) => {
+                  try {
+                    const el = document.querySelector(p);
+                    return !!el && !!el.closest(sel);
+                  } catch {
+                    return false;
+                  }
+                }),
+          );
+          return { invalid, hits };
+        },
         { sels: scopeSelectors, paths: [...new Set(paths)] },
       );
-      scopeSelectors.forEach((sel, i) => hits[i].forEach((p) => scopeMatches.get(sel)!.add(p)));
+      if (invalid.length) throw new Error(`exceptions[].selector is not a valid CSS selector: ${invalid.map((s) => JSON.stringify(s)).join(", ")}`);
+      scopeSelectors.forEach((sel, i) => hits[i].forEach((p) => scopeMatches.get(sel)!.add(scopeKey(locale, p))));
     };
     const take = async (localeOrAuto: "en" | "ja" | "auto", u: string, forceLang?: string) => {
       const r = await snapshotAt(page, u, shoot, a11y, options.judge ?? false, forceLang);
@@ -190,15 +206,18 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
         // with --a11y the full axe run already reports these violations; keep one finding per axe rule + element
         const seen = new Set((axeNative ?? []).map((f) => `${f.ruleId.slice(4)}|${f.selector}`));
         const kindOf = new Map(packRules.map((x) => [x.id, x.check.kind]));
-        packFindings.push(...d.findings.filter((f) => !(kindOf.get(f.ruleId) === "axe" && seen.has(`${f.observed}|${f.selector}`))));
+        const kept = d.findings.filter((f) => !(kindOf.get(f.ruleId) === "axe" && seen.has(`${f.observed}|${f.selector}`)));
+        kept.forEach((f) => localeOf.set(f, locale));
+        packFindings.push(...kept);
         manual.push(...d.manual);
         scopedExtra.push(...d.findings.map((f) => f.selector));
       }
       if (axeNative) {
         axeByLocale[locale] = axeNative;
+        axeNative.forEach((f) => localeOf.set(f, locale));
         scopedExtra.push(...axeNative.map((f) => f.selector));
       }
-      await recordScope([...r.snapshot.elements.map((e) => e.selector), ...scopedExtra]);
+      await recordScope(locale, [...r.snapshot.elements.map((e) => e.selector), ...scopedExtra]);
     };
     const mode = options.mode;
     if (mode.kind === "single") {
@@ -219,7 +238,9 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
     // Only for the locales the pack rule covers: a pack copy limited to ja does not run on an en page that holds a lang=ja section.
     for (const [loc, snap] of Object.entries(snapshots) as Array<["en" | "ja", StyleSnapshot]>) {
       const covered = new Set(packRules.filter((r) => r.check.kind === "snapshot" && ruleAppliesTo(r, loc)).map((r) => r.check.params?.rule));
-      findings.push(...runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => !covered.has(r.id)) }));
+      const own = runRules(snap, { guardrails, thresholds, rules: ALL_RULES.filter((r) => !covered.has(r.id)) });
+      own.forEach((f) => localeOf.set(f, loc));
+      findings.push(...own);
     }
     if (snapshots.en && snapshots.ja) {
       findings.push(...runPairRules(snapshots.en, snapshots.ja, { guardrails, thresholds, rules: ALL_PAIR_RULES }));
@@ -236,7 +257,9 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
     const today = options.today ?? new Date().toISOString().slice(0, 10);
     const waivers = toWaivers(exceptions, today);
     for (const f of findings) {
-      const w = activeWaiverFor(f, waivers, (wv, fi) => scopeMatches.get(wv.selector!)?.has(fi.selector) ?? false);
+      // A pair finding concerns both pages, so it is in scope when its element is in scope on either.
+      const locs = localeOf.has(f) ? [localeOf.get(f)!] : (["en", "ja"] as const);
+      const w = activeWaiverFor(f, waivers, (wv, fi) => locs.some((l) => scopeMatches.get(wv.selector!)?.has(scopeKey(l, fi.selector)) ?? false));
       if (w) f.waived = { owner: w.owner, expires: w.expires, reason: w.reason };
     }
     const compliance = packRules.length || waivers.length
