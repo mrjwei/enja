@@ -1,0 +1,19 @@
+PASS  S1  One machine-readable token source
+        app/global.css (tailwind-v4, 13 tokens)
+FAIL  S2  Brand roles are resolvable
+        primary: no brand.roles.primary, no conventional token (color.primary, color.brand.primary, ...) and no brand.colors.primary.
+        font-latin: no brand.roles.font-latin, no conventional token (font.family.sans, ...) and no brand.fonts.latin.
+      fix: Declare the role under brand.roles in project-guardrails.yaml, for example `roles: { primary: "color-light.solid.9", font-latin: "fontFamily.sans" }`.
+PASS  S3  Script-dependent type values read through custom properties
+        1 stylesheet(s) scanned; no literal line-height, letter-spacing or font-size in component rules
+PASS  S4  lang is declared on pages and mixed-language fragments
+        <html lang="en">
+FAIL  S5  EN and JA URLs map by a declared rule
+        locales.routes is not declared, so enja cannot pair an English page with its Japanese page.
+      fix: Declare locales.routes in project-guardrails.yaml (kind: path-prefix | query | subdomain, ja: "/ja" | "lang" | "ja"), or fix the route so the Japanese URL serves lang="ja".
+FAIL  S6  Locale-dependent stateful elements are marked
+        http://localhost:3000/: current link a.flex.items-center ("") has neither aria-current nor data-enja-ignore
+        http://localhost:3000/: switcher link a.px-1.5.py-1 ("日本語") has neither aria-current nor data-enja-ignore
+      fix: Add aria-current="page" to the current-page link and data-enja-ignore to the language switcher.
+
+3 of 6 standards failed. See docs/CONTRACT.md.
