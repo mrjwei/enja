@@ -41,12 +41,17 @@ export async function runSite(options: SiteOptions): Promise<Array<{ entry: Site
   const viewports = options.viewports.length ? options.viewports : [{ ...DEFAULT_VIEWPORT }];
   const baseUrl = options.base.url;
   if (!/^https?:\/\//i.test(baseUrl)) throw new Error("--pages needs <url> to be the site's base URL (http or https)");
+  // Pages-file entries start with "/", so they resolve from the origin: a path on the base URL would be silently dropped.
+  if (new URL(baseUrl).pathname !== "/") throw new Error(`--pages needs <url> to be the site's origin (no path), got ${baseUrl}; put the path in the pages file`);
   const explicit = options.base.mode.kind === "lang-param" || options.base.mode.kind === "set-lang";
   const mapper = explicit ? undefined : jaMapper(baseUrl, options.jaPattern, manifestLocales(options.base.manifest));
   const out: Array<{ entry: SiteEntry; result: CheckResult }> = [];
   for (const page of pages) {
     const url = new URL(page, baseUrl).href;
-    const jaUrl = mapper?.(page, url);
+    const mapped = mapper?.(page, url);
+    // A page already at its JA URL (for example under the path-prefix) has no EN counterpart to compare.
+    if (mapped !== undefined && mapped === url) throw new Error(`Pages file entry ${page} is already a Japanese URL; list the English path`);
+    const jaUrl = mapped;
     for (const viewport of viewports) {
       const mode = jaUrl ? ({ kind: "ja-url", jaUrl } as const) : options.base.mode;
       const result = await runCheck({ ...options.base, url, mode, viewport });
@@ -62,6 +67,7 @@ export async function runSite(options: SiteOptions): Promise<Array<{ entry: Site
           summary: result.summary,
           findings: result.findings,
           manual: result.manual,
+          ...(result.advisory ? { advisory: result.advisory } : {}),
           ...(result.compliance ? { compliance: result.compliance } : {}),
         },
       });
@@ -117,7 +123,10 @@ export async function siteMain(options: SiteOptions, out: string): Promise<numbe
   const htmlPath = out.replace(/\.json$/i, "") + ".html";
   const details = readAssetJson<any>("guardrails.json").guardrails as GuardrailDetail[];
   fs.writeFileSync(htmlPath, renderSiteHtml(options.base.url, runs, details));
-  for (const e of entries) console.log(`${e.page} @ ${e.viewport}: ${e.summary.total} finding(s) (${e.summary.must} must, ${e.summary.should} should, ${e.summary.may} may)`);
+  for (const e of entries) {
+    console.log(`${e.page} @ ${e.viewport}: ${e.summary.total} finding(s) (${e.summary.must} must, ${e.summary.should} should, ${e.summary.may} may)`);
+    for (const j of e.advisory ?? []) console.log(`  ADVISORY ${j.ruleId}  ${j.verdict}  ${j.rationale}`);
+  }
   console.log(`${summary.results} result(s) over ${summary.pages} page(s) × ${summary.viewports} viewport(s): ${summary.total} finding(s), ${summary.must} must -> ${out}, ${htmlPath}`);
   return summary.must > 0 ? 1 : 0;
 }

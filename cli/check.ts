@@ -162,6 +162,7 @@ async function collect(options: CheckOptions): Promise<{ result: CheckResult; ju
         const reload = async () => {
           await page.goto(u, { waitUntil: "load" });
           if (forceLang) await page.evaluate((l) => document.documentElement.setAttribute("lang", l), forceLang);
+          await page.evaluate(() => document.fonts.ready.then(() => undefined));
         };
         const d = await dispatchRules(packRules, { page, locale, snapshot: r.snapshot, thresholds, reload, importPeer });
         // with --a11y the full axe run already reports these violations; keep one finding per axe rule + element
