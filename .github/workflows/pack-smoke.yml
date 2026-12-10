@@ -35,5 +35,5 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Pack, install in a clean dir, init, check (bad exits 1, good exits 0)
+      - name: Pack, install in a clean dir, init, doctor, layer, check and check --pages (bad exits 1, good exits 0)
         run: npm run test:pack-smoke
