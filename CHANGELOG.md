@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+- `enja check --pages` writes per-locale `elements` counts on every site entry, so multi-page results can be normalised per 100 JA elements. 0.2.0 wrote them only for single-page checks (P7-14).
+
 ## 0.2.0
 
 Phase 7A: making `enja` usable on an existing design system, not only on a fresh one.

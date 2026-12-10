@@ -88,6 +88,8 @@ fs.writeFileSync(path.join(tmp, "good-pages.txt"), "/good.html\n");
 try {
   await checkPages("bad-pages.txt", 1, "check --pages with bad.html exits 1");
   await checkPages("good-pages.txt", 0, "check --pages with good.html exits 0");
+  const site = JSON.parse(fs.readFileSync(path.join(tmp, "pages.json"), "utf8")) as { results?: Array<{ elements?: { ja?: { ja: number } } }> };
+  assert.ok(site.results?.length && site.results.every((r) => r.elements?.ja), "installed check --pages writes per-entry elements counts");
   await check("bad.html", 1);
   await check("good.html", 0);
 } finally {
@@ -95,4 +97,4 @@ try {
 }
 
 const seconds = Math.round((Date.now() - started) / 1000);
-console.log(`PASS pack smoke: ${tgzName} installed clean, init + explain + doctor + layer + check/--pages (bad exits 1, good exits 0) in ${seconds}s`);
+console.log(`PASS pack smoke: ${tgzName} installed clean, init + explain + doctor + layer + check/--pages (bad exits 1, good exits 0, elements counts) in ${seconds}s`);
