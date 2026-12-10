@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLabels, type LabelGroup } from "../evals/case-studies/nextjs-hp/check-labels.js";
+import { summarise } from "../evals/case-studies/nextjs-hp/summarise.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const labels = JSON.parse(fs.readFileSync(path.join(ROOT, "evals", "case-studies", "nextjs-hp", "results", "pilot-B0", "labels.json"), "utf8")) as { groups: LabelGroup[] };
@@ -29,4 +30,14 @@ assert.equal(checkLabels([entry("/about", [drift])], [fp]).length, 1, "a false p
 assert.equal(checkLabels([entry("/about", [{ ...drift, observed: "x" }])], [fp]).length, 1, "matched by a sample selector when the value changes");
 assert.deepEqual(checkLabels([entry("/about", [{ ...drift, observed: "x", samples: ["main a"] }])], [fp]), [], "other drift on the page is not this group");
 assert.deepEqual(checkLabels([entry("/about", [])], [g({ expect: "not-checked" })]), [], "not-checked groups are skipped");
-console.log("PASS case study: pilot labels and label check");
+
+// summarise pools runs: rates over pooled JA elements, counts as means per run.
+const run = (n: number) => [{ page: "/", viewport: "1280x800", elements: { ja: { ja: 100 } }, findings: [
+  ...Array.from({ length: n }, () => ({ ruleId: "ja-body-leading-too-tight", lang: "ja", severity: "must" })),
+  { ruleId: "ja-measure-too-long", lang: "ja", severity: "should" },
+  { ruleId: "axe:color-contrast", lang: "en", severity: "must" },
+  { ruleId: "axe:color-contrast", lang: "ja", severity: "must" },
+] }];
+const md = summarise({ B0: [run(2), run(4)] });
+assert.ok(md.includes("| B0 | 2 | 100 | 4 | 4.00 | 4.00 | 0 | 1 | 2 |"), "two runs pool into one totals row");
+console.log("PASS case study: pilot labels, label check and run pooling");

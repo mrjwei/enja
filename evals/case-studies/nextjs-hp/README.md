@@ -9,18 +9,18 @@ Measures enja on a real bilingual Next.js site moving to a new design system, in
 ## Running
 
 ```bash
-./run.sh B0 http://localhost:3000         # also A, B; each condition serves its own worktree
+./run.sh B0 http://localhost:3000 1         # condition, base URL, run 1-3; also A, B; each condition serves its own worktree
 npx tsx summarise.ts --out results/SUMMARY.md
-npx tsx check-labels.ts results/B0.json    # pilot labels still hold (also A, B)
+npx tsx check-labels.ts results/B0-1.json    # pilot labels still hold (also A, B)
 ```
 
-`run.sh` pins `@jessewei/enja@0.2.1` and uses the same flags for every condition (`--pages`, 1280x800 and 390x844, `--a11y`). `summarise.ts` reports typography findings per 100 JA elements by rule, page, viewport and condition; parity and axe findings have their own sections.
+`run.sh` pins `@jessewei/enja@0.2.1` (with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1) and uses the same flags for every condition (`--pages`, 1280x800 and 390x844, `--a11y`). It runs `npx` outside this repo, because this repo's own package is also `@jessewei/enja` and would shadow the published bin. Each run writes `results/<condition>-<run>.json`. `summarise.ts` pools the runs of a condition. It reports typography findings per 100 JA elements by rule, page, viewport and condition; parity and axe findings have their own sections, as mean counts per run.
 
 ## Status
 
 0.2.0 does not write per-entry `elements` counts in `--pages` reports, so `summarise.ts` refuses its output. 0.2.1 adds them and is the release used for the B0, A and B runs (it replaces 0.2.0 in the P7-14 acceptance).
 
-No B0, A or B results exist yet, and the items below need the owner.
+B0 has three runs (Stage 2, 2026-12-10). A and B have not been run.
 
 ### Stage 0 pilot (done, 2026-12-10)
 
@@ -31,12 +31,26 @@ enja 0.1.0, one EN/JA pair at a time with `--a11y`, against the HP's `main` (d52
 - `-0.07px` and `-0.08px` tracking on JA controls is labelled correct, but sits inside the 0.01em tolerance, which the owner chose to keep. Those groups are expected `absent`.
 - `check-labels.ts` checks a 0.2.x report against `labels.json`. A single-viewport 0.2.1 run over `pages.txt` matched 31 of 31 checked groups. `scripts/test-case-study.ts` tests the check itself in CI.
 
-### Success threshold (record before any run)
+### Trial decisions (owner, 2026-12-10, before any B0/A/B run)
 
-> NOT YET RECORDED. The owner sets runs per condition and the threshold here, and commits it before the first 0.2.1 run.
+- **Success threshold.** B succeeds only if all three hold, using the mean of the three runs per condition:
+  1. at least 60% fewer JA must findings per 100 JA elements in B than in A, counting enja's typography rules and axe together;
+  2. no increase in parity findings or EN findings in B compared with A;
+  3. blind raters prefer B in at least 60% of A-vs-B pairs.
+- **Runs per condition:** three. Each A and B run is its own fresh agent session.
+- **H2:** the old hand-tuned `:lang(ja)` block is removed in both A and B, to isolate enja's effect.
+- **Heading weight:** Linework UI's 500.
+- **Manifest:** surface `marketing`, sector `tech`.
+- **Linework UI pin:** `mrjwei/design-systems` main at 82d5cf4 (v3: C2 names, `lw-` diagram classes, type variables). It is not tagged.
+
+### Stage 1 and 2 (2026-12-10)
+
+- HP worktrees from `main` (d52f150): `../nextjs-hp-a` on `exp/linework-no-enja` and `../nextjs-hp-b` on `exp/linework-enja`. Nothing is merged.
+- B0 is `main` at d52f150 as a production build on port 3000. The three runs are `results/B0-1.json` to `B0-3.json`; `results/SUMMARY.md` is built from them. The runs agree closely (434, 433 and 433 must findings in all), and each matches 31 of 31 checked pilot label groups.
+- B0 per run: 4,043 JA elements; 272 JA typography findings (6.73 per 100 JA elements); 8.52 JA must findings per 100 JA elements (criterion 1); no parity findings; 89 EN findings (all axe); 179 axe findings. The largest typography rule is `ja-latin-only-font-stack` (2.42 per 100).
+- Criterion 1 counts every Japanese finding at must, enja's typography rules and axe together (owner, 2026-12-10). Parity findings count only under criterion 2.
+- `results/B0-doctor.txt` and `.json` hold `enja doctor` on `main` with `--url http://localhost:3000/`: S1, S3 and S4 pass; S2, S5 and S6 fail, because the HP has no manifest yet and its switcher and current-page links are unmarked. S1 reads `app/global.css` (13 tokens), not the HP's DTCG `tokens/tokens.json`.
 
 ### Owner input still needed
 
-- The old `:lang(ja)` block, heading weight, surface and sector.
-- Runs per condition and the success threshold.
 - Slug approval and the final merge in the HP repo.
