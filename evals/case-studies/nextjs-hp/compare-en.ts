@@ -1,5 +1,5 @@
-// Stage 5: compare English screenshots between two conditions (default pairs: A/B, A2/B2, and A/A-repeat as
-// the noise floor). Reads screens/<cond>/<viewport>/en/*.png from screens.ts, writes diff images to
+// Stage 5: compare English screenshots between two conditions (default pairs: A/A-repeat, the screenshot noise
+// floor; A/A2, two agent builds without enja, the agent-to-agent baseline; A/B and A2/B2). Reads screens/<cond>/<viewport>/en/*.png from screens.ts, writes diff images to
 // screens/diff/ and a JSON + Markdown summary to results/.
 // Usage: npx tsx compare-en.ts [X:Y ...]
 import { chromium } from "playwright";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const screens = join(here, "screens");
-const pairs = (process.argv.slice(2).length ? process.argv.slice(2) : ["A:A-repeat", "A:B", "A2:B2"]).map((s) => {
+const pairs = (process.argv.slice(2).length ? process.argv.slice(2) : ["A:A-repeat", "A:A2", "A:B", "A2:B2"]).map((s) => {
   const [x, y] = s.split(":");
   return { x, y };
 });
@@ -38,7 +38,13 @@ try {
       const dirX = join(screens, x, vp, "en");
       const dirY = join(screens, y, vp, "en");
       if (!existsSync(dirX) || !existsSync(dirY)) throw new Error(`missing screenshots for ${x} or ${y} at ${vp}`);
-      for (const file of readdirSync(dirX).filter((f) => f.endsWith(".png")).sort()) {
+      const pngs = (d: string) => readdirSync(d).filter((f) => f.endsWith(".png"));
+      const filesX = new Set(pngs(dirX));
+      const filesY = new Set(pngs(dirY));
+      const onlyOne = [...filesX].filter((f) => !filesY.has(f)).map((f) => `${x}/${vp}/en/${f}`)
+        .concat([...filesY].filter((f) => !filesX.has(f)).map((f) => `${y}/${vp}/en/${f}`));
+      if (onlyOne.length) throw new Error(`screenshots with no counterpart: ${onlyOne.join(", ")}`);
+      for (const file of [...filesX].sort()) {
         const a = readFileSync(join(dirX, file)).toString("base64");
         const b = readFileSync(join(dirY, file)).toString("base64");
         const res = await page.evaluate(
@@ -128,8 +134,10 @@ for (const { x, y } of pairs) {
   const pr = rows.filter((r) => r.pair === `${x} vs ${y}`);
   const same = pr.filter((r) => r.diffPixels === 0).length;
   md.push(`### ${x} vs ${y}: ${same} of ${pr.length} identical`, "");
-  md.push(`| Page | Viewport | Height ${x} | Height ${y} | Pixels different |`, "|---|---|---|---|---|");
-  for (const r of pr) md.push(`| \`${r.page}\` | ${r.viewport} | ${r.heightX} | ${r.heightY} | ${r.diffPct}% |`);
+  md.push(`| Page | Viewport | Height ${x} | Height ${y} | Pixels different | Share different |`, "|---|---|---|---|---|---|");
+  // A few differing pixels must not read as 0%.
+  const share = (r: Row) => (r.diffPixels > 0 && r.diffPct < 0.01 ? "<0.01%" : `${r.diffPct}%`);
+  for (const r of pr) md.push(`| \`${r.page}\` | ${r.viewport} | ${r.heightX} | ${r.heightY} | ${r.diffPixels} | ${share(r)} |`);
   md.push("");
 }
 writeFileSync(join(here, "results", "EN-SCREENS.md"), md.join("\n"));

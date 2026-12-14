@@ -2,9 +2,11 @@
 //   npx tsx rating.ts build            -> screens/rating/ (give this folder to raters) and screens/rating-key.json (keep back)
 //   npx tsx rating.ts reveal <json...> -> results/RATINGS.md and results/ratings.json, from the files raters download
 // Images come from screens.ts (screens/rating-src/<condition>/<viewport>/<page>.jpg).
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { unslug } from "./page-names.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "screens", "rating-src");
@@ -58,12 +60,14 @@ function build() {
   }
   writeFileSync(keyFile, JSON.stringify({ seed: SEED, items }, null, 2) + "\n");
   // The page sees only ids, viewport widths and the Japanese URL path; nothing names a condition.
-  const pairs = items.map((it) => ({ id: it.id, width: it.viewport.split("x")[0], path: it.page === "home" ? "/ja" : `/ja/${it.page.replace(/__/g, "/")}` }));
-  writeFileSync(join(outDir, "index.html"), page(pairs));
+  const pairs = items.map((it) => ({ id: it.id, width: it.viewport.split("x")[0], path: `/ja${unslug(it.page)}`.replace(/\/$/, "") }));
+  // Saved answers belong to this kit only: a rebuilt or different kit opened in the same browser starts fresh.
+  const storageKey = `enja-rating-${SEED}-${createHash("sha256").update(JSON.stringify(items)).digest("hex").slice(0, 12)}`;
+  writeFileSync(join(outDir, "index.html"), page(pairs, storageKey));
   console.log(`${items.length} pairs -> ${outDir}\nkey -> ${keyFile} (do not give this to raters)`);
 }
 
-function page(pairs: { id: string; width: string; path: string }[]) {
+function page(pairs: { id: string; width: string; path: string }[], storageKey: string) {
   return `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語ページの比較 / Japanese page comparison</title>
@@ -100,8 +104,14 @@ function page(pairs: { id: string; width: string; path: string }[]) {
 <div id="pair"></div>
 <script>
 const PAIRS = ${JSON.stringify(pairs)};
-const KEY = "enja-rating-v1";
-const state = JSON.parse(localStorage.getItem(KEY) || '{"rater":"","ratings":{},"i":0}');
+const KEY = ${JSON.stringify(storageKey)};
+const IDS = new Set(PAIRS.map((p) => p.id));
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { state = null; }
+if (!state || typeof state !== "object" || typeof state.ratings !== "object" || !state.ratings) state = { rater: "", ratings: {}, i: 0 };
+for (const id of Object.keys(state.ratings)) if (!IDS.has(id)) delete state.ratings[id];
+state.rater = typeof state.rater === "string" ? state.rater : "";
+state.i = Math.min(Math.max(0, Number.isInteger(state.i) ? state.i : 0), PAIRS.length - 1);
 const $ = (id) => document.getElementById(id);
 $("rater").value = state.rater;
 $("rater").oninput = (e) => { state.rater = e.target.value; save(); };
@@ -141,15 +151,27 @@ function reveal(files: string[]) {
   if (!existsSync(keyFile)) throw new Error("no key; run build first");
   const key: { items: KeyItem[] } = JSON.parse(readFileSync(keyFile, "utf8"));
   const byId = new Map(key.items.map((k) => [k.id, k]));
-  const raters: RaterFile[] = files.map((f) => JSON.parse(readFileSync(f, "utf8")));
-  const rows = raters.flatMap((rf) =>
-    rf.ratings.map((r) => {
+  if (!files.length) throw new Error("usage: rating.ts reveal <ratings.json...>");
+  const paths = files.map((f) => resolve(f));
+  const dup = paths.find((p, i) => paths.indexOf(p) !== i);
+  if (dup) throw new Error(`${dup} is given twice`);
+  const parsed: RaterFile[] = paths.map((f) => JSON.parse(readFileSync(f, "utf8")));
+  // Raters are told apart by file, not by name: a blank name downloads as "anonymous", so names can repeat.
+  const counts = new Map<string, number>();
+  for (const rf of parsed) counts.set(rf.rater, (counts.get(rf.rater) ?? 0) + 1);
+  const raters = parsed.map((rf, i) => ({ ...rf, rater: counts.get(rf.rater)! > 1 ? `${rf.rater} (${basename(paths[i])})` : rf.rater }));
+  const rows = raters.flatMap((rf) => {
+    const seen = new Set<string>();
+    return rf.ratings.map((r) => {
       const k = byId.get(r.id);
       if (!k) throw new Error(`unknown pair ${r.id} in ${rf.rater}`);
+      if (seen.has(r.id)) throw new Error(`pair ${r.id} rated twice by ${rf.rater}`);
+      seen.add(r.id);
+      if (r.choice !== "left" && r.choice !== "right" && r.choice !== "same") throw new Error(`bad choice ${String(r.choice)} for ${r.id} by ${rf.rater}`);
       const preferred = r.choice === "same" ? "same" : r.choice === "left" ? k.left : k.right;
       return { rater: rf.rater, ...k, choice: r.choice, preferred, note: r.note ?? "" };
-    }),
-  );
+    });
+  });
   writeFileSync(join(here, "results", "ratings.json"), JSON.stringify({ key: key.items, rows }, null, 2) + "\n");
 
   const md = ["## Blind rating of Japanese pages", "", `${raters.length} rater(s): ${raters.map((r) => r.rater).join(", ")}. Threshold (criterion 3): B preferred in at least 60% of pairs.`, ""];
