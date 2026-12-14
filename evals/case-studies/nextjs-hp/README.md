@@ -12,15 +12,41 @@ Measures enja on a real bilingual Next.js site moving to a new design system, in
 ./run.sh B0 http://localhost:3000 1         # condition, base URL, run 1-3; also A, B; each condition serves its own worktree
 npx tsx summarise.ts --out results/SUMMARY.md
 npx tsx check-labels.ts results/B0-1.json    # pilot labels still hold (also A, B)
+
+# Stage 5, with A, B, A2 and B2 served on ports 3001-3004
+npx tsx screens.ts --ja-pattern '/ja{path}' A=http://localhost:3001 B=http://localhost:3002 A2=http://localhost:3003 B2=http://localhost:3004 A-repeat=http://localhost:3001
+npx tsx compare-en.ts                        # results/EN-SCREENS.md; A vs A-repeat is the screenshot noise floor, A vs A2 the agent baseline
+npx tsx rating.ts build                      # screens/rating/ for raters, screens/rating-key.json kept back
+npx tsx rating.ts reveal ratings-*.json      # results/RATINGS.md once raters return their files
 ```
+
+`screens/` is gitignored (screenshots, diff images, the rating kit and its key).
 
 `run.sh` pins `@jessewei/enja@0.2.1` (with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1) and uses the same flags for every condition (`--pages`, 1280x800 and 390x844, `--a11y`). It runs `npx` outside this repo, because this repo's own package is also `@jessewei/enja` and would shadow the published bin. Each run writes `results/<condition>-<run>.json`. `summarise.ts` pools the runs of a condition. It reports typography findings per 100 JA elements by rule, page, viewport and condition; parity and axe findings have their own sections, as mean counts per run.
 
 ## Status
 
-0.2.0 does not write per-entry `elements` counts in `--pages` reports, so `summarise.ts` refuses its output. 0.2.1 adds them and is the release used for the B0, A and B runs (it replaces 0.2.0 in the P7-14 acceptance).
+0.2.0 does not write per-entry `elements` counts in `--pages` reports, so `summarise.ts` refuses its output. 0.2.1 adds them and is the release used for the B0, A, B, A2 and B2 runs (it replaces 0.2.0 in the P7-14 acceptance).
 
-B0 has three runs (Stage 2, 2026-12-10). A and B have not been run.
+B0, A and B each have three runs (2026-12-10). `results/SUMMARY.md` compares them.
+
+### Stage 4 run, condition B (2026-12-10)
+
+- A fresh session on Sonnet 5.5, the same model as A, got A's prompt plus the enja addendum. It took about 11 minutes, within the 60-minute limit, and committed `4bce9c6` on `exp/linework-enja` (not pushed); the commit was later amended to `216d5f7`, which only drops the two stray files below. It ran `enja check --pages` without `--a11y`, because `@axe-core/playwright` is not installed in the HP, so axe findings were never in its loop.
+- `4bce9c6` also carried two stray `-E` copies of `tokens.css` and `components.css` in `app/linework/` (a macOS `sed -i -E` side effect). Nothing imported them, so the measured build is unaffected.
+- B is a production build on port 3002; the three runs are `results/B-1.json` to `B-3.json` and agree exactly.
+- Per run: 4,083 JA elements; 4 JA typography findings (0.10 per 100, all `ja-faux-italic`); 1.76 JA must findings per 100 JA elements against A's 15.70, which is 89% fewer (criterion 1 met); no parity findings against A's 2 and 68 EN findings, the same as A (criterion 2 met on findings; see Stage 5 for the English screenshot test). Axe is unchanged from A (136: 120 `target-size`, 16 `scrollable-region-focusable`).
+- Criterion 3 (blind rating) is still to run.
+
+### Second round with axe installed: A2 and B2 (2026-12-10)
+
+B's agent could not run `--a11y`, because the HP did not have `@axe-core/playwright`. A2 and B2 rerun both conditions as new experiments, so A and B are kept as they are.
+
+- New worktrees from `main` (d52f150): `../nextjs-hp-a2` on `exp/linework-no-enja-axe` and `../nextjs-hp-b2` on `exp/linework-enja-axe`. Each first gets a commit adding `@axe-core/playwright@4.14.1` as a dev dependency. B2 then gets a copy of B's setup commit (manifest, layer, skill and the two doctor fixes).
+- Fresh Sonnet 5.5 sessions got the same prompts as A and B. Because the two ran at the same time, each was told a port to use (3011 and 3012); A and B were not.
+- A2 took about 3.5 minutes and committed `5c8c53f`. B2 took about 10.5 minutes and committed `572fd19`, running `enja check --pages --a11y` in its loop and using no waivers. Neither is pushed.
+- Production builds on ports 3003 (A2) and 3004 (B2), three runs each (`results/A2-*.json`, `results/B2-*.json`).
+- Per run: A2 has 8.16 JA typography findings per 100 JA elements and 9.38 JA must findings per 100; B2 has 0.02 and 0.22, which is 98% fewer (criterion 1 met). Parity is 0 in both, and EN findings are 68 in A2 and 8 in B2 (criterion 2 met on findings; see Stage 5 for the English screenshot test). B2 cleared the 120 `target-size` findings A, B and A2 all have; the 16 `scrollable-region-focusable` findings remain in every condition.
 
 ### Stage 0 pilot (done, 2026-12-10)
 
@@ -58,6 +84,16 @@ enja 0.1.0, one EN/JA pair at a time with `--a11y`, against the HP's `main` (d52
 - `enja doctor` needed two site changes in B, which A does not get: the literal `line-height: 1.5` on `.prose pre code` now reads `var(--font-line-height-normal)` (same value), and the header marks the language switcher with `data-enja-ignore` and the current home and nav links with `aria-current="page"`. Doctor then passes S1–S6 on `/` and `/posts` (`results/B-doctor.txt`, `.json`).
 - 0.2.1's layer forced weight 700 on Japanese headings (against the 500 decision) and wrote leading overrides under its own names, which Linework never reads. 0.2.2 fixes both, so B's layer is generated with 0.2.2. The checks stay on 0.2.1 for every condition: 0.2.2 changes only the layer, not `enja check`.
 
+### Stage 5 compare (2026-12-12)
+
+- Tables: `results/SUMMARY.md` (typography, parity and axe in separate sections) and the case-study section of `../../RESULTS.md`.
+- English screenshots: 0 of 18 page and viewport pairs match in A vs B or in A2 vs B2, against 16 of 18 for A vs a repeat of A. This fails the plan's stricter test (English must match), which is separate from criterion 2 as worded (findings do not increase, met).
+- Agent baseline (2026-12-14): A vs A2, two builds without enja, is also 0 of 18 identical and differs page by page within 0.82 points on average of A vs B (mean 24.45% against 24.68%). The difference comes from separate agent builds, not from enja. Every rule in the enja layer is scoped to `:lang(ja)` except a `:root` block whose values match Linework's or are overridden. A layer-only rebuild of B and B2 is still to run. See `../../RESULTS.md` for details, including a dark-theme cascade risk in the layer.
+- `results/EN-SCREENS.md` and `en-screens.json` predate the A vs A2 pair; rerun `npx tsx compare-en.ts` to regenerate them with it.
+- Blind rating: 36 shuffled, unlabelled pairs (18 from each round) in `screens/rating/`, zipped as `screens/enja-rating-kit.zip`. Waiting for raters.
+
 ### Owner input still needed
 
-- Slug approval and the final merge in the HP repo.
+- Blind rating: rate the pairs, and recruit one or two Japanese designers.
+- Choose the branch to keep, then merge it in the HP repo through a squash PR.
+

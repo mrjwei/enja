@@ -1,0 +1,2020 @@
+{
+  "base": "http://localhost:3002",
+  "mode": "site",
+  "summary": {
+    "pages": 9,
+    "viewports": 2,
+    "results": 18,
+    "must": 140,
+    "should": 0,
+    "may": 0,
+    "total": 140,
+    "failing": 12
+  },
+  "results": [
+    {
+      "page": "/",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/",
+      "jaUrl": "http://localhost:3002/ja/",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 4.81
+      },
+      "elements": {
+        "en": {
+          "total": 104,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 104,
+          "ja": 103,
+          "ja_text": 72
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=uiux\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/posts?tags=machine-learning\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=uiux\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet:nth-child(2)",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/",
+      "jaUrl": "http://localhost:3002/ja/",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 4.95
+      },
+      "elements": {
+        "en": {
+          "total": 101,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 101,
+          "ja": 100,
+          "ja_text": 69
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=uiux\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/posts?tags=machine-learning\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"design,ai,uiux,ai-and-design\"] > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=uiux\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet:nth-child(2)",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/about",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/about",
+      "jaUrl": "http://localhost:3002/ja/about",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 85,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 88,
+          "ja": 87,
+          "ja_text": 73
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/about",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/about",
+      "jaUrl": "http://localhost:3002/ja/about",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 82,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 85,
+          "ja": 84,
+          "ja_text": 70
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/projects",
+      "jaUrl": "http://localhost:3002/ja/projects",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 82,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 82,
+          "ja": 81,
+          "ja_text": 56
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/projects",
+      "jaUrl": "http://localhost:3002/ja/projects",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 79,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 79,
+          "ja": 78,
+          "ja_text": 53
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/projects/fueldelivery",
+      "jaUrl": "http://localhost:3002/ja/projects/fueldelivery",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 11,
+        "should": 0,
+        "may": 0,
+        "total": 11,
+        "per_100_ja": 9.84
+      },
+      "elements": {
+        "en": {
+          "total": 61,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 61,
+          "ja": 60,
+          "ja_text": 39
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "ja-faux-italic",
+          "guardrailId": "cjk-two-weight-ceiling-and-no-faux-italic",
+          "severity": "must",
+          "selector": "#main-content > div > header > p:nth-of-type(3)",
+          "lang": "ja",
+          "message": "Italic or oblique style on Japanese text produces a synthesized slant.",
+          "observed": "italic",
+          "expected": "normal",
+          "affected": 1,
+          "samples": [
+            "#main-content > div > header > p:nth-of-type(3)"
+          ]
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=casestudy\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=process\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=process\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/projects/fueldelivery",
+      "jaUrl": "http://localhost:3002/ja/projects/fueldelivery",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 11,
+        "should": 0,
+        "may": 0,
+        "total": 11,
+        "per_100_ja": 10.34
+      },
+      "elements": {
+        "en": {
+          "total": 58,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 58,
+          "ja": 57,
+          "ja_text": 36
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "ja-faux-italic",
+          "guardrailId": "cjk-two-weight-ceiling-and-no-faux-italic",
+          "severity": "must",
+          "selector": "#main-content > div > header > p:nth-of-type(3)",
+          "lang": "ja",
+          "message": "Italic or oblique style on Japanese text produces a synthesized slant.",
+          "observed": "italic",
+          "expected": "normal",
+          "affected": 1,
+          "samples": [
+            "#main-content > div > header > p:nth-of-type(3)"
+          ]
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=casestudy\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=process\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=process\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.mb-2.flex-wrap > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "jaUrl": "http://localhost:3002/ja/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 19,
+        "should": 0,
+        "may": 0,
+        "total": 19,
+        "per_100_ja": 0.85
+      },
+      "elements": {
+        "en": {
+          "total": 1174,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 1172,
+          "ja": 1171,
+          "ja_text": 127
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "ja-faux-italic",
+          "guardrailId": "cjk-two-weight-ceiling-and-no-faux-italic",
+          "severity": "must",
+          "selector": "#main-content > div > section:nth-of-type(1) > header > p:nth-of-type(3)",
+          "lang": "ja",
+          "message": "Italic or oblique style on Japanese text produces a synthesized slant.",
+          "observed": "italic",
+          "expected": "normal",
+          "affected": 1,
+          "samples": [
+            "#main-content > div > section:nth-of-type(1) > header > p:nth-of-type(3)"
+          ]
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(2) > a[href$=\"#the-pipeline\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(3) > a[href=\"#a-full-pass-start-to-finish\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "article > ul > li:nth-child(4) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(5) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(6) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/ja/posts?tags=security\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=llm\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=evals\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "jaUrl": "http://localhost:3002/ja/projects/fueldelivery/making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 19,
+        "should": 0,
+        "may": 0,
+        "total": 19,
+        "per_100_ja": 0.86
+      },
+      "elements": {
+        "en": {
+          "total": 1171,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 1169,
+          "ja": 1168,
+          "ja_text": 124
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "ja-faux-italic",
+          "guardrailId": "cjk-two-weight-ceiling-and-no-faux-italic",
+          "severity": "must",
+          "selector": "#main-content > div > section:nth-of-type(1) > header > p:nth-of-type(3)",
+          "lang": "ja",
+          "message": "Italic or oblique style on Japanese text produces a synthesized slant.",
+          "observed": "italic",
+          "expected": "normal",
+          "affected": 1,
+          "samples": [
+            "#main-content > div > section:nth-of-type(1) > header > p:nth-of-type(3)"
+          ]
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "en",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(2) > a[href$=\"#the-pipeline\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(3) > a[href=\"#a-full-pass-start-to-finish\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(7) > a[href$=\"#wrapping-up\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/posts?tags=security\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(16)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(47)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(49)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:scrollable-region-focusable",
+          "guardrailId": "visible-unobstructed-focus-and-keyboard-access",
+          "severity": "must",
+          "selector": "pre:nth-child(58)",
+          "lang": "ja",
+          "message": "Scrollable region must have keyboard access",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/ja/posts?tags=security\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=llm\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=evals\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/posts",
+      "jaUrl": "http://localhost:3002/ja/posts",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 1.77
+      },
+      "elements": {
+        "en": {
+          "total": 282,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 282,
+          "ja": 281,
+          "ja_text": 99
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=security\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=llm\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=evals\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"casestudy,ai,uiux,process\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=casestudy\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=security\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=llm\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=evals\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"casestudy,ai,uiux,process\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/posts",
+      "jaUrl": "http://localhost:3002/ja/posts",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 1.91
+      },
+      "elements": {
+        "en": {
+          "total": 262,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 262,
+          "ja": 261,
+          "ja_text": 95
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=security\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=llm\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=evals\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"casestudy,ai,uiux,process\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=casestudy\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=security\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=llm\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"security,ai,llm,evals\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=evals\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "div[data-writing-tags=\"casestudy,ai,uiux,process\"] > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts/series",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/posts/series",
+      "jaUrl": "http://localhost:3002/ja/posts/series",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 34,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 34,
+          "ja": 33,
+          "ja_text": 21
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/series",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/posts/series",
+      "jaUrl": "http://localhost:3002/ja/posts/series",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 0,
+        "should": 0,
+        "may": 0,
+        "total": 0,
+        "per_100_ja": 0
+      },
+      "elements": {
+        "en": {
+          "total": 31,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 31,
+          "ja": 30,
+          "ja_text": 18
+        }
+      },
+      "findings": [],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/posts/design-in-git",
+      "jaUrl": "http://localhost:3002/ja/posts/design-in-git",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 6.02
+      },
+      "elements": {
+        "en": {
+          "total": 83,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 83,
+          "ja": 82,
+          "ja_text": 37
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=dev\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=process\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=dev\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=process\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/posts/design-in-git",
+      "jaUrl": "http://localhost:3002/ja/posts/design-in-git",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 6.67
+      },
+      "elements": {
+        "en": {
+          "total": 75,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 75,
+          "ja": 74,
+          "ja_text": 33
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=dev\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=process\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=design\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=dev\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=process\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .pb-6.px-6 > .gap-1.flex-wrap.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=design\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "viewport": "1280x800",
+      "url": "http://localhost:3002/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "jaUrl": "http://localhost:3002/ja/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 3.13
+      },
+      "elements": {
+        "en": {
+          "total": 160,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 160,
+          "ja": 159,
+          "ja_text": 112
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "ul:nth-child(1) > li:nth-child(1) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "ul:nth-child(1) > li:nth-child(2) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "ul:nth-child(1) > li:nth-child(3) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(3) > ul > li:nth-child(1) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(3) > ul > li:nth-child(2) > a",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/ja/posts?tags=security\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=llm\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=evals\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    },
+    {
+      "page": "/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "viewport": "390x844",
+      "url": "http://localhost:3002/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "jaUrl": "http://localhost:3002/ja/posts/design-in-git/i-was-reinventing-git-in-figma",
+      "mode": "ja-url",
+      "locales": [
+        "en",
+        "ja"
+      ],
+      "summary": {
+        "must": 10,
+        "should": 0,
+        "may": 0,
+        "total": 10,
+        "per_100_ja": 3.18
+      },
+      "elements": {
+        "en": {
+          "total": 157,
+          "ja": 1,
+          "ja_text": 1
+        },
+        "ja": {
+          "total": 157,
+          "ja": 156,
+          "ja_text": 109
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "li:nth-child(6) > a[href$=\"#why-this-series\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/posts?tags=security\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=ai\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=llm\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/posts?tags=evals\"]",
+          "lang": "en",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": "a[href=\"/ja/posts?tags=security\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=ai\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=llm\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(1) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=evals\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        },
+        {
+          "ruleId": "axe:target-size",
+          "guardrailId": "minimum-interactive-target-size",
+          "severity": "must",
+          "selector": ".col-span-12.md\\:col-span-6.h-full:nth-child(2) > .px-6.pb-6 > .flex-wrap.gap-1.mb-2 > .lu-badge.lu-badge--quiet[href=\"/ja/posts?tags=casestudy\"]",
+          "lang": "ja",
+          "message": "All touch targets must be 24px large, or leave sufficient space",
+          "observed": "serious",
+          "expected": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=playwright"
+        }
+      ],
+      "manual": []
+    }
+  ]
+}
