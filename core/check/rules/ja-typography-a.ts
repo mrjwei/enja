@@ -118,7 +118,11 @@ export const jaTooManyWeights: Rule = {
     const max = ctx.thresholds.jaMaxWeights;
     const ja = snap.elements.filter(isJa);
     const byWeight = new Map<number, typeof ja>();
-    for (const e of ja) byWeight.set(e.fontWeight, [...(byWeight.get(e.fontWeight) ?? []), e]);
+    for (const e of ja) {
+      const list = byWeight.get(e.fontWeight);
+      if (list) list.push(e);
+      else byWeight.set(e.fontWeight, [e]);
+    }
     if (byWeight.size <= max) return [];
     const first = [...byWeight.keys()]; // first appearance breaks ties
     const used = (w: number) => (byWeight.get(w) as typeof ja).length;
@@ -140,7 +144,9 @@ export const jaTooManyWeights: Rule = {
         message:
           `Japanese text uses ${byWeight.size} distinct font weights, more than ${max} (${inUse}). ` +
           `Move the outlier onto a weight already in use: ${outliers}. ` +
-          `Do not change heading or other brand weights to clear this; change the outlier elements, or waive the rule with a reason.`,
+          ([...excess].some(isHeading)
+            ? `Headings themselves use more than one weight; settle them on one brand weight rather than raising every heading, or waive the rule with a reason.`
+            : `Do not change heading or other brand weights to clear this; change the outlier elements, or waive the rule with a reason.`),
         observed: sorted.join(", "),
         expected: `<= ${max} weights`,
         affected: users.length,
