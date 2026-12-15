@@ -1,3 +1,4 @@
+import { cssName } from "../emitters/css-vars-common.js";
 import { classifyTokenPath } from "../model/token-classes.js";
 import type { LayerOverride, TokenValue } from "../model/locale-layer.js";
 import type { Token, TokenJson, TokenSet } from "../model/token-set.js";
@@ -205,6 +206,13 @@ export function calibrateProjectTokens(
     ["body", hasBodyLh, "font.lineHeight.body", m.enBodyLh, m.jaBodyProseLh, "jp_body_lh"],
   ] as const) {
     if (present || have.has(path)) continue;
+    // A fill must never take a CSS name the project already declares: bind the role to that token and skip the fill.
+    const declared = set.tokens.find((x) => x.origin === `--${cssName(path)}`);
+    if (declared) {
+      if (role === "heading") roles.heading_line_height ??= declared.path;
+      else roles.body_line_height ??= declared.path;
+      continue;
+    }
     added.push({ path, type: "number", value: en, description: `No ${role} line-height in the project tokens; English prior.` });
     if (role === "heading") roles.heading_line_height = path;
     else roles.body_line_height = path;

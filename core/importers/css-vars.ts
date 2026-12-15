@@ -23,6 +23,11 @@ const SPACE: Group = { base: ["space"], type: "dimension" };
 
 /** Keyword → group, matched against the leading name segment(s). Multi-segment keys are tried first. */
 const KEYWORDS: Array<{ words: string[]; group: Group | "font" }> = [
+  // `--font-line-height-*` and friends carry a number or dimension, never a family: match them before bare `font`.
+  { words: ["font", "line", "height"], group: LEADING },
+  { words: ["font", "leading"], group: LEADING },
+  { words: ["font", "letter", "spacing"], group: TRACKING },
+  { words: ["font", "tracking"], group: TRACKING },
   { words: ["line", "height"], group: LEADING },
   { words: ["letter", "spacing"], group: TRACKING },
   { words: ["font", "weight"], group: WEIGHT },
@@ -40,9 +45,12 @@ const KEYWORDS: Array<{ words: string[]; group: Group | "font" }> = [
 ];
 
 /** A bare `--font-*` property could be a family, weight or size; decide from its value. */
-function fontGroupFromValue(value: string): Group {
-  if (/^\d{3}$/.test(value.trim())) return WEIGHT;
-  if (/^-?\d*\.?\d+(px|rem|em|%)$/.test(value.trim())) return SIZE;
+function fontGroupFromValue(value: string): Group | undefined {
+  const v = value.trim();
+  if (/^\d{3}$/.test(v)) return WEIGHT;
+  if (/^-?\d*\.?\d+(px|rem|em|%)$/.test(v)) return SIZE;
+  // A unitless number is never a font family; without a clearer name it cannot be classified.
+  if (/^-?\d*\.?\d+$/.test(v)) return undefined;
   return FAMILY;
 }
 
@@ -55,6 +63,7 @@ function classify(name: string, value: string): { path: string; type: string } |
       if (head.join("-") !== kw.words.join("-")) continue;
       const rest = segments.slice(offset + kw.words.length);
       const group = kw.group === "font" ? fontGroupFromValue(value) : kw.group;
+      if (!group) return undefined;
       const tail = rest.length > 0 ? rest : ["base"];
       return { path: [...group.base, ...tail].join("."), type: group.type };
     }

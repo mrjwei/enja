@@ -1,0 +1,8 @@
+/* Synthetic project: a font-prefixed line height, no body line height. Original values only. */
+:root {
+  --font-family-sans: "Inter", system-ui, sans-serif;
+  --font-line-height-heading: 1.2;
+  --font-size-h1: 2rem;
+  --color-text: #1c2330;
+  --color-surface: #ffffff;
+}
