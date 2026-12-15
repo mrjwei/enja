@@ -25,7 +25,7 @@ try {
     assert.doesNotMatch(ja, /--font-line-height|--font-family-sans/, `${label}: no invented names next to the project's`);
   }
   const root = fs.readFileSync(path.join(tmp, "out", "tokens.css"), "utf8").split(":lang(ja)")[0];
-  assert.match(root, /--leading-heading: 1\.2;/, "the base keeps the project's value under its own name");
+  assert.doesNotMatch(root, /--leading-heading:/, "the layer does not repeat the project's base value");
   // Provenance is recorded on the exported tokens.
   const dtcg = JSON.parse(fs.readFileSync(path.join(tmp, "out", "tokens.dtcg.json"), "utf8"));
   assert.equal(dtcg.font.lineHeight.heading.$extensions["dev.enja.source"].name, "--leading-heading");
@@ -45,6 +45,24 @@ try {
   assert.equal(cli.stdout.trim(), report.trim(), "enja layer --binding-report prints the report");
   assert.ok(runBindingReport(manifestPath, [path.join(FIXTURE, "tokens.css")], undefined, ROOT).includes("no hard-coded"), "--css limits what is scanned");
   console.log("PASS enja layer --binding-report lists hard-coded script-dependent values with the fix");
+
+  // A project with an attribute-scoped theme keeps its dark values: the layer, loaded last, adds only ja overrides.
+  const darkDir = path.join("tests", "fixtures", "brands", "css-vars-dark");
+  const dark = exportStarter({ manifestPath: path.join(darkDir, "project-guardrails.yaml"), outDir: path.join(tmp, "dark"), rootDir: ROOT, formats: ["css-lang"] });
+  assert.ok(dark.files.length >= 1);
+  const layerCss = fs.readFileSync(path.join(tmp, "dark", "tokens.css"), "utf8");
+  const projectCss = fs.readFileSync(path.join(darkDir, "tokens.css"), "utf8");
+  const rootDecls = [...layerCss.matchAll(/(?:^|\n):root \{([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/(--[\w-]+):/g)].map((x) => x[1]));
+  for (const name of ["--color-text", "--color-surface", "--font-size-h1", "--font-family-sans"]) {
+    assert.ok(!rootDecls.includes(name), `the layer does not re-declare ${name} on :root`);
+  }
+  // Cascade check: the last declaration of each dark-scoped property for the dark scope is still the project's.
+  const cascaded = `${projectCss}\n${layerCss}`;
+  const lastBase = (prop: string) => [...cascaded.matchAll(new RegExp(`(?:^|\\n)(:root|\\[data-theme="dark"\\]) \\{[^}]*${prop}: ([^;]+);`, "g"))].filter((m) => m[1] === '[data-theme="dark"]').pop()?.[2];
+  assert.equal(lastBase("--color-text"), "#e8ecf4", "the dark text colour survives with the layer imported last");
+  assert.equal(lastBase("--color-surface"), "#10141c", "the dark surface colour survives with the layer imported last");
+  assert.match(layerCss, /:lang\(ja\) \{[^}]*--font-family-sans:[^}]*Noto Sans JP/s, "the ja override is still emitted");
+  console.log("PASS the layer for a project with a token source has no :root block that repeats project values");
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

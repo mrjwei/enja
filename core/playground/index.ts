@@ -7,6 +7,8 @@ import { importDesignMd } from "../importers/design-md.js";
 import { importDtcg, importFigmaModes } from "../importers/dtcg.js";
 import { importTailwindV4 } from "../importers/tailwind-v4.js";
 import { resolveManifestBrand } from "../layer/brand.js";
+import { emitCssLang } from "../emitters/css-lang.js";
+import { buildDtcgTokens } from "../layer/tokens.js";
 import { generateLayer, type EmittedFile } from "../layer/emitters.js";
 import { resolveProjectGuardrails } from "../layer/guardrails.js";
 import { buildLayerOverrides, specimenBridgeCss } from "../layer/project-tokens.js";
@@ -44,6 +46,8 @@ export interface PlaygroundResult {
   files: EmittedFile[];
   /** `:root` declarations that bind the /try specimen to the project's own variable names; empty for the starter set. */
   specimenCss: string;
+  /** Full `tokens.css` including the project's base values, for the specimen; the downloaded file omits them. */
+  previewCss: string;
   /** The guardrail categories this run required, so a downloaded manifest regenerates the same files. */
   categories: string[];
 }
@@ -118,7 +122,9 @@ export function runPlayground(options: PlaygroundOptions, data: PlaygroundData):
   const overrides = buildLayerOverrides(manifest, priors, brand);
   const specimenCss = specimenBridgeCss(brand, priors, manifest);
 
-  return { tokenSet, warnings: brand.warnings, overrides, files, categories, specimenCss };
+  const previewCss = emitCssLang(buildDtcgTokens(manifest, priors, brand));
+
+  return { tokenSet, warnings: brand.warnings, overrides, files, categories, specimenCss, previewCss };
 }
 
 export type { EnJaPriors, GuardrailsIndex, RegistryData };

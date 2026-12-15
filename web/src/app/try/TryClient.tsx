@@ -91,7 +91,8 @@ export function TryClient({ surfaces, sectors, labels }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const emittedCss = result?.files.find((f) => f.filename === "tokens.css")?.content;
+  // The specimen reads the full CSS (project base values included); the downloaded tokens.css carries only the ja layer.
+  const emittedCss = result?.previewCss ?? result?.files.find((f) => f.filename === "tokens.css")?.content;
   const tokensCss = emittedCss === undefined ? null : emittedCss + (result?.specimenCss ?? "");
 
   const download = () => {

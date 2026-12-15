@@ -41,7 +41,10 @@ export const EMITTERS = {
   }),
   "css-lang": (c: EmitContext): EmittedFile => ({
     filename: "tokens.css",
-    content: emitCssLang(buildDtcgTokens(c.manifest, c.priors, c.brand)),
+    content: emitCssLang(buildDtcgTokens(c.manifest, c.priors, c.brand), {
+      // With a project token source the layer adds only `:lang(ja)` overrides and what the project lacks.
+      base: c.brand.token_set && c.brand.token_set.tokens.length > 0 ? "added-only" : "all",
+    }),
   }),
   "tailwind-v4": (c: EmitContext): EmittedFile => ({
     filename: "theme.css",
