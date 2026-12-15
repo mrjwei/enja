@@ -87,6 +87,16 @@ for (const rule of ALL_PAIR_RULES) {
   assert.equal(weights.length, 1, "ja-too-many-weights reports once per page");
   assert.equal(weights[0].affected, 2);
   assert.equal(weights[0].selector, "body > p:nth-of-type(3)");
+  // brand headings: 400 body, 500 headings, 700 strong. The message names every weight and its elements and points at strong.
+  const brand = readJson("tests", "fixtures", "snapshots", "ja-too-many-weights.brand-headings.json") as StyleSnapshot;
+  const brandFinding = runRules(brand, { guardrails, thresholds, rules: ALL_RULES.filter((r) => r.id === "ja-too-many-weights") });
+  assert.equal(brandFinding.length, 1);
+  assert.equal(brandFinding[0].selector, "body > p > strong", "the finding sits on the outlier, not on a heading");
+  assert.equal(brandFinding[0].affected, 1);
+  const msg = brandFinding[0].message;
+  for (const want of ["400 on p ×2", "500 on h1, h2", "700 on strong", "Move the outlier onto a weight already in use: 700 on strong", "Do not change heading or other brand weights"]) {
+    assert.ok(msg.includes(want), `message names "${want}": ${msg}`);
+  }
   // denominators
   const { countElements, per100Ja } = await import("../core/check/denominators.js");
   assert.deepEqual(countElements(snap), { total: 6, ja: 6, ja_text: 6 });
