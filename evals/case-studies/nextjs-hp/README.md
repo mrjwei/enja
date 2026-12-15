@@ -15,7 +15,7 @@ npx tsx check-labels.ts results/B0-1.json    # pilot labels still hold (also A, 
 
 # Stage 5, with A, B, A2 and B2 served on ports 3001-3004
 npx tsx screens.ts --ja-pattern '/ja{path}' A=http://localhost:3001 B=http://localhost:3002 A2=http://localhost:3003 B2=http://localhost:3004 A-repeat=http://localhost:3001
-npx tsx compare-en.ts                        # results/EN-SCREENS.md; A vs A-repeat is the screenshot noise floor, A vs A2 the agent baseline
+npx tsx compare-en.ts                        # results/EN-SCREENS.md (also B2-layer vs B2-nolayer, the layer-only check; JA with --locale ja); A vs A-repeat is the screenshot noise floor, A vs A2 the agent baseline
 npx tsx rating.ts build                      # screens/rating/ for raters, screens/rating-key.json kept back
 npx tsx rating.ts reveal ratings-*.json      # results/RATINGS.md once raters return their files
 ```
@@ -88,8 +88,8 @@ enja 0.1.0, one EN/JA pair at a time with `--a11y`, against the HP's `main` (d52
 
 - Tables: `results/SUMMARY.md` (typography, parity and axe in separate sections) and the case-study section of `../../RESULTS.md`.
 - English screenshots: 0 of 18 page and viewport pairs match in A vs B or in A2 vs B2, against 16 of 18 for A vs a repeat of A. This fails the plan's stricter test (English must match), which is separate from criterion 2 as worded (findings do not increase, met).
-- Agent baseline (2026-12-14): A vs A2, two builds without enja, is also 0 of 18 identical and differs page by page within 0.82 points on average of A vs B (mean 24.45% against 24.68%). The difference comes from separate agent builds, not from enja. Every rule in the enja layer is scoped to `:lang(ja)` except a `:root` block whose values match Linework's or are overridden. A layer-only rebuild of B and B2 is still to run. See `../../RESULTS.md` for details, including a dark-theme cascade risk in the layer.
-- `results/EN-SCREENS.md` and `en-screens.json` predate the A vs A2 pair; rerun `npx tsx compare-en.ts` to regenerate them with it.
+- Agent baseline (2026-12-14): A vs A2, two builds without enja, is also 0 of 18 identical and differs page by page within 0.82 points on average of A vs B (mean 24.45% against 24.68%). The difference comes from separate agent builds, not from enja. Every rule in the enja layer is scoped to `:lang(ja)` except a `:root` block whose values match Linework's or are overridden. The layer-only rebuild of B2 (2026-12-15, #192) shows English identical within the noise floor, and Japanese different. See `../../RESULTS.md` for details, including a dark-theme cascade risk in the layer.
+- `compare-en.ts` writes `results/EN-SCREENS.md` for all six pairs; `--locale ja` writes `JA-SCREENS.md` (layer-only pairs).
 - Blind rating: 36 shuffled, unlabelled pairs (18 from each round) in `screens/rating/`, zipped as `screens/enja-rating-kit.zip`. Waiting for raters.
 
 ### Owner input still needed

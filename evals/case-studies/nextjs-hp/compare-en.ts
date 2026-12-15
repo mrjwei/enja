@@ -9,7 +9,11 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const screens = join(here, "screens");
-const pairs = (process.argv.slice(2).length ? process.argv.slice(2) : ["A:A-repeat", "A:A2", "A:B", "A2:B2"]).map((s) => {
+const args = process.argv.slice(2);
+// --locale ja compares the Japanese screenshots instead (writes JA-SCREENS.md / ja-screens.json).
+const locale = args.includes("--locale") ? args[args.indexOf("--locale") + 1] : "en";
+const posArgs = args.filter((a, i) => a !== "--locale" && args[i - 1] !== "--locale");
+const pairs = (posArgs.length ? posArgs : ["A:A-repeat", "A:A2", "A:B", "A2:B2", "B2-layer:B2-layer-repeat", "B2-layer:B2-nolayer"]).map((s) => {
   const [x, y] = s.split(":");
   return { x, y };
 });
@@ -35,14 +39,14 @@ const rows: Row[] = [];
 try {
   for (const { x, y } of pairs) {
     for (const vp of viewports) {
-      const dirX = join(screens, x, vp, "en");
-      const dirY = join(screens, y, vp, "en");
+      const dirX = join(screens, x, vp, locale);
+      const dirY = join(screens, y, vp, locale);
       if (!existsSync(dirX) || !existsSync(dirY)) throw new Error(`missing screenshots for ${x} or ${y} at ${vp}`);
       const pngs = (d: string) => readdirSync(d).filter((f) => f.endsWith(".png"));
       const filesX = new Set(pngs(dirX));
       const filesY = new Set(pngs(dirY));
-      const onlyOne = [...filesX].filter((f) => !filesY.has(f)).map((f) => `${x}/${vp}/en/${f}`)
-        .concat([...filesY].filter((f) => !filesX.has(f)).map((f) => `${y}/${vp}/en/${f}`));
+      const onlyOne = [...filesX].filter((f) => !filesY.has(f)).map((f) => `${x}/${vp}/${locale}/${f}`)
+        .concat([...filesY].filter((f) => !filesX.has(f)).map((f) => `${y}/${vp}/${locale}/${f}`));
       if (onlyOne.length) throw new Error(`screenshots with no counterpart: ${onlyOne.join(", ")}`);
       for (const file of [...filesX].sort()) {
         const a = readFileSync(join(dirX, file)).toString("base64");
@@ -101,7 +105,7 @@ try {
         );
         const pairName = `${x} vs ${y}`;
         if (res.diff > 0) {
-          const dd = join(screens, "diff", `${x}-vs-${y}`, vp);
+          const dd = join(screens, "diff", locale === "en" ? "" : locale, `${x}-vs-${y}`, vp);
           mkdirSync(dd, { recursive: true });
           writeFileSync(join(dd, file), Buffer.from(res.png, "base64"));
         }
@@ -122,10 +126,10 @@ try {
   await browser.close();
 }
 
-writeFileSync(join(here, "results", "en-screens.json"), JSON.stringify({ channelTolerance: CHANNEL_TOLERANCE, rows }, null, 2) + "\n");
+writeFileSync(join(here, "results", `${locale}-screens.json`), JSON.stringify({ channelTolerance: CHANNEL_TOLERANCE, rows }, null, 2) + "\n");
 
 const md: string[] = [
-  "## English screenshots compared",
+  `## ${locale === "en" ? "English" : "Japanese"} screenshots compared`,
   "",
   `Full-page screenshots, pixel by pixel; a channel difference of ${CHANNEL_TOLERANCE}/255 or less counts as equal. Area below the shorter page counts as different.`,
   "",
@@ -140,4 +144,4 @@ for (const { x, y } of pairs) {
   for (const r of pr) md.push(`| \`${r.page}\` | ${r.viewport} | ${r.heightX} | ${r.heightY} | ${r.diffPixels} | ${share(r)} |`);
   md.push("");
 }
-writeFileSync(join(here, "results", "EN-SCREENS.md"), md.join("\n"));
+writeFileSync(join(here, "results", `${locale.toUpperCase()}-SCREENS.md`), md.join("\n"));
