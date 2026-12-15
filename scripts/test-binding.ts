@@ -56,11 +56,15 @@ try {
   for (const name of ["--color-text", "--color-surface", "--font-size-h1", "--font-family-sans"]) {
     assert.ok(!rootDecls.includes(name), `the layer does not re-declare ${name} on :root`);
   }
-  // Cascade check: the last declaration of each dark-scoped property for the dark scope is still the project's.
+  // Cascade check: `:root` and `[data-theme="dark"]` have the same specificity, so on <html data-theme="dark"> the last
+  // block (project first, layer last) that declares a property wins. It must still be the project's dark block.
   const cascaded = `${projectCss}\n${layerCss}`;
-  const lastBase = (prop: string) => [...cascaded.matchAll(new RegExp(`(?:^|\\n)(:root|\\[data-theme="dark"\\]) \\{[^}]*${prop}: ([^;]+);`, "g"))].filter((m) => m[1] === '[data-theme="dark"]').pop()?.[2];
-  assert.equal(lastBase("--color-text"), "#e8ecf4", "the dark text colour survives with the layer imported last");
-  assert.equal(lastBase("--color-surface"), "#10141c", "the dark surface colour survives with the layer imported last");
+  const winner = (prop: string) => {
+    const last = [...cascaded.matchAll(new RegExp(`(?:^|\\n)(:root|\\[data-theme="dark"\\]) \\{[^}]*${prop}: ([^;]+);`, "g"))].pop();
+    return last && `${last[1]} ${last[2].trim()}`;
+  };
+  assert.equal(winner("--color-text"), '[data-theme="dark"] #e8ecf4', "the dark text colour survives with the layer imported last");
+  assert.equal(winner("--color-surface"), '[data-theme="dark"] #10141c', "the dark surface colour survives with the layer imported last");
   assert.match(layerCss, /:lang\(ja\) \{[^}]*--font-family-sans:[^}]*Noto Sans JP/s, "the ja override is still emitted");
   console.log("PASS the layer for a project with a token source has no :root block that repeats project values");
 } finally {
