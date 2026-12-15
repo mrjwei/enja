@@ -164,6 +164,168 @@
       "diffPct": 0.01
     },
     {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "about",
+      "heightX": 4512,
+      "heightY": 4479,
+      "diffPixels": 607439,
+      "diffPct": 10.52
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "home",
+      "heightX": 3747,
+      "heightY": 4013,
+      "diffPixels": 1461075,
+      "diffPct": 28.44
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "posts",
+      "heightX": 4168,
+      "heightY": 4755,
+      "diffPixels": 1389727,
+      "diffPct": 22.83
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "posts__design-in-git",
+      "heightX": 1346,
+      "heightY": 1424,
+      "diffPixels": 256684,
+      "diffPct": 14.08
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "posts__design-in-git__i-was-reinventing-git-in-figma",
+      "heightX": 8400,
+      "heightY": 9597,
+      "diffPixels": 3113574,
+      "diffPct": 25.35
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "posts__series",
+      "heightX": 800,
+      "heightY": 804,
+      "diffPixels": 40274,
+      "diffPct": 3.91
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "projects",
+      "heightX": 2601,
+      "heightY": 2689,
+      "diffPixels": 660371,
+      "diffPct": 19.19
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "projects__fueldelivery",
+      "heightX": 2312,
+      "heightY": 2428,
+      "diffPixels": 716375,
+      "diffPct": 23.05
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "1280x800",
+      "page": "projects__fueldelivery__making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "heightX": 13055,
+      "heightY": 14814,
+      "diffPixels": 5134288,
+      "diffPct": 27.08
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "about",
+      "heightX": 6146,
+      "heightY": 6726,
+      "diffPixels": 780504,
+      "diffPct": 29.75
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "home",
+      "heightX": 6430,
+      "heightY": 7207,
+      "diffPixels": 1079738,
+      "diffPct": 38.41
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "posts",
+      "heightX": 8682,
+      "heightY": 9909,
+      "diffPixels": 1112560,
+      "diffPct": 28.79
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "posts__design-in-git",
+      "heightX": 2192,
+      "heightY": 2365,
+      "diffPixels": 214281,
+      "diffPct": 23.23
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "posts__design-in-git__i-was-reinventing-git-in-figma",
+      "heightX": 12672,
+      "heightY": 15732,
+      "diffPixels": 2321977,
+      "diffPct": 37.85
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "posts__series",
+      "heightX": 920,
+      "heightY": 940,
+      "diffPixels": 52000,
+      "diffPct": 14.18
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "projects",
+      "heightX": 4553,
+      "heightY": 4902,
+      "diffPixels": 554891,
+      "diffPct": 29.02
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "projects__fueldelivery",
+      "heightX": 2827,
+      "heightY": 2967,
+      "diffPixels": 327893,
+      "diffPct": 28.34
+    },
+    {
+      "pair": "A vs A2",
+      "viewport": "390x844",
+      "page": "projects__fueldelivery__making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "heightX": 19577,
+      "heightY": 23489,
+      "diffPixels": 3296631,
+      "diffPct": 35.99
+    },
+    {
       "pair": "A vs B",
       "viewport": "1280x800",
       "page": "about",
@@ -486,6 +648,330 @@
       "heightY": 22887,
       "diffPixels": 2354380,
       "diffPct": 25.7
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "about",
+      "heightX": 4315,
+      "heightY": 4315,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "home",
+      "heightX": 4035,
+      "heightY": 4035,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "posts",
+      "heightX": 4811,
+      "heightY": 4811,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "posts__design-in-git",
+      "heightX": 1439,
+      "heightY": 1439,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "posts__design-in-git__i-was-reinventing-git-in-figma",
+      "heightX": 9391,
+      "heightY": 9391,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "posts__series",
+      "heightX": 804,
+      "heightY": 804,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "projects",
+      "heightX": 2709,
+      "heightY": 2709,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "projects__fueldelivery",
+      "heightX": 2433,
+      "heightY": 2433,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "1280x800",
+      "page": "projects__fueldelivery__making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "heightX": 14578,
+      "heightY": 14578,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "about",
+      "heightX": 6444,
+      "heightY": 6444,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "home",
+      "heightX": 7236,
+      "heightY": 7236,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "posts",
+      "heightX": 10026,
+      "heightY": 10026,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "posts__design-in-git",
+      "heightX": 2388,
+      "heightY": 2388,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "posts__design-in-git__i-was-reinventing-git-in-figma",
+      "heightX": 15247,
+      "heightY": 15247,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "posts__series",
+      "heightX": 940,
+      "heightY": 940,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "projects",
+      "heightX": 4905,
+      "heightY": 4905,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "projects__fueldelivery",
+      "heightX": 2963,
+      "heightY": 2963,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-layer-repeat",
+      "viewport": "390x844",
+      "page": "projects__fueldelivery__making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "heightX": 22887,
+      "heightY": 22887,
+      "diffPixels": 575,
+      "diffPct": 0.01
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "about",
+      "heightX": 4315,
+      "heightY": 4315,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "home",
+      "heightX": 4035,
+      "heightY": 4035,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "posts",
+      "heightX": 4811,
+      "heightY": 4811,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "posts__design-in-git",
+      "heightX": 1439,
+      "heightY": 1439,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "posts__design-in-git__i-was-reinventing-git-in-figma",
+      "heightX": 9391,
+      "heightY": 9391,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "posts__series",
+      "heightX": 804,
+      "heightY": 804,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "projects",
+      "heightX": 2709,
+      "heightY": 2709,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "projects__fueldelivery",
+      "heightX": 2433,
+      "heightY": 2433,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "1280x800",
+      "page": "projects__fueldelivery__making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "heightX": 14578,
+      "heightY": 14578,
+      "diffPixels": 6151,
+      "diffPct": 0.03
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "about",
+      "heightX": 6444,
+      "heightY": 6444,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "home",
+      "heightX": 7236,
+      "heightY": 7236,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "posts",
+      "heightX": 10026,
+      "heightY": 10026,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "posts__design-in-git",
+      "heightX": 2388,
+      "heightY": 2388,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "posts__design-in-git__i-was-reinventing-git-in-figma",
+      "heightX": 15247,
+      "heightY": 15247,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "posts__series",
+      "heightX": 940,
+      "heightY": 940,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "projects",
+      "heightX": 4905,
+      "heightY": 4905,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "projects__fueldelivery",
+      "heightX": 2963,
+      "heightY": 2963,
+      "diffPixels": 0,
+      "diffPct": 0
+    },
+    {
+      "pair": "B2-layer vs B2-nolayer",
+      "viewport": "390x844",
+      "page": "projects__fueldelivery__making-the-why-a-by-product-an-ai-assisted-design-ops-pipeline",
+      "heightX": 22887,
+      "heightY": 22887,
+      "diffPixels": 0,
+      "diffPct": 0
     }
   ]
 }

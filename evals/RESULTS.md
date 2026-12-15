@@ -2,7 +2,7 @@
 
 ## Case study: bilingual Next.js site adopting Linework UI (P7-14)
 
-Status on 2026-12-14: criterion 1 is met in both rounds. Criterion 2 is met as the threshold words it (parity and EN findings do not increase), but the plan's stricter English screenshot test fails in both rounds; an A vs A2 baseline puts that failure down to agent-to-agent variation, and a layer-only rebuild is still needed to settle it (see [English unchanged?](#english-unchanged)). Criterion 3 (blind rating) is waiting for raters, so there is no verdict yet.
+Status on 2026-12-15: criterion 1 is met in both rounds. Criterion 2 is met as the threshold words it (parity and EN findings do not increase). The plan's stricter English screenshot test fails for A vs B and A2 vs B2, but that is agent-to-agent variation: a layer-only rebuild of B2 (with and without the enja layer) gives identical English within the screenshot noise floor (see [English unchanged?](#english-unchanged)). Criterion 3 (blind rating) is waiting for raters, so there is no verdict yet.
 
 ### Setup
 
@@ -65,7 +65,13 @@ So the enja layer itself does not change English in either round. Two changes to
 - **B2's target-size fix** was made because `enja check --a11y` reported it. It changes English as well as Japanese, and it is an improvement: EN findings fall from 68 to 8.
 - **A latent risk in the layer:** it re-declares the project's base colours on `:root` and is imported after Linework's tokens. Linework's dark theme is `[data-theme="dark"]`, which has the same specificity as `:root`. On a site that sets `data-theme="dark"` on `<html>`, the layer's light values would win. This site has no dark mode, so the trial does not show it, but it is an enja gap: the layer should emit only script-dependent overrides, not repeat the base.
 
-The definitive check builds B (and B2) twice from the same agent output, with and without the layer import, and compares their English screenshots; any difference beyond the noise floor is then the layer's. It needs a rebuild per condition and has not been run yet.
+**Layer-only rebuild (2026-12-15, #192).** One build of B2's output, with the `enja-layer/tokens.css` import (`B2-layer`) and with that import removed (`B2-nolayer`), plus a second capture of the layered build (`B2-layer-repeat`) as noise floor. 9 pages at 1280x800 and 390x844, English and Japanese ([`EN-SCREENS.md`](case-studies/nextjs-hp/results/EN-SCREENS.md), [`JA-SCREENS.md`](case-studies/nextjs-hp/results/JA-SCREENS.md)):
+
+- **English, layer vs repeat of layer** (noise floor): 17 of 18 identical; the other differs by 0.01%.
+- **English, layer vs no layer:** 17 of 18 identical; the other (the longest project page at 1280x800) differs by 0.03%, the same order as the 0.01–0.02% the noise floor shows on that page across A repeats. Page heights are equal in all 18.
+- **Japanese, layer vs no layer:** 0 of 18 identical; 1.06–18.75% of pixels differ, mean 9.23%. The Japanese noise floor is 17 of 18 identical.
+
+So the layer leaves English unchanged within the noise floor and changes Japanese, as intended. The earlier "fails as defined" result for A vs B and A2 vs B2 comes from separate agent builds, not from the layer. Real English changes in B workflows (B2's target-size fix) come from `enja check` findings the agent acted on, not from the layer. The dark-theme cascade risk above is still a gap, and this check does not cover it, because the site has no dark mode.
 
 ### Process
 
@@ -90,4 +96,4 @@ The rating kit is in `case-studies/nextjs-hp/screens/rating/` and is not committ
 
 ### Verdict
 
-Pending criterion 3 and the layer-only rebuild. Criterion 1 is met in both rounds: enja's guardrails and checker gave a large, consistent drop in Japanese typography findings. Criterion 2 is met on findings, with no regression in parity or English findings in either round. The stricter English screenshot test fails in both rounds, and the A vs A2 baseline shows that agent-to-agent variation is enough to explain it, so it gives no evidence either way about enja's effect on English.
+Pending criterion 3. Criterion 1 is met in both rounds: enja's guardrails and checker gave a large, consistent drop in Japanese typography findings. Criterion 2 is met on findings, with no regression in parity or English findings in either round. The stricter English screenshot test fails in both rounds, and the A vs A2 baseline shows that agent-to-agent variation is enough to explain it, and the layer-only rebuild shows the layer leaves English unchanged within the noise floor.
