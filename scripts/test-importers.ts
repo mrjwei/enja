@@ -243,6 +243,27 @@ function runTests() {
   assert.equal(checkTextContrast(modeFail).length, 1, "a failing dark-mode pair is reported");
   console.log("PASS [7] WCAG contrast ratios and low-contrast import warnings");
 
+  // 8. :root importer takes only top-level base declarations (#194)
+  const scoped = importCssVars(`
+    :root { --font-size-h1: 2rem; }
+    @media (min-width: 1024px) { :root { --font-size-h1: 3rem; } }
+    @supports (color: oklch(0 0 0)) { :root { --color-text: #111111; } }
+    @container (min-width: 40rem) { :root { --font-size-h2: 2rem; } }
+    [data-theme="dark"] { --color-text: #eeeeee; }
+    .dark { --color-text: #fafafa; }
+    @layer base { :root { --font-size-h3: 1.5rem; } }
+  `);
+  const h1 = scoped.tokens.find((t) => t.origin === "--font-size-h1");
+  assert.deepEqual(h1?.value, { value: 2, unit: "rem" }, "base is the top-level value, not the @media one");
+  assert.ok(scoped.tokens.some((t) => t.origin === "--font-size-h3"), ":root inside @layer is still base");
+  assert.ok(!scoped.tokens.some((t) => t.origin === "--color-text" || t.origin === "--font-size-h2"));
+  const skipped = scoped.warnings.filter((w) => w.code === "mode-mismatch").map((w) => w.message);
+  assert.equal(skipped.length, 5, "each skipped block is named in a warning");
+  assert.ok(skipped.some((m) => m.includes("@media (min-width: 1024px)")));
+  assert.ok(skipped.some((m) => m.includes('[data-theme="dark"]')));
+  assert.ok(skipped.some((m) => m.includes(".dark")));
+  console.log("PASS [8] :root importer skips @media/@supports/@container and theme-mode blocks");
+
   // 8. Brand-aware export
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-export-"));
   try {

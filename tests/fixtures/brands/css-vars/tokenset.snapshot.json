@@ -210,6 +210,10 @@
   ],
   "warnings": [
     {
+      "code": "mode-mismatch",
+      "message": "Skipped .dark: only top-level :root declarations are imported as base tokens"
+    },
+    {
       "code": "unsupported-value",
       "path": "--z-modal",
       "message": "--z-modal did not match a known token group (color, font, leading, tracking, radius, space) and was skipped"

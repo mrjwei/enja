@@ -54,6 +54,52 @@ export function extractBlocks(css: string, prelude: RegExp): string[] {
   return bodies;
 }
 
+const ROOT_HEAD = /^(?::root|html|:host)(?:\s*,\s*(?::root|html|:host))*$/;
+const MODE_HEAD = /\.dark\b|\[data-theme\b/;
+const CONDITIONAL_HEAD = /^@(?:media|supports|container)\b/;
+
+/**
+ * Collect the base `:root` blocks of a stylesheet. Only top-level `:root` (optionally inside `@layer`)
+ * counts as base; `:root` inside `@media`/`@supports`/`@container` and theme-mode selectors
+ * (`.dark`, `[data-theme]`) are skipped and reported in `skipped`.
+ */
+export function extractRootBlocks(css: string): { bodies: string[]; skipped: string[] } {
+  const src = stripCssComments(css);
+  const bodies: string[] = [];
+  const skipped: string[] = [];
+  const walk = (text: string, conditional: string | null): void => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open === -1) break;
+      const start = Math.max(text.lastIndexOf(";", open), text.lastIndexOf("}", open)) + 1;
+      const head = text.slice(start, open).trim().replace(/\s+/g, " ");
+      let depth = 1;
+      let j = open + 1;
+      while (j < text.length && depth > 0) {
+        if (text[j] === "{") depth++;
+        else if (text[j] === "}") depth--;
+        j++;
+      }
+      const inner = text.slice(open + 1, j - 1);
+      if (/^@layer\b/.test(head)) {
+        walk(inner, conditional);
+      } else if (CONDITIONAL_HEAD.test(head)) {
+        walk(inner, conditional ?? head);
+      } else if (ROOT_HEAD.test(head) && !conditional) {
+        bodies.push(removeNestedBlocks(inner));
+      } else if (conditional && (ROOT_HEAD.test(head) || MODE_HEAD.test(head))) {
+        if (parseCustomProperties(removeNestedBlocks(inner)).length > 0) skipped.push(`${conditional} { ${head} }`);
+      } else if (MODE_HEAD.test(head)) {
+        if (parseCustomProperties(removeNestedBlocks(inner)).length > 0) skipped.push(head);
+      }
+      i = j;
+    }
+  };
+  walk(src, null);
+  return { bodies, skipped };
+}
+
 function removeNestedBlocks(body: string): string {
   let out = "";
   let depth = 0;
