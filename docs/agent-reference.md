@@ -63,6 +63,22 @@ node -e 'const r=require("./registry.json");console.log(r.benchmarks.filter(b=>b
 
 ---
 
+## 3b. Three Journeys (pick by the locale state of the site)
+
+All of `init`, `layer`, `doctor` and `check --pages` work on an existing site; enja does not have to be part of the build.
+
+| # | Journey | Start with | Exit criteria |
+|---|---------|------------|---------------|
+| 1 | **Build with enja from the start** (new or redesigned site, EN and JA together) | `init`, read `enja-layer/` and guardrails before writing CSS, `check` in the loop | no `must` findings (exit 0); waivers only in `exceptions[]` |
+| 2 | **Existing EN site, adding JA** | `init` on the EN tokens, `layer`, write JA routes and content, `check` in the loop | no `must` findings on the new JA pages; English unchanged |
+| 3 | **EN and JA both exist; tune the JA on its own** | `doctor`, `init`/`layer`, import the layer, `check --pages <file> --a11y` | no `must` findings, and English unchanged apart from the listed check-driven fixes |
+
+- **Journey 2:** until JA pages exist, `check` and `doctor` S4-S6 have nothing to check. Run `doctor` first, add the first JA page, then run `check`.
+- **Journey 3** must work for an agent that did not build the site: do not rebuild; fix only `:lang(ja)` values and JA content. Log each English change that a `check` finding asks for (selector, property, before, after, finding).
+- **Layer order:** import the layer **after the project's own tokens**. It must not change English: only `:lang(ja)` overrides, never a re-declared base token (see #191, #194, #195).
+
+---
+
 ## 4. Six-Step Kickoff, Export & Guardrail Audit Workflow
 
 ### Step 1: Classify Product Posture & Axes

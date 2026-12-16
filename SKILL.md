@@ -11,7 +11,10 @@ Use for UI work that ships in English, Japanese, or both. Load only what the ste
 
 ## Workflow
 
-Pick the path first: an **existing design system** (tokens already in the repo) follows the next section; a **new project** follows steps 1-4 under "New project".
+Pick the **journey** first (the locale state of the site; exit criteria in [`docs/agent-reference.md`](./docs/agent-reference.md) §3b), then the token path: **existing design system** (next section) or **new project**.
+1. **Build with enja from the start** (EN and JA together): read `enja-layer/` and the guardrails before writing CSS; run `check` in your loop.
+2. **Existing EN site, adding JA**: `init` on the EN tokens, `layer`, then write JA routes and content with `check` in your loop. Until JA pages exist, `check` and `doctor` S4-S6 have nothing to check: run `doctor`, add the first JA page, then `check`.
+3. **EN and JA both exist; tune the JA on its own**: no rebuild; works for an agent that did not build the site. `doctor`, `init`/`layer`, import the layer **after the project's own tokens**, `check --pages <file> --a11y`, fix, re-check. English must not change, except where a `check` finding (for example axe) asks for it; list each such change. The layer adds only `:lang(ja)` overrides, never a re-declared base token.
 
 ### Existing system: keep the brand
 ```bash
