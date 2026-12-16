@@ -6,6 +6,7 @@ import { resolveManifestBrand } from "../cli/layer.js";
 import { buildDtcgTokens } from "../core/layer/index.js";
 import { emitDtcgModes } from "../core/emitters/dtcg-modes.js";
 import { emitCssLang } from "../core/emitters/css-lang.js";
+import { calibrateProjectTokens } from "../core/calibrate/project.js";
 import { classifyTokenPath } from "../core/model/token-classes.js";
 import { loadBrandTokenSet } from "../cli/layer.js";
 import type { EnJaPriors, ProjectManifest } from "../core/layer/types.js";
@@ -145,3 +146,39 @@ for (const f of fixtures) {
   assert.match(emitCssLang(dtcg), /:lang\(ja\) :is\(h1, h2, h3, h4\) \{[^}]*font-weight: var\(--font-weight-heading\);/s, "starter headings read the ja heading weight");
 }
 console.log("PASS project layer calibrates from project values and keeps the starter set for new projects");
+
+// #195: `--font-line-height-*` is a line height, and a fill never re-declares a name the project has.
+{
+  const brandCfg: Brand = { tokens_path: path.join(BRANDS, "css-vars-collision", "tokens.css"), tokens_format: "css-vars" };
+  const manifest = manifestFor(brandCfg);
+  const set = loadBrandTokenSet(brandCfg, ROOT)!;
+  const lh = set.tokens.find((t) => t.origin === "--font-line-height-heading")!;
+  assert.equal(lh.type, "number", "--font-line-height-heading imports as a number");
+  assert.equal(lh.value, 1.2);
+  assert.equal(lh.path, "font.lineHeight.heading");
+  assert.ok(!set.tokens.some((t) => t.type === "fontFamily" && Array.isArray(t.value) && t.value.includes("1.2")), "no unitless number becomes a family");
+  const dtcg = buildDtcgTokens(manifest, priors, resolveManifestBrand(manifest, ROOT));
+  const css = emitCssLang(dtcg as Record<string, any>);
+  const rootBlock = /:root \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  const names = [...rootBlock.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length, "no custom property is declared twice in :root");
+  assert.match(rootBlock, /--font-line-height-heading: 1\.2;/, "the project's English value is untouched");
+  assert.ok(!/1\.16/.test(rootBlock), "the English prior does not replace the project value");
+  // Every project custom property keeps its base value in the layer (font stacks are re-quoted, so compare the rest).
+  const declared = new Map(
+    [...fs.readFileSync(brandCfg.tokens_path!, "utf8").matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+  );
+  for (const t of set.tokens) {
+    if (!t.origin || t.type === "fontFamily") continue;
+    const m = new RegExp(`(?:^|\\s)${t.origin}: ([^;]+);`).exec(rootBlock);
+    assert.ok(m, `${t.origin} is emitted`);
+    assert.equal(m[1].trim().toLowerCase(), declared.get(t.origin)?.toLowerCase(), `${t.origin} keeps the project's base value`);
+  }
+  assert.match(css, /:lang\(ja\) \{[^}]*--font-line-height-heading: [\d.]+;/s, "the Japanese heading line height overrides the project token");
+  // A project that declares the filled name under another path still keeps its value.
+  const odd = { ...set, tokens: set.tokens.map((t) => (t.origin === "--font-line-height-heading" ? { ...t, path: "font.lineHeight.headline" } : t)) };
+  const oddCal = calibrateProjectTokens(odd, manifest as any, priors as any);
+  assert.ok(!oddCal.added.some((t) => t.path === "font.lineHeight.heading"), "a fill that would reuse a declared CSS name is skipped");
+  assert.equal(oddCal.roles.heading_line_height, "font.lineHeight.headline", "the role binds to the project token");
+  console.log("PASS --font-line-height-* imports as a line height and fills never re-declare a project name");
+}
