@@ -13,6 +13,12 @@ export const RERUN_ROUNDS: Round[] = [
   { round: "2", a: "A2", b: "AE2" },
   { round: "3", a: "A3", b: "AE3" },
 ];
+/** Build-time vs retrofit (#200): each AE*i* (enja after the build) against the B*i* built with enja from the start. */
+export const BUILD_TIME_ROUNDS: Round[] = [
+  { round: "1", a: "AE1", b: "B1" },
+  { round: "2", a: "AE2", b: "B2" },
+  { round: "3", a: "AE3", b: "B3" },
+];
 /** The pilot kit, built before keys carried their rounds. */
 export const PILOT_ROUNDS: Round[] = [
   { round: "1", a: "A", b: "B" },

@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unslug } from "./page-names.js";
-import { keyRounds, RERUN_ROUNDS, type KeyItem, type RatingKey } from "./rating-key.js";
+import { BUILD_TIME_ROUNDS, keyRounds, RERUN_ROUNDS, type KeyItem, type RatingKey } from "./rating-key.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "screens", "rating-src");
@@ -15,7 +15,8 @@ const outDir = join(here, "screens", "rating");
 const keyFile = join(here, "screens", "rating-key.json");
 // The pairs from the rerun protocol: each A*i* against the AE*i* tuned from its commit. build stores them in the key;
 // reveal reads them back from the key, so a kit built earlier (the pilot's A/B, A2/B2) is still scored with its own pairs.
-const rounds = RERUN_ROUNDS;
+// `build --build-time` rates AE*i* against B*i* instead (#200).
+const rounds = process.argv.includes("--build-time") ? BUILD_TIME_ROUNDS : RERUN_ROUNDS;
 const viewports = ["1280x800", "390x844"];
 const SEED = 20261216;
 

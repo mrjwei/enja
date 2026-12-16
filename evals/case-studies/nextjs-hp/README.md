@@ -24,6 +24,15 @@ Written on **2026-12-16**, before any rerun build exists (#197). Harness: #198. 
 
 Deviations from this protocol are listed in `evals/RESULTS.md` when the rerun is reported.
 
+## Build-time vs retrofit (#200)
+
+Written on **2026-12-16**, before any B build exists. It reuses B0 and AE1–AE3 from the rerun above and asks whether using enja **during the build** (journey 1) gives a different, better or worse design than adding it **afterwards** (journey 3). The rerun measures journey 3 only.
+
+- **B1–B3:** three fresh sessions apply Linework UI to B0 with enja from the start ([`prompts/B.md`](./prompts/B.md): the A prompt plus the enja addendum, a worktree prepared with `init`, `doctor` and the layer, `check --pages --a11y` in the loop). Compare B*i* with AE*i*: both used enja, so the difference is *when*.
+- **Measures:** JA must and typography findings per 100 JA elements (B vs AE), parity and EN findings (`summarise.ts`, "Build-time vs retrofit"); design divergence on key elements and token values (`design-diff.ts`); blind rating of JA pages B*i* vs AE*i* (`rating.ts build --build-time`); process (agent time, check runs and waivers per session; the size of the EN change compared with A*i*); and agent variance (B1–B3 among themselves, against A1–A3 among themselves, also in `summarise.ts`).
+- **Threshold:** build-time beats retrofit if B is preferred in at least 60% of JA pairs and has no more JA must findings than AE (in the pooled rate and in every pair).
+- **Acceptance:** B1–B3 measured and the comparison written into `evals/RESULTS.md`. This depends on the rerun.
+
 ## Running the rerun
 
 ```bash
