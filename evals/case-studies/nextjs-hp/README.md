@@ -24,6 +24,23 @@ Written on **2026-12-16**, before any rerun build exists (#197). Harness: #198. 
 
 Deviations from this protocol are listed in `evals/RESULTS.md` when the rerun is reported.
 
+## Running the rerun
+
+```bash
+export ENJA_VERSION=<release with #191, #193, #194 and #195>   # required, no default; one version for the whole rerun (run.sh refuses 0.2.2 and older, summarise.ts refuses mixed versions)
+./run.sh B0 http://localhost:3000 1       # condition (B0, A1-A3, AE1-AE3), base URL, check run 1-3; each build serves its own worktree
+npx tsx summarise.ts results --out results/SUMMARY.md           # per-condition tables, then the paired A -> AE tables; verdicts read "incomplete" until all three pairs are measured
+npx tsx screens.ts A1=http://localhost:3001 AE1=http://localhost:3002 A1-repeat=http://localhost:3001   # ... and the other pairs
+npx tsx compare-en.ts --change-log AE1=ENJA-CHANGES.md          # default pairs A1:AE1, A2:AE2, A3:AE3 and A1:A1-repeat (the noise floor)
+npx tsx compare-en.ts --locale ja                               # positive control: the JA pages should differ
+npx tsx rating.ts build                                         # rounds are the pairs A_i vs AE_i, stored in the key
+npx tsx rating.ts reveal ratings-*.json                         # results/RATINGS.md, scored with the key's own rounds (a pilot key without rounds is read as A vs B, A2 vs B2)
+```
+
+Dry run on the pilot data (A as A1, B as AE1): `npx tsx summarise.ts pilot-2026-12 --map B0=B0,A1=A,AE1=B`.
+
+**English change attribution.** Each AE session writes `ENJA-CHANGES.md`, a table of `page | selector | property | before | after | finding`. `compare-en.ts --change-log AE<i>=<file>` marks each differing English page of the pair A*i*:AE*i* as explained (a row names the page, or `*`, with a finding) or unexplained. Criterion 2's screenshot test passes only when every differing page is explained or within the noise floor.
+
 ## Prompts
 
 [`prompts/A.md`](./prompts/A.md) is the fixed prompt for A1–A3. [`prompts/AE.md`](./prompts/AE.md) is for AE1–AE3; it is not A's prompt reused: the job is to tune the Japanese, and English changes only where a `check` finding asks for it, each logged.
