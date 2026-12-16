@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.3
+
+### Fixed
+- The importer reads only the top-level `:root` as base tokens, including a selector list that contains `:root` (`:root, [data-theme="light"]`), and warns about skipped `@media` and theme-mode blocks (#194).
+- `--font-line-height-*` custom properties are imported as line heights, and the layer never fills a prior over a name the project already declares (#195).
+- The layer no longer re-declares the project's base tokens on `:root`: with project CSS tokens it emits only the `:lang(ja)` overrides and values the project lacks, so it cannot override a dark theme (#191).
+- `ja-too-many-weights` names the weights and the elements that use them and points at the outlier, instead of at brand weights; when the headings are the outlier it asks them to settle on one brand weight (#193).
+
 ## 0.2.2
 
 ### Fixed
