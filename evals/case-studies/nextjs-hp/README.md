@@ -49,7 +49,7 @@ Dry run on the pilot data (A as A1, B as AE1): `npx tsx summarise.ts pilot-2026-
 
 # Pilot (2026-12, archived)
 
-The pilot data (reports, screenshots summaries, labels, per-condition tables) is in [`pilot-2026-12/`](./pilot-2026-12/); its scripts keep working when given that directory.
+The pilot data (reports, screenshots summaries, labels, per-condition tables) is in [`pilot-2026-12/`](./pilot-2026-12/). `summarise.ts` and `check-labels.ts` read it when given that directory. `run.sh`, `compare-en.ts` and `rating.ts reveal` have no directory option: they write into `results/`, which now belongs to the rerun. To redo a pilot step, run it, then move its output from `results/` into `pilot-2026-12/` before any rerun output is written there.
 
 Measures enja in three conditions:
 
@@ -60,20 +60,20 @@ Measures enja in three conditions:
 ### Running
 
 ```bash
-./run.sh B0 http://localhost:3000 1         # condition, base URL, run 1-3; also A, B; each condition serves its own worktree
+./run.sh B0 http://localhost:3000 1         # condition, base URL, run 1-3; also A, B; each condition serves its own worktree; writes results/B0-1.json (move it to pilot-2026-12/)
 npx tsx summarise.ts pilot-2026-12 --out pilot-2026-12/SUMMARY.md
 npx tsx check-labels.ts pilot-2026-12/B0-1.json    # pilot labels still hold (also A, B)
 
-## Stage 5, with A, B, A2 and B2 served on ports 3001-3004
+# Stage 5, with A, B, A2 and B2 served on ports 3001-3004
 npx tsx screens.ts --ja-pattern '/ja{path}' A=http://localhost:3001 B=http://localhost:3002 A2=http://localhost:3003 B2=http://localhost:3004 A-repeat=http://localhost:3001
-npx tsx compare-en.ts                        # pilot-2026-12/EN-SCREENS.md (also B2-layer vs B2-nolayer, the layer-only check; JA with --locale ja); A vs A-repeat is the screenshot noise floor, A vs A2 the agent baseline
+npx tsx compare-en.ts A:A-repeat A:A2 A:B A2:B2 B2-layer:B2-layer-repeat B2-layer:B2-nolayer   # writes results/EN-SCREENS.md and en-screens.json (the archived copies are in pilot-2026-12/); JA with --locale ja; A vs A-repeat is the screenshot noise floor, A vs A2 the agent baseline
 npx tsx rating.ts build                      # screens/rating/ for raters, screens/rating-key.json kept back
-npx tsx rating.ts reveal ratings-*.json      # results/RATINGS.md once raters return their files
+npx tsx rating.ts reveal ratings-*.json      # writes results/RATINGS.md and ratings.json once raters return their files (move them to pilot-2026-12/)
 ```
 
 `screens/` is gitignored (screenshots, diff images, the rating kit and its key).
 
-`run.sh` pins `@jessewei/enja@0.2.1` (with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1) and uses the same flags for every condition (`--pages`, 1280x800 and 390x844, `--a11y`). It runs `npx` outside this repo, because this repo's own package is also `@jessewei/enja` and would shadow the published bin. Each run writes `pilot-2026-12/<condition>-<run>.json`. `summarise.ts` pools the runs of a condition. It reports typography findings per 100 JA elements by rule, page, viewport and condition; parity and axe findings have their own sections, as mean counts per run.
+`run.sh` pins `@jessewei/enja@0.2.1` (with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1) and uses the same flags for every condition (`--pages`, 1280x800 and 390x844, `--a11y`). It runs `npx` outside this repo, because this repo's own package is also `@jessewei/enja` and would shadow the published bin. Each run writes `results/<condition>-<run>.json`; the pilot's runs were moved to `pilot-2026-12/`. `summarise.ts` pools the runs of a condition. It reports typography findings per 100 JA elements by rule, page, viewport and condition; parity and axe findings have their own sections, as mean counts per run.
 
 ### Status
 
