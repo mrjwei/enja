@@ -1,0 +1,64 @@
+{
+  "conditions": {
+    "with": {
+      "runs": 1,
+      "pages": 1,
+      "ja_elements": 3,
+      "rules": {
+        "ja-latin-only-font-stack": {
+          "count": 1,
+          "ja_count": 1,
+          "per_100_ja": 33.33
+        }
+      },
+      "totals": {
+        "findings": 1,
+        "must": 1,
+        "ja_findings": 1,
+        "ja_must": 1,
+        "ja_findings_per_100_ja": 33.33,
+        "ja_must_per_100_ja": 33.33
+      }
+    },
+    "without": {
+      "runs": 1,
+      "pages": 1,
+      "ja_elements": 3,
+      "rules": {
+        "ja-body-leading-too-tight": {
+          "count": 1,
+          "ja_count": 1,
+          "per_100_ja": 33.33
+        },
+        "ja-heading-leading-too-tight": {
+          "count": 1,
+          "ja_count": 1,
+          "per_100_ja": 33.33
+        },
+        "ja-heading-negative-tracking": {
+          "count": 1,
+          "ja_count": 1,
+          "per_100_ja": 33.33
+        },
+        "ja-latin-only-font-stack": {
+          "count": 1,
+          "ja_count": 1,
+          "per_100_ja": 33.33
+        },
+        "ja-missing-strict-line-break": {
+          "count": 1,
+          "ja_count": 1,
+          "per_100_ja": 33.33
+        }
+      },
+      "totals": {
+        "findings": 5,
+        "must": 4,
+        "ja_findings": 5,
+        "ja_must": 4,
+        "ja_findings_per_100_ja": 166.67,
+        "ja_must_per_100_ja": 133.33
+      }
+    }
+  }
+}

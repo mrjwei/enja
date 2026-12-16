@@ -1,6 +1,8 @@
 # Phase 7 results
 
-## Case study: bilingual Next.js site adopting Linework UI (P7-14)
+## Pilot: bilingual Next.js site adopting Linework UI (P7-14, 2026-12)
+
+> **Pilot.** These numbers come from the first design, where A and B were separate agent sessions, so every A-vs-B difference mixes enja's effect with agent-to-agent variation. They are kept unchanged and are not the case study's result. The sequential, paired rerun (A*i* → AE*i*, protocol in [`case-studies/nextjs-hp/README.md`](case-studies/nextjs-hp/README.md), #197) replaces them. Raw data: [`case-studies/nextjs-hp/pilot-2026-12/`](case-studies/nextjs-hp/pilot-2026-12/).
 
 Status on 2026-12-15: criterion 1 is met in both rounds. Criterion 2 is met as the threshold words it (parity and EN findings do not increase). The plan's stricter English screenshot test fails for A vs B and A2 vs B2, but that is agent-to-agent variation: a layer-only rebuild of B2 (with and without the enja layer) gives identical English within the screenshot noise floor (see [English unchanged?](#english-unchanged)). Criterion 3 (blind rating) is waiting for raters, so there is no verdict yet.
 
@@ -28,7 +30,7 @@ B0 (current site) for reference: 8.52 JA must findings per 100 JA elements, no p
 
 ### Findings
 
-Typography findings per 100 JA elements, as the mean of three runs (full tables by rule, page and viewport in [`results/SUMMARY.md`](case-studies/nextjs-hp/results/SUMMARY.md)):
+Typography findings per 100 JA elements, as the mean of three runs (full tables by rule, page and viewport in [`pilot-2026-12/SUMMARY.md`](case-studies/nextjs-hp/pilot-2026-12/SUMMARY.md)):
 
 | Condition | JA elements | Typography /100 JA | JA must /100 JA | Parity | EN | Axe |
 |---|---|---|---|---|---|---|
@@ -44,7 +46,7 @@ Typography findings per 100 JA elements, as the mean of three runs (full tables 
 
 ### English unchanged?
 
-Criterion 2 as recorded before the runs asks only that parity and EN findings do not increase, and that part is met. The plan also expected A's and B's English pages to match, because enja must not change English, and said any difference counts as a failure of B. That is a separate, stricter test. Full-page screenshots of all 18 English page and viewport pairs were compared pixel by pixel ([`results/EN-SCREENS.md`](case-studies/nextjs-hp/results/EN-SCREENS.md)):
+Criterion 2 as recorded before the runs asks only that parity and EN findings do not increase, and that part is met. The plan also expected A's and B's English pages to match, because enja must not change English, and said any difference counts as a failure of B. That is a separate, stricter test. Full-page screenshots of all 18 English page and viewport pairs were compared pixel by pixel ([`pilot-2026-12/EN-SCREENS.md`](case-studies/nextjs-hp/pilot-2026-12/EN-SCREENS.md)):
 
 - **A vs A again** (screenshot noise floor: one build captured twice): 16 of 18 identical; the other two differ by 0.01–0.02%.
 - **A vs A2** (agent baseline: two builds without enja, same prompt, separate sessions; 2026-12-14): 0 of 18 identical; 3.91–38.41% of pixels differ, mean 24.45%.
@@ -65,7 +67,7 @@ So the enja layer itself does not change English in either round. Two changes to
 - **B2's target-size fix** was made because `enja check --a11y` reported it. It changes English as well as Japanese, and it is an improvement: EN findings fall from 68 to 8.
 - **A latent risk in the layer:** it re-declares the project's base colours on `:root` and is imported after Linework's tokens. Linework's dark theme is `[data-theme="dark"]`, which has the same specificity as `:root`. On a site that sets `data-theme="dark"` on `<html>`, the layer's light values would win. This site has no dark mode, so the trial does not show it, but it is an enja gap: the layer should emit only script-dependent overrides, not repeat the base.
 
-**Layer-only rebuild (2026-12-15, #192).** One build of B2's output, with the `enja-layer/tokens.css` import (`B2-layer`) and with that import removed (`B2-nolayer`), plus a second capture of the layered build (`B2-layer-repeat`) as noise floor. 9 pages at 1280x800 and 390x844, English and Japanese ([`EN-SCREENS.md`](case-studies/nextjs-hp/results/EN-SCREENS.md), [`JA-SCREENS.md`](case-studies/nextjs-hp/results/JA-SCREENS.md)):
+**Layer-only rebuild (2026-12-15, #192).** One build of B2's output, with the `enja-layer/tokens.css` import (`B2-layer`) and with that import removed (`B2-nolayer`), plus a second capture of the layered build (`B2-layer-repeat`) as noise floor. 9 pages at 1280x800 and 390x844, English and Japanese ([`EN-SCREENS.md`](case-studies/nextjs-hp/pilot-2026-12/EN-SCREENS.md), [`JA-SCREENS.md`](case-studies/nextjs-hp/pilot-2026-12/JA-SCREENS.md)):
 
 - **English, layer vs repeat of layer** (noise floor): 17 of 18 identical; the other differs by 0.01%.
 - **English, layer vs no layer:** 17 of 18 identical; the other (the longest project page at 1280x800) differs by 0.03%, the same order as the 0.01–0.02% the noise floor shows on that page across A repeats. Page heights are equal in all 18.
