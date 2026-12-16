@@ -18,19 +18,21 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export interface ScoreFinding { ruleId: string; lang: string; severity?: string; waived?: unknown }
 export interface ScoreEntry { page: string; viewport: string; elements?: Partial<Record<"en" | "ja", { ja: number }>>; findings: ScoreFinding[] }
-export interface RuleScore { count: number; ja_count: number; per_100_ja: number }
+/** Rates are null when the condition has no JA elements (as `per100Ja` in core/check/denominators.ts): a run whose JA pages did not render must not read as clean. */
+export interface RuleScore { count: number; ja_count: number; per_100_ja: number | null }
 export interface ConditionScore {
   runs: number;
   pages: number;
   ja_elements: number;
   rules: Record<string, RuleScore>;
-  totals: { findings: number; must: number; ja_findings: number; ja_must: number; ja_findings_per_100_ja: number; ja_must_per_100_ja: number };
+  totals: { findings: number; must: number; ja_findings: number; ja_must: number; ja_findings_per_100_ja: number | null; ja_must_per_100_ja: number | null };
 }
 export interface Score { conditions: Record<string, ConditionScore> }
 
 const isJa = (f: ScoreFinding) => f.lang.toLowerCase().split("-")[0] === "ja";
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const per100 = (n: number, d: number) => (d > 0 ? round2((n / d) * 100) : 0);
+const per100 = (n: number, d: number): number | null => (d > 0 ? round2((n / d) * 100) : null);
+const fmt = (x: number | null) => (x === null ? "n/a" : x.toFixed(2));
 const jaElements = (e: ScoreEntry) => Object.values(e.elements ?? {}).reduce((n, c) => n + (c?.ja ?? 0), 0);
 
 /** Pure aggregation: reports[condition] is one entry list per run. Waived findings are not counted. Deterministic key order. */
@@ -73,14 +75,14 @@ export function toMarkdown(score: Score): string {
   const out = ["## Totals per condition", "", "| Condition | Runs | Pages | JA elements | Findings | JA findings | JA findings /100 JA | JA must | JA must /100 JA |", "|---|---|---|---|---|---|---|---|---|"];
   for (const c of conds) {
     const s = score.conditions[c];
-    out.push(`| ${c} | ${s.runs} | ${s.pages} | ${s.ja_elements} | ${s.totals.findings} | ${s.totals.ja_findings} | ${s.totals.ja_findings_per_100_ja.toFixed(2)} | ${s.totals.ja_must} | ${s.totals.ja_must_per_100_ja.toFixed(2)} |`);
+    out.push(`| ${c} | ${s.runs} | ${s.pages} | ${s.ja_elements} | ${s.totals.findings} | ${s.totals.ja_findings} | ${fmt(s.totals.ja_findings_per_100_ja)} | ${s.totals.ja_must} | ${fmt(s.totals.ja_must_per_100_ja)} |`);
   }
   out.push("", "## Per rule (JA findings, and per 100 JA elements)", "");
   const rules = [...new Set(conds.flatMap((c) => Object.keys(score.conditions[c].rules)))].sort();
   if (!rules.length) return out.concat("None.", "").join("\n");
   out.push(`| Rule | ${conds.map((c) => `${c} count | ${c} /100 JA`).join(" | ")} |`, `|---|${conds.map(() => "---|---").join("|")}|`);
   for (const r of rules) {
-    out.push(`| \`${r}\` | ${conds.map((c) => { const x = score.conditions[c].rules[r]; return x ? `${x.ja_count} | ${x.per_100_ja.toFixed(2)}` : "0 | 0.00"; }).join(" | ")} |`);
+    out.push(`| \`${r}\` | ${conds.map((c) => { const x = score.conditions[c].rules[r]; return x ? `${x.ja_count} | ${fmt(x.per_100_ja)}` : `0 | ${score.conditions[c].ja_elements ? "0.00" : "n/a"}`; }).join(" | ")} |`);
   }
   return out.concat("").join("\n");
 }
@@ -98,10 +100,23 @@ function serve(dir: string) {
     server.listen(0, "127.0.0.1", () => resolve({ base: `http://127.0.0.1:${(server.address() as { port: number }).port}`, close: () => server.close() })));
 }
 
-/** Prompt ids that have both an EN and a JA page in a run folder, sorted. */
+/** Prompt ids of a run folder, sorted. Every page needs its other locale: a prompt with only one is an error, not a silent skip. */
 export function promptIds(dir: string): string[] {
   const files = new Set(fs.readdirSync(dir));
-  return [...files].filter((f) => f.endsWith(".en.html")).map((f) => f.replace(/\.en\.html$/, "")).filter((id) => files.has(`${id}.ja.html`)).sort();
+  const ids = (loc: string) => [...files].filter((f) => f.endsWith(`.${loc}.html`)).map((f) => f.slice(0, -`.${loc}.html`.length));
+  const en = ids("en"), ja = ids("ja");
+  const unpaired = [...en.filter((id) => !ja.includes(id)).map((id) => `${id}.en.html has no ${id}.ja.html`), ...ja.filter((id) => !en.includes(id)).map((id) => `${id}.ja.html has no ${id}.en.html`)];
+  if (unpaired.length) throw new Error(`${dir}: ${unpaired.join("; ")}. Generate the missing pages, or move the prompt out of every run, so all runs score the same prompts.`);
+  return en.sort();
+}
+
+/** Every run folder must hold the same prompts, so the conditions are compared on the same set. Throws naming the folders that differ. */
+export function checkSamePrompts(sets: Record<string, string[]>): void {
+  const entries = Object.entries(sets);
+  if (!entries.length) return;
+  const [refDir, ref] = entries[0];
+  const bad = entries.filter(([, ids]) => ids.join() !== ref.join());
+  if (bad.length) throw new Error(`run folders score different prompts: ${refDir} has [${ref.join(", ")}], ${bad.map(([d, ids]) => `${d} has [${ids.join(", ")}]`).join("; ")}`);
 }
 
 async function checkRun(dir: string, viewport: string, tmp: string, tag: string): Promise<ScoreEntry[]> {
@@ -129,6 +144,9 @@ export async function scoreRuns(runsDir: string, viewport = "1280x800"): Promise
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-eval-"));
   const reports: Record<string, ScoreEntry[][]> = {};
   const sub = (d: string) => fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const sets: Record<string, string[]> = {};
+  for (const cond of sub(runsDir)) for (const run of sub(path.join(runsDir, cond))) sets[`${cond}/${run}`] = promptIds(path.join(runsDir, cond, run));
+  checkSamePrompts(sets);
   for (const cond of sub(runsDir)) {
     for (const run of sub(path.join(runsDir, cond))) {
       (reports[cond] ??= []).push(await checkRun(path.join(runsDir, cond, run), viewport, tmp, `${cond}-${run}`));
