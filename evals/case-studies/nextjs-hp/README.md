@@ -27,7 +27,7 @@ Deviations from this protocol are listed in `evals/RESULTS.md` when the rerun is
 ## Running the rerun
 
 ```bash
-export ENJA_VERSION=<release with #191, #193, #194 and #195>   # required, no default; one version for the whole rerun (run.sh refuses 0.2.2 and older, summarise.ts refuses mixed versions)
+export ENJA_VERSION=<release with #191, #193, #194 and #195>   # required, no default; one version for the whole rerun (run.sh refuses 0.2.2 and older; the fixes are in 0.2.3, summarise.ts refuses mixed versions)
 ./run.sh B0 http://localhost:3000 1       # condition (B0, A1-A3, AE1-AE3), base URL, check run 1-3; each build serves its own worktree
 npx tsx summarise.ts results --out results/SUMMARY.md           # per-condition tables, then the paired A -> AE tables; verdicts read "incomplete" until all three pairs are measured
 npx tsx screens.ts A1=http://localhost:3001 AE1=http://localhost:3002 A1-repeat=http://localhost:3001   # ... and the other pairs
