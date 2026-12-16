@@ -50,10 +50,15 @@ const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 /** Reduction of `after` below `before` (a rate); undefined when `before` is 0. */
 const reduction = (before: number, after: number) => (before > 0 ? 1 - after / before : undefined);
 
-/** Per-pair tables, pooled means and verdicts for criteria 1 and 2 (findings). Screenshots and ratings are judged elsewhere. */
+/**
+ * Per-pair tables, pooled means and verdicts for criteria 1 and 2 (findings). Screenshots and ratings are judged elsewhere.
+ * Verdicts are over the full pair list (`pairs`, by default the protocol's three): while any pair lacks either side, both
+ * criteria read "incomplete", so a partial rerun can never be reported as met.
+ */
 export function pairedSection(runs: Runs, pairs: ReadonlyArray<readonly [string, string]> = PAIRS): string[] {
   const present = pairs.filter(([a, e]) => runs[a]?.length && runs[e]?.length);
   if (!present.length) return [];
+  const missing = pairs.filter((p) => !present.includes(p));
   const out: string[] = ["## Paired comparison (A → AE)", ""];
   const rate = (n: number, d: number) => (d ? n / d : 0);
   const rows = present.map(([a, e]) => {
@@ -75,15 +80,17 @@ export function pairedSection(runs: Runs, pairs: ReadonlyArray<readonly [string,
   const sumOf = (pick: (r: (typeof rows)[number]) => Stats) => rows.map(pick).reduce((t, s) => ({ jaElements: t.jaElements + s.jaElements, jaMust: t.jaMust + s.jaMust, typography: t.typography + s.typography }), { jaElements: 0, jaMust: 0, typography: 0 });
   const PA = sumOf((r) => r.A), PE = sumOf((r) => r.E);
   const pooled = reduction(rate(PA.jaMust, PA.jaElements), rate(PE.jaMust, PE.jaElements));
-  const need = Math.ceil((2 * rows.length) / 3);
+  // "At least 2 of 3 pairs" in the protocol: the share is of every pre-registered pair, not of the pairs run so far.
+  const need = Math.ceil((2 * pairs.length) / 3);
   const metCount = rows.filter((r) => r.c1).length;
-  const c1Overall = metCount >= need && pooled !== undefined && pooled >= MUST_REDUCTION;
-  const c2Overall = rows.every((r) => r.c2);
+  const incomplete = missing.length ? `**incomplete** (${present.length} of ${pairs.length} pairs measured; missing ${missing.map(([a, e]) => `${a} → ${e}`).join(", ")})` : undefined;
+  const c1Overall = incomplete ?? `**${metCount >= need && pooled !== undefined && pooled >= MUST_REDUCTION ? "met" : "not met"}**`;
+  const c2Overall = incomplete ?? `**${rows.every((r) => r.c2) ? "met" : "not met"}**`;
   out.push(
     `Pooled JA must per 100 JA elements: A ${per100(PA.jaMust, PA.jaElements)}, AE ${per100(PE.jaMust, PE.jaElements)}, reduction ${pooled === undefined ? "n/a" : pct(pooled)}.`,
     "",
-    `- **Criterion 1** (AE at least ${pct(MUST_REDUCTION)} below A, in at least ${need} of ${rows.length} pairs and pooled): ${metCount} of ${rows.length} pairs; **${c1Overall ? "met" : "not met"}**.`,
-    `- **Criterion 2, findings** (parity and EN do not increase, every pair): **${c2Overall ? "met" : "not met"}**. The English screenshot test is \`compare-en.ts\`; the blind rating (criterion 3) is \`rating.ts\`.`,
+    `- **Criterion 1** (AE at least ${pct(MUST_REDUCTION)} below A, in at least ${need} of ${pairs.length} pairs and pooled): ${metCount} of ${pairs.length} pairs; ${c1Overall}.`,
+    `- **Criterion 2, findings** (parity and EN do not increase, every pair): ${c2Overall}. The English screenshot test is \`compare-en.ts\`; the blind rating (criterion 3) is \`rating.ts\`.`,
     "",
   );
   return out;
@@ -163,6 +170,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
   }
   if (!Object.keys(runs).length) { console.error(`No <condition>-<run>.json results in ${dir}`); process.exit(2); }
-  const md = summarise(runs);
+  // run.sh records the enja version beside each result; the rerun protocol allows one version for every build.
+  const used = files.filter((n) => names.some((c) => new RegExp(`^${map.get(c) ?? c}-\\d+\\.json$`).test(n)));
+  const versions = new Map<string, string[]>();
+  for (const n of used) {
+    const vf = path.join(dir, n.replace(/\.json$/, ".enja-version"));
+    if (!fs.existsSync(vf)) continue;
+    const v = fs.readFileSync(vf, "utf8").trim();
+    versions.set(v, [...(versions.get(v) ?? []), n]);
+  }
+  if (versions.size > 1) { console.error(`Results come from more than one enja version: ${[...versions].map(([v, ns]) => `${v} (${ns.join(", ")})`).join("; ")}`); process.exit(2); }
+  const md = (versions.size ? `enja ${[...versions.keys()][0]} for every result.\n\n` : "") + summarise(runs);
   if (outFile) fs.writeFileSync(outFile, md + "\n"); else console.log(md);
 }

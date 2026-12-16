@@ -7,21 +7,18 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unslug } from "./page-names.js";
+import { keyRounds, RERUN_ROUNDS, type KeyItem, type RatingKey } from "./rating-key.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "screens", "rating-src");
 const outDir = join(here, "screens", "rating");
 const keyFile = join(here, "screens", "rating-key.json");
-// The pairs from the rerun protocol: each A*i* against the AE*i* tuned from its commit.
-const rounds = [
-  { round: "1", a: "A1", b: "AE1" },
-  { round: "2", a: "A2", b: "AE2" },
-  { round: "3", a: "A3", b: "AE3" },
-];
+// The pairs from the rerun protocol: each A*i* against the AE*i* tuned from its commit. build stores them in the key;
+// reveal reads them back from the key, so a kit built earlier (the pilot's A/B, A2/B2) is still scored with its own pairs.
+const rounds = RERUN_ROUNDS;
 const viewports = ["1280x800", "390x844"];
 const SEED = 20261216;
 
-type KeyItem = { id: string; round: string; page: string; viewport: string; left: string; right: string };
 type Rating = { id: string; choice: "left" | "right" | "same"; note?: string };
 type RaterFile = { rater: string; ratings: Rating[] };
 
@@ -60,7 +57,7 @@ function build() {
     copyFileSync(join(src, it.left, it.viewport, `${it.page}.jpg`), join(outDir, "img", `${it.id}-L.jpg`));
     copyFileSync(join(src, it.right, it.viewport, `${it.page}.jpg`), join(outDir, "img", `${it.id}-R.jpg`));
   }
-  writeFileSync(keyFile, JSON.stringify({ seed: SEED, items }, null, 2) + "\n");
+  writeFileSync(keyFile, JSON.stringify({ seed: SEED, rounds, items }, null, 2) + "\n");
   // The page sees only ids, viewport widths and the Japanese URL path; nothing names a condition.
   const pairs = items.map((it) => ({ id: it.id, width: it.viewport.split("x")[0], path: `/ja${unslug(it.page)}`.replace(/\/$/, "") }));
   // Saved answers belong to this kit only: a rebuilt or different kit opened in the same browser starts fresh.
@@ -151,7 +148,8 @@ render();
 
 function reveal(files: string[]) {
   if (!existsSync(keyFile)) throw new Error("no key; run build first");
-  const key: { items: KeyItem[] } = JSON.parse(readFileSync(keyFile, "utf8"));
+  const key: RatingKey = JSON.parse(readFileSync(keyFile, "utf8"));
+  const rounds = keyRounds(key);
   const byId = new Map(key.items.map((k) => [k.id, k]));
   if (!files.length) throw new Error("usage: rating.ts reveal <ratings.json...>");
   const paths = files.map((f) => resolve(f));
@@ -176,7 +174,7 @@ function reveal(files: string[]) {
   });
   writeFileSync(join(here, "results", "ratings.json"), JSON.stringify({ key: key.items, rows }, null, 2) + "\n");
 
-  const md = ["## Blind rating of Japanese pages", "", `${raters.length} rater(s): ${raters.map((r) => r.rater).join(", ")}. Threshold (criterion 3): AE preferred over A in at least 60% of JA pairs.`, ""];
+  const md = ["## Blind rating of Japanese pages", "", `${raters.length} rater(s): ${raters.map((r) => r.rater).join(", ")}. Threshold (criterion 3): ${rounds.map((r) => r.b).join("/")} preferred over ${rounds.map((r) => r.a).join("/")} in at least 60% of JA pairs.`, ""];
   for (const r of rounds) {
     const rr = rows.filter((x) => x.round === r.round);
     const n = rr.length;
@@ -201,7 +199,7 @@ function reveal(files: string[]) {
   }
   const aeRows = rows.filter((x) => rounds.some((r) => r.round === x.round));
   const aePref = aeRows.filter((x) => rounds.some((r) => r.round === x.round && x.preferred === r.b)).length;
-  md.push(`### Overall`, "", `AE preferred in ${aePref} of ${aeRows.length} ratings (${aeRows.length ? ((aePref / aeRows.length) * 100).toFixed(0) : "0"}%). Criterion 3 ${aeRows.length && aePref / aeRows.length >= 0.6 ? "met" : "not met"} overall.`, "");
+  md.push(`### Overall`, "", `${rounds.map((r) => r.b).join("/")} preferred in ${aePref} of ${aeRows.length} ratings (${aeRows.length ? ((aePref / aeRows.length) * 100).toFixed(0) : "0"}%). Criterion 3 ${aeRows.length && aePref / aeRows.length >= 0.6 ? "met" : "not met"} overall.`, "");
   const notes = rows.filter((x) => x.note.trim());
   if (notes.length) {
     md.push("### Rater notes", "");

@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLabels, type LabelGroup } from "../evals/case-studies/nextjs-hp/check-labels.js";
 import { attribute, isExplained, parseChangeLog } from "../evals/case-studies/nextjs-hp/change-log.js";
+import { keyRounds, PILOT_ROUNDS, RERUN_ROUNDS } from "../evals/case-studies/nextjs-hp/rating-key.js";
 import { pairedSection, summarise } from "../evals/case-studies/nextjs-hp/summarise.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,13 +58,24 @@ assert.ok(ok.includes("| A1 → AE1 | 10.00 | 4.00 | 60% |") && ok.includes("| A
 assert.ok(ok.includes("2 of 3 pairs; **not met**"), "two pairs met but the pooled mean falls short, so criterion 1 is not met");
 const good = paired([4, 3, 4]);
 assert.ok(good.includes("3 of 3 pairs; **met**"), "criterion 1 met when every pair and the pool reach 60%");
-const same = pairedSection({ A1: [must(10)], AE1: [must(5)] }).join("\n");
+const one = [["A1", "AE1"]] as const;
+const same = pairedSection({ A1: [must(10)], AE1: [must(5)] }, one).join("\n");
 assert.ok(same.includes("50%") && same.includes("0 of 1 pairs; **not met**"), "50% fewer is below the 60% threshold");
-const enUp = pairedSection({ A1: [withEn(3)], AE1: [withEn(4)] }).join("\n");
+const enUp = pairedSection({ A1: [withEn(3)], AE1: [withEn(4)] }, one).join("\n");
 assert.ok(enUp.includes("**Criterion 2, findings**") && enUp.includes("every pair): **not met**"), "an EN increase fails criterion 2");
-const parityUp = pairedSection({ A1: [withEn(3)], AE1: [withEn(3, 1)] }).join("\n");
+const parityUp = pairedSection({ A1: [withEn(3)], AE1: [withEn(3, 1)] }, one).join("\n");
 assert.ok(parityUp.includes("every pair): **not met**"), "a parity increase fails criterion 2");
 assert.deepEqual(pairedSection({ A1: [must(1)] }), [], "no pair without both sides");
+const partial = pairedSection({ A1: [must(10)], AE1: [must(1)] }).join("\n");
+assert.ok(partial.includes("1 of 3 pairs; **incomplete** (1 of 3 pairs measured; missing A2 → AE2, A3 → AE3)") && partial.includes("every pair): **incomplete**"), "a partial rerun is never met: verdicts wait for all three pairs");
+const twoOfThree = pairedSection({ A1: [must(10)], AE1: [must(1)], A2: [must(10)], AE2: [must(1)] }).join("\n");
+assert.ok(twoOfThree.includes("**incomplete**") && !twoOfThree.includes("**met**"), "two pairs at 90% are still incomplete without the third");
+
+// rating keys carry their rounds; a key without them is the pilot kit (A/B, A2/B2)
+const item = (round: string, left: string, right: string) => ({ id: "p01", round, page: "root", viewport: "1280x800", left, right });
+assert.deepEqual(keyRounds({ items: [item("1", "B", "A"), item("2", "A2", "B2")] }), PILOT_ROUNDS, "pilot kit is scored as A vs B and A2 vs B2");
+assert.deepEqual(keyRounds({ rounds: RERUN_ROUNDS, items: [item("3", "AE3", "A3")] }), RERUN_ROUNDS);
+assert.throws(() => keyRounds({ items: [item("1", "A1", "AE1")] }), /does not match the key's rounds/, "a rerun kit without rounds is refused, not misread");
 
 // change-log attribution
 const log = parseChangeLog(`# English changes
