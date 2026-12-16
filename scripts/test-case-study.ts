@@ -5,9 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLabels, type LabelGroup } from "../evals/case-studies/nextjs-hp/check-labels.js";
 import { attribute, isExplained, parseChangeLog } from "../evals/case-studies/nextjs-hp/change-log.js";
-import { keyRounds, PILOT_ROUNDS, RERUN_ROUNDS } from "../evals/case-studies/nextjs-hp/rating-key.js";
+import { BUILD_TIME_ROUNDS, keyRounds, PILOT_ROUNDS, RERUN_ROUNDS } from "../evals/case-studies/nextjs-hp/rating-key.js";
 import { diffMarkdown, diffStyles } from "../evals/case-studies/nextjs-hp/design-diff.js";
-import { BUILD_TIME_ROUNDS, keyRounds } from "../evals/case-studies/nextjs-hp/rating-key.js";
 import { buildTimeSection, pairedSection, summarise } from "../evals/case-studies/nextjs-hp/summarise.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
