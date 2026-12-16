@@ -1,0 +1,12 @@
+/* Synthetic project with an attribute-scoped dark theme. Original values only. */
+:root {
+  --font-family-sans: "Inter", system-ui, sans-serif;
+  --font-size-h1: 2rem;
+  --color-text: #1c2330;
+  --color-surface: #ffffff;
+}
+
+[data-theme="dark"] {
+  --color-text: #e8ecf4;
+  --color-surface: #10141c;
+}

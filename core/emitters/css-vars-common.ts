@@ -23,6 +23,8 @@ export interface FlatToken {
   base: string;
   /** CSS value for the ja mode, only when the token carries a ja override. */
   ja?: string;
+  /** True when the token was imported from a custom property the project itself declares. */
+  declared?: boolean;
 }
 
 const kebab = (s: string): string => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
@@ -116,7 +118,13 @@ export function flattenTokens(tokens: Json, defaultNameFor: NameFor = cssName): 
         if (name === undefined || base === undefined) continue;
         const jaRaw = jaModes(child.$extensions)?.ja;
         const ja = jaRaw === undefined ? undefined : formatValue(child.$type, jaRaw, nameFor);
-        out.push({ path, name, base, ...(ja !== undefined && ja !== base ? { ja } : {}) });
+        out.push({
+          path,
+          name,
+          base,
+          ...(ja !== undefined && ja !== base ? { ja } : {}),
+          ...(source.has(path) ? { declared: true } : {}),
+        });
       } else {
         walk(child, path);
       }
