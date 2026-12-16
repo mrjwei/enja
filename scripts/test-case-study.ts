@@ -7,7 +7,7 @@ import { checkLabels, type LabelGroup } from "../evals/case-studies/nextjs-hp/ch
 import { summarise } from "../evals/case-studies/nextjs-hp/summarise.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const labels = JSON.parse(fs.readFileSync(path.join(ROOT, "evals", "case-studies", "nextjs-hp", "results", "pilot-B0", "labels.json"), "utf8")) as { groups: LabelGroup[] };
+const labels = JSON.parse(fs.readFileSync(path.join(ROOT, "evals", "case-studies", "nextjs-hp", "pilot-2026-12", "pilot-B0", "labels.json"), "utf8")) as { groups: LabelGroup[] };
 assert.equal(labels.groups.length, 38, "all 38 labelled pilot groups are kept");
 assert.ok(labels.groups.every((g) => g.label === "correct" || g.label === "false-positive"), "every group is labelled");
 assert.ok(labels.groups.filter((g) => g.label === "false-positive" && !g.rule.startsWith("axe:")).every((g) => g.expect === "absent"), "enja false positives must stay absent");

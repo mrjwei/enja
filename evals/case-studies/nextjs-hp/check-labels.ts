@@ -48,7 +48,7 @@ export function checkLabels(entries: Entry[], groups: LabelGroup[]): Mismatch[] 
 }
 
 function main() {
-  const [report, labels = path.join(here, "results", "pilot-B0", "labels.json")] = process.argv.slice(2);
+  const [report, labels = path.join(here, "pilot-2026-12", "pilot-B0", "labels.json")] = process.argv.slice(2);
   if (!report) {
     console.error("usage: check-labels.ts <report.json> [labels.json]");
     process.exit(2);
