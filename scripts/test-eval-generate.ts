@@ -6,7 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { assemblePrompt, buildPlan, callRange, extractHtml, feedbackMessage, parseOptions } from "../evals/generate.js";
+import { assemblePrompt, buildPlan, callRange, extractHtml, feedbackMessage, isTruncated, layerFiles, parseOptions, withSystem } from "../evals/generate.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,6 +30,12 @@ assert.throws(() => extractHtml("sorry, no"), /no HTML/);
 const fb = feedbackMessage([{ ruleId: "ja-body-leading-too-tight", severity: "must", message: "leading too tight", selector: "p", observed: 1.3, expected: 1.65 }, { ruleId: "x", severity: "should", message: "m" }, { ruleId: "y", severity: "must", message: "w", waived: true }], "ja");
 assert.ok(fb?.includes("ja-body-leading-too-tight at p") && fb.includes("1 must finding") && !fb.includes("- x"), "feedback lists unwaived must findings only");
 assert.equal(feedbackMessage([{ ruleId: "x", severity: "should", message: "m" }], "en"), undefined, "no feedback when clean");
+
+assert.ok(isTruncated({ stop_reason: "max_tokens" }) && !isTruncated({ stop_reason: "end_turn" }) && !isTruncated({}), "max_tokens marks a cut-off reply");
+assert.deepEqual(layerFiles("brand"), ["DESIGN.md", "tokens.css"]);
+assert.deepEqual(layerFiles("new-project"), [], "new-project: no layer, so 'with' gets no palette 'without' lacks");
+const npSystem = withSystem({ variant: "new-project" });
+assert.ok(npSystem.includes("enja skill") && !npSystem.includes("\n# enja-layer/"), "new-project system prompt is SKILL.md alone");
 
 const run = (args: string[], env: Record<string, string | undefined>) =>
   new Promise<{ status: number | null; out: string }>((resolve) => {
@@ -66,11 +72,22 @@ assert.equal(hits.length, 4, "one call per page");
 assert.ok(hits.every((h) => h.key === "sk-test-key" && h.body.model === "claude-sonnet-5-5" && h.body.max_tokens === 16000));
 const sys = hits.filter((h) => h.body.system);
 assert.equal(sys.length, 2, "only the 'with' condition sends a system prompt");
-assert.ok(sys[0].body.system.includes("enja skill") && sys[0].body.system.includes("enja-layer/"), "SKILL.md and layer files");
+assert.ok(sys[0].body.system.includes("enja skill") && sys[0].body.system.includes("\n# enja-layer/"), "SKILL.md and layer files");
 for (const cond of ["without", "with"]) for (const loc of ["en", "ja"]) {
   assert.ok(fs.readFileSync(path.join(tmp, cond, "1", `settings.${loc}.html`), "utf8").includes("<body>ok"), `${cond}/${loc} html written`);
   const meta = JSON.parse(fs.readFileSync(path.join(tmp, cond, "1", `settings.${loc}.meta.json`), "utf8"));
   assert.equal(meta.model, "claude-sonnet-5-5"); assert.equal(meta.condition, cond); assert.equal(meta.feedback_rounds, 0); assert.equal(meta.usage.output_tokens, 5);
   assert.ok(/^[0-9a-f]{64}$/.test(meta.prompt_sha256) && !JSON.stringify(meta).includes("sk-test-key"), "hashes recorded, no key in metadata");
 }
+// a reply cut off at max_tokens is never written as a page; the run exits 1 and names it
+const cut = http.createServer((req, res) => {
+  req.resume();
+  req.on("end", () => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ content: [{ type: "text", text: "```html\n<!doctype html><html><body>half" }], stop_reason: "max_tokens", usage: { input_tokens: 10, output_tokens: 16000 } })));
+});
+await new Promise<void>((r) => cut.listen(0, "127.0.0.1", r));
+const tmpCut = fs.mkdtempSync(path.join(os.tmpdir(), "enja-gen-cut-"));
+const cutRun = await run(["--prompts", "settings", "--locales", "ja", "--conditions", "without", "--out", tmpCut, "--yes"], { ANTHROPIC_API_KEY: "sk-test-key", ANTHROPIC_BASE_URL: `http://127.0.0.1:${(cut.address() as { port: number }).port}` });
+cut.close();
+assert.equal(cutRun.status, 1, cutRun.out);
+assert.ok(cutRun.out.includes("stopped at max_tokens") && !fs.existsSync(path.join(tmpCut, "without", "1", "settings.ja.html")), "truncated reply: no page written");
 console.log("PASS eval generate: plan, prompt assembly, parsing, dry run without a key, mock-API run with metadata");

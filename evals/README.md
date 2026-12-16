@@ -21,7 +21,8 @@ npm run eval:generate -- --runs 3 --yes                   # all 10 prompts, k = 
 Without a key (or with `--dry-run`) the command prints the plan and exits 0. With a key it still stops after the plan until `--yes` is given, because the number of calls is the spend: prompts x 2 languages x 2 conditions x k runs, plus up to `--rounds` extra calls per "with" page.
 
 - **without:** the prompt and the brand tokens only (`--variant new-project`: no brand file).
-- **with:** the same prompt, with `SKILL.md` and the enja layer files (built from the same tokens with `enja init`) as the system prompt, and up to `--rounds` (default 3) rounds of `enja check` feedback on the generated page (needs Playwright).
+- **with:** the same prompt, with `SKILL.md` and the enja layer files (built from the same tokens with `enja init`; with `--variant new-project`, `SKILL.md` alone, so neither condition gets a palette) as the system prompt, and up to `--rounds` (default 3) rounds of `enja check` feedback on the generated page (needs Playwright).
+- A reply that stops at `max_tokens` is never saved as a page. If the first reply is cut off, no page is written and the command exits 1 listing it (regenerate it before scoring). If a feedback round is cut off, the page from the round before is kept and `truncated_round` is recorded.
 - Fixed model id (`--model`, default `claude-sonnet-5-5`), `max_tokens` 16000 and default sampling, recorded with the prompt and token hashes, feedback rounds and token usage in `<prompt>.<locale>.meta.json` beside each page.
 
 ## Generate by hand (no key)

@@ -6,7 +6,10 @@
  *
  * - "without": the prompt and the brand tokens only (the new-project variant has no brand file).
  * - "with": the same prompt, plus SKILL.md and the enja layer files as the system prompt, plus up to --rounds rounds of
- *   `enja check` feedback on the generated page.
+ *   `enja check` feedback on the generated page. With new-project the system prompt is SKILL.md alone (no layer: it would
+ *   carry enja's placeholder palette, which "without" never sees).
+ * - A reply that stops at max_tokens is never saved: a first reply writes no page (the run exits 1 and lists it), a feedback
+ *   round keeps the page from the round before and records `truncated_round` in the metadata.
  * - ANTHROPIC_API_KEY is read from the environment only. Without it, or with --dry-run, this prints the plan and exits 0.
  *   With a key it still prints the plan and stops unless --yes is given: the call count is the spend.
  * - Every page gets a <prompt>.<locale>.meta.json: model, settings, prompt and token hashes, rounds, token usage.
@@ -104,7 +107,12 @@ export function feedbackMessage(findings: FeedbackFinding[], locale: Locale): st
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 type Msg = { role: "user" | "assistant"; content: string };
 
-async function callApi(key: string, o: Options, system: string | undefined, messages: Msg[]): Promise<{ text: string; usage: { input_tokens: number; output_tokens: number } }> {
+export interface ApiReply { text: string; stop_reason?: string; usage: { input_tokens: number; output_tokens: number } }
+
+/** A reply cut off at max_tokens holds a partial document; it must never be saved as a page. */
+export const isTruncated = (r: Pick<ApiReply, "stop_reason">) => r.stop_reason === "max_tokens";
+
+async function callApi(key: string, o: Options, system: string | undefined, messages: Msg[]): Promise<ApiReply> {
   const base = process.env.ANTHROPIC_BASE_URL ?? "https://api.anthropic.com";
   const res = await fetch(`${base}/v1/messages`, {
     method: "POST",
@@ -112,19 +120,30 @@ async function callApi(key: string, o: Options, system: string | undefined, mess
     body: JSON.stringify({ model: o.model, max_tokens: MAX_TOKENS, ...(system ? { system } : {}), messages }),
   });
   if (!res.ok) throw new Error(`Anthropic API ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const j = (await res.json()) as { content: { type: string; text?: string }[]; usage: { input_tokens: number; output_tokens: number } };
-  return { text: j.content.filter((c) => c.type === "text").map((c) => c.text).join(""), usage: j.usage };
+  const j = (await res.json()) as { content: { type: string; text?: string }[]; stop_reason?: string; usage: { input_tokens: number; output_tokens: number } };
+  return { text: j.content.filter((c) => c.type === "text").map((c) => c.text).join(""), stop_reason: j.stop_reason, usage: j.usage };
 }
 
+/**
+ * The layer files that go into the "with" system prompt. With the brand variant: DESIGN.md and tokens.css, built from the
+ * same brand tokens "without" receives. With new-project there is no brand file, so `enja init` would fall back to its
+ * placeholder palette; handing that to "with" only would give the conditions different design input. So new-project
+ * gets SKILL.md alone.
+ */
+export const layerFiles = (variant: Options["variant"]): string[] => (variant === "brand" ? ["DESIGN.md", "tokens.css"] : []);
+
 /** SKILL.md plus the enja layer for the brand tokens, as the "with" condition's system prompt. */
-function withSystem(o: Options): string {
+export function withSystem(o: Pick<Options, "variant">): string {
+  const skill = `# enja skill\n\n${fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8")}`;
+  const wanted = layerFiles(o.variant);
+  if (!wanted.length) return skill;
   const proj = fs.mkdtempSync(path.join(os.tmpdir(), "enja-gen-"));
   if (o.variant === "brand") fs.copyFileSync(path.join(PROMPTS, "brand-tokens.json"), path.join(proj, "tokens.json"));
   const r = spawnSync("npx", ["tsx", "cli/index.ts", "init", "--yes", "--locales", "bilingual", "--surface", "web-app", "--sector", "tech", "--dir", proj], { cwd: ROOT, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`enja init failed: ${(r.stderr || r.stdout).slice(0, 300)}`);
   const layer = path.join(proj, "enja-layer");
-  const files = ["DESIGN.md", "tokens.css"].filter((f) => fs.existsSync(path.join(layer, f)));
-  return [`# enja skill\n\n${fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8")}`, ...files.map((f) => `# enja-layer/${f}\n\n${fs.readFileSync(path.join(layer, f), "utf8")}`)].join("\n\n");
+  const files = wanted.filter((f) => fs.existsSync(path.join(layer, f)));
+  return [skill, ...files.map((f) => `# enja-layer/${f}\n\n${fs.readFileSync(path.join(layer, f), "utf8")}`)].join("\n\n");
 }
 
 function checkPage(file: string, tmp: string): FeedbackFinding[] {
@@ -156,14 +175,22 @@ export async function main(argv: string[], env = process.env): Promise<number> {
   if (!o.yes) { console.log("\nAdd --yes to run this plan (it spends API credit). Nothing was generated."); return 0; }
   const system = o.conditions.includes("with") ? withSystem(o) : undefined;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "enja-gen-check-"));
+  const truncated: string[] = [];
   for (const item of items) {
     const user = assemblePrompt(item.prompt, item.locale, o.variant);
     const messages: Msg[] = [{ role: "user", content: user }];
     let usage = { input_tokens: 0, output_tokens: 0 };
     let rounds = 0;
+    let truncatedRound: number | null = null;
     let call = await callApi(key, o, item.condition === "with" ? system : undefined, messages);
-    let html = extractHtml(call.text);
     usage = { input_tokens: call.usage.input_tokens, output_tokens: call.usage.output_tokens };
+    if (isTruncated(call)) {
+      // No complete page exists: write nothing, so scoring cannot pick up a partial document. eval:score then reports the gap.
+      truncated.push(path.relative(ROOT, item.file));
+      console.error(`${path.relative(ROOT, item.file)}: reply stopped at max_tokens (${MAX_TOKENS}); no page written`);
+      continue;
+    }
+    let html = extractHtml(call.text);
     fs.mkdirSync(path.dirname(item.file), { recursive: true });
     while (item.condition === "with" && rounds < o.rounds) {
       fs.writeFileSync(item.file, html);
@@ -172,17 +199,28 @@ export async function main(argv: string[], env = process.env): Promise<number> {
       rounds++;
       messages.push({ role: "assistant", content: call.text }, { role: "user", content: fb });
       call = await callApi(key, o, system, messages);
-      html = extractHtml(call.text);
       usage = { input_tokens: usage.input_tokens + call.usage.input_tokens, output_tokens: usage.output_tokens + call.usage.output_tokens };
+      if (isTruncated(call)) {
+        // Keep the last complete page (from the round before) and stop the feedback loop for this page.
+        truncatedRound = rounds;
+        rounds--;
+        break;
+      }
+      html = extractHtml(call.text);
     }
     fs.writeFileSync(item.file, html);
     fs.writeFileSync(item.file.replace(/\.html$/, ".meta.json"), JSON.stringify({
       condition: item.condition, run: item.run, prompt: item.prompt, locale: item.locale, variant: o.variant,
       model: o.model, max_tokens: MAX_TOKENS, sampling: "default", date: new Date().toISOString(),
       prompt_sha256: sha(user), brand_tokens_sha256: o.variant === "brand" ? sha(fs.readFileSync(path.join(PROMPTS, "brand-tokens.json"), "utf8")) : null,
-      system_sha256: item.condition === "with" && system ? sha(system) : null, feedback_rounds: rounds, max_feedback_rounds: item.condition === "with" ? o.rounds : 0, usage,
+      system_sha256: item.condition === "with" && system ? sha(system) : null, layer_files: item.condition === "with" ? layerFiles(o.variant) : [],
+      feedback_rounds: rounds, max_feedback_rounds: item.condition === "with" ? o.rounds : 0, truncated_round: truncatedRound, usage,
     }, null, 2) + "\n");
-    console.log(`${path.relative(ROOT, item.file)} (${item.condition}, ${rounds} feedback round(s))`);
+    console.log(`${path.relative(ROOT, item.file)} (${item.condition}, ${rounds} feedback round(s)${truncatedRound !== null ? `; round ${truncatedRound} stopped at max_tokens, kept the page before it` : ""})`);
+  }
+  if (truncated.length) {
+    console.error(`\n${truncated.length} page(s) not written because the reply stopped at max_tokens:\n${truncated.map((f) => `  ${f}`).join("\n")}\nRegenerate them before scoring (eval:score refuses a run with missing pages).`);
+    return 1;
   }
   return 0;
 }
