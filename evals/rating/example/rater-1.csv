@@ -1,0 +1,7 @@
+pair_id,readability,line_breaks,hierarchy,overall,comment
+p001,A,A,A,A,見出しの行間がゆったりしている
+p002,B,B,same,B,
+p003,A,A,A,A,
+p004,B,B,B,B,
+p005,A,same,A,A,
+p006,A,B,B,B,

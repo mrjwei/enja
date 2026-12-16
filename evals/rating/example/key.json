@@ -1,0 +1,51 @@
+{
+  "seed": 20261216,
+  "conditions": [
+    "without",
+    "with"
+  ],
+  "pairs": [
+    {
+      "id": "p001",
+      "prompt": "settings",
+      "run": "1",
+      "a": "with",
+      "b": "without"
+    },
+    {
+      "id": "p002",
+      "prompt": "signup",
+      "run": "1",
+      "a": "without",
+      "b": "with"
+    },
+    {
+      "id": "p003",
+      "prompt": "table",
+      "run": "1",
+      "a": "with",
+      "b": "without"
+    },
+    {
+      "id": "p004",
+      "prompt": "pricing",
+      "run": "1",
+      "a": "without",
+      "b": "with"
+    },
+    {
+      "id": "p005",
+      "prompt": "dashboard",
+      "run": "1",
+      "a": "with",
+      "b": "without"
+    },
+    {
+      "id": "p006",
+      "prompt": "toast",
+      "run": "1",
+      "a": "without",
+      "b": "with"
+    }
+  ]
+}
