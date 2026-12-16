@@ -54,6 +54,73 @@ export function extractBlocks(css: string, prelude: RegExp): string[] {
   return bodies;
 }
 
+const ROOT_SELECTOR = /^(?::root|html|:host)$/;
+const MODE_HEAD = /\.dark\b|\[data-theme\b/;
+const CONDITIONAL_HEAD = /^@(?:media|supports|container)\b/;
+
+/** Split a selector list on top-level commas (not inside `[]` or `()`). */
+function splitSelectors(head: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let depth = 0;
+  for (const ch of head) {
+    if (ch === "[" || ch === "(") depth++;
+    else if (ch === "]" || ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+/** A rule whose selector list includes a bare `:root` / `html` / `:host` applies to the root unconditionally. */
+const isRootHead = (head: string): boolean => !head.startsWith("@") && splitSelectors(head).some((s) => ROOT_SELECTOR.test(s));
+
+/**
+ * Collect the base `:root` blocks of a stylesheet. Only top-level `:root` (optionally inside `@layer`, and also in a
+ * selector list such as `:root, .light`) counts as base; `:root` inside `@media`/`@supports`/`@container` and theme-mode selectors
+ * (`.dark`, `[data-theme]`) are skipped and reported in `skipped`.
+ */
+export function extractRootBlocks(css: string): { bodies: string[]; skipped: string[] } {
+  const src = stripCssComments(css);
+  const bodies: string[] = [];
+  const skipped: string[] = [];
+  const walk = (text: string, conditional: string | null): void => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open === -1) break;
+      const start = Math.max(text.lastIndexOf(";", open), text.lastIndexOf("}", open)) + 1;
+      const head = text.slice(start, open).trim().replace(/\s+/g, " ");
+      let depth = 1;
+      let j = open + 1;
+      while (j < text.length && depth > 0) {
+        if (text[j] === "{") depth++;
+        else if (text[j] === "}") depth--;
+        j++;
+      }
+      const inner = text.slice(open + 1, j - 1);
+      if (/^@layer\b/.test(head)) {
+        walk(inner, conditional);
+      } else if (CONDITIONAL_HEAD.test(head)) {
+        walk(inner, conditional ?? head);
+      } else if (isRootHead(head) && !conditional) {
+        // `:root, [data-theme="light"]` is still base: the declarations reach the root with no theme set.
+        bodies.push(removeNestedBlocks(inner));
+      } else if (conditional && (isRootHead(head) || MODE_HEAD.test(head))) {
+        if (parseCustomProperties(removeNestedBlocks(inner)).length > 0) skipped.push(`${conditional} { ${head} }`);
+      } else if (MODE_HEAD.test(head)) {
+        if (parseCustomProperties(removeNestedBlocks(inner)).length > 0) skipped.push(head);
+      }
+      i = j;
+    }
+  };
+  walk(src, null);
+  return { bodies, skipped };
+}
+
 function removeNestedBlocks(body: string): string {
   let out = "";
   let depth = 0;

@@ -1,6 +1,6 @@
 import {
   buildCssTokenSet,
-  extractBlocks,
+  extractRootBlocks,
   parseCssColor,
   parseCustomProperties,
   type CssTokenEntry,
@@ -69,9 +69,15 @@ function classify(name: string, value: string): { path: string; type: string } |
 /** Import tokens from custom properties declared on `:root` / `html` / `:host`, grouped heuristically by name. */
 export function importCssVars(css: string): TokenSet {
   const warnings: ImportWarning[] = [];
-  const bodies = extractBlocks(css, /^(?::root|html|:host)(?:\s*,\s*(?::root|html|:host))*$/);
+  const { bodies, skipped } = extractRootBlocks(css);
   if (bodies.length === 0) {
     warnings.push({ code: "invalid-value", message: "No :root block found" });
+  }
+  for (const block of skipped) {
+    warnings.push({
+      code: "mode-mismatch",
+      message: `Skipped ${block}: only top-level :root declarations are imported as base tokens`,
+    });
   }
   const entries: CssTokenEntry[] = [];
   for (const body of bodies) {
