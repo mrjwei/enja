@@ -69,6 +69,7 @@ Never load all benchmarks or guardrails. Query indices first, then read 2–5 ca
 - Priors describe public marketing/web CSS, not authenticated product apps; do not conflate them.
 
 ## Rules
+- In an existing system, never change a brand weight (for example the heading weight) to satisfy a rule such as `ja-too-many-weights`. Move other elements (usually `strong`, `b`, `em`) onto the brand weights, or waive the rule with a reason.
 - Projects meet the six standards in [`docs/CONTRACT.md`](./docs/CONTRACT.md); `npx @jessewei/enja doctor [--url <page>]` checks them and names each fix; declare `brand.roles` and `locales.routes` in the manifest when token names or URLs are unconventional.
 - Waivers go in `project-guardrails.yaml` under `exceptions[]` (`guardrail_id` or `rule_id`, `reason`, `owner`, optional `expires`); never ignore a finding silently.
 - Automated checks catch a subset of accessibility defects; still test keyboard, IME, 320px/200% zoom and a screen reader.
