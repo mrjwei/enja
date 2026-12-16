@@ -1,0 +1,7 @@
+pair_id,readability,line_breaks,hierarchy,overall,comment
+p001,A,A,same,A,
+p002,B,B,B,B,
+p003,A,A,A,A,
+p004,A,B,B,same,"行末の句読点が気になる"
+p005,A,A,A,A,
+p006,B,B,B,B,
