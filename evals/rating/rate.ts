@@ -144,6 +144,21 @@ export function analyse(key: Key, raters: Record<string, Ratings>, judge?: Ratin
   return out.join("\n");
 }
 
+/**
+ * A distinct name per rater sheet: the file name, or parent folder and file name when file names repeat
+ * (every rater is handed the same sheet.csv). Throws when two sheets still share a name, or a sheet is given twice.
+ */
+export function raterNames(files: string[]): string[] {
+  const resolved = files.map((f) => path.resolve(f));
+  const dup = resolved.find((f, i) => resolved.indexOf(f) !== i);
+  if (dup) throw new Error(`${dup} is given twice`);
+  const base = (f: string) => path.basename(f).replace(/\.csv$/i, "");
+  const names = resolved.map((f) => (resolved.filter((g) => base(g) === base(f)).length > 1 ? `${path.basename(path.dirname(f))}/${base(f)}` : base(f)));
+  const clash = names.find((n, i) => names.indexOf(n) !== i);
+  if (clash) throw new Error(`two rater sheets are both named "${clash}"; rename one`);
+  return names;
+}
+
 function listPages(runsDir: string, condition: string) {
   const out: { run: string; prompt: string }[] = [];
   const base = path.join(runsDir, condition);
@@ -176,7 +191,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     } else if (cmd === "analyse") {
       const key: Key = JSON.parse(fs.readFileSync(path.resolve(take("--key") ?? (() => { throw new Error("--key is required"); })()), "utf8"));
       const files = (take("--raters") ?? (() => { throw new Error("--raters is required"); })()).split(",");
-      const raters = Object.fromEntries(files.map((f) => [path.basename(f).replace(/\.csv$/i, ""), parseSheet(fs.readFileSync(path.resolve(f), "utf8"), key)]));
+      const names = raterNames(files);
+      const raters = Object.fromEntries(files.map((f, i) => [names[i], parseSheet(fs.readFileSync(path.resolve(f), "utf8"), key)]));
       const jf = take("--judge");
       const md = analyse(key, raters, jf ? parseSheet(fs.readFileSync(path.resolve(jf), "utf8"), key) : undefined);
       const o = take("--out");

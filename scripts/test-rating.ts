@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agreement, analyse, buildKey, parseSheet, SHEET_HEADER, toCondition, type Key } from "../evals/rating/rate.js";
+import { agreement, analyse, buildKey, parseSheet, raterNames, SHEET_HEADER, toCondition, type Key } from "../evals/rating/rate.js";
 
 const dir = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "evals", "rating");
 const key: Key = JSON.parse(fs.readFileSync(path.join(dir, "example", "key.json"), "utf8"));
@@ -30,6 +30,12 @@ assert.throws(() => parseSheet("pair_id,readability,line_breaks,hierarchy,overal
 assert.throws(() => parseSheet("pair_id,readability\np001,A\n", key), /missing the "line_breaks" column/);
 assert.equal(toCondition(key.pairs[0], "A"), "with");
 assert.equal(toCondition(key.pairs[0], "same"), "same");
+
+// rater names: every rater returns sheet.csv, so repeated file names are told apart by folder
+assert.deepEqual(raterNames(["r1.csv", "r2.csv"]), ["r1", "r2"]);
+assert.deepEqual(raterNames(["a/sheet.csv", "b/sheet.csv", "c/other.csv"]), ["a/sheet", "b/sheet", "other"], "same file name in two folders stays two raters");
+assert.throws(() => raterNames(["a/sheet.csv", "a/sheet.csv"]), /given twice/);
+assert.throws(() => raterNames(["x/a/sheet.csv", "y/a/sheet.csv"]), /both named "a\/sheet"/);
 
 // statistics
 assert.deepEqual(agreement(["a", "b", "a", "b"], ["a", "b", "a", "b"]), { n: 4, percent: 1, kappa: 1 });

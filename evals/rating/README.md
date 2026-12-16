@@ -9,7 +9,7 @@ Human judgement alongside the rule counts, and the LLM-judge agreement promised 
 npx tsx evals/rating/rate.ts build --runs-dir evals/runs --conditions without,with   # -> evals/rating/kit/{sheet.csv,pairs/,key.json}
 # 2. Send raters sheet.csv, pairs/ and the instructions below. Keep key.json back.
 # 3. Analyse the returned sheets (and, optionally, an LLM judge's sheet in the same format)
-npx tsx evals/rating/rate.ts analyse --key evals/rating/kit/key.json --raters r1.csv,r2.csv --judge judge.csv --out results.md
+npx tsx evals/rating/rate.ts analyse --key evals/rating/kit/key.json --raters r1.csv,r2.csv --judge judge.csv --out results.md   # raters are named by file; returned sheets that are all sheet.csv are named by folder (r1/sheet, r2/sheet)
 ```
 
 Try it on the filled example: `npx tsx evals/rating/rate.ts analyse --key evals/rating/example/key.json --raters evals/rating/example/rater-1.csv,evals/rating/example/rater-2.csv --judge evals/rating/example/judge.csv`.
