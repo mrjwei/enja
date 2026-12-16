@@ -1,4 +1,4 @@
-// Stage 5 blind rating of Japanese pages, A vs B (and A2 vs B2).
+// Blind rating of Japanese pages, one round per pair A1 vs AE1, A2 vs AE2, A3 vs AE3.
 //   npx tsx rating.ts build            -> screens/rating/ (give this folder to raters) and screens/rating-key.json (keep back)
 //   npx tsx rating.ts reveal <json...> -> results/RATINGS.md and results/ratings.json, from the files raters download
 // Images come from screens.ts (screens/rating-src/<condition>/<viewport>/<page>.jpg).
@@ -12,12 +12,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, "screens", "rating-src");
 const outDir = join(here, "screens", "rating");
 const keyFile = join(here, "screens", "rating-key.json");
+// The pairs from the rerun protocol: each A*i* against the AE*i* tuned from its commit.
 const rounds = [
-  { round: "1", a: "A", b: "B" },
-  { round: "2", a: "A2", b: "B2" },
+  { round: "1", a: "A1", b: "AE1" },
+  { round: "2", a: "A2", b: "AE2" },
+  { round: "3", a: "A3", b: "AE3" },
 ];
 const viewports = ["1280x800", "390x844"];
-const SEED = 20261212;
+const SEED = 20261216;
 
 type KeyItem = { id: string; round: string; page: string; viewport: string; left: string; right: string };
 type Rating = { id: string; choice: "left" | "right" | "same"; note?: string };
@@ -174,7 +176,7 @@ function reveal(files: string[]) {
   });
   writeFileSync(join(here, "results", "ratings.json"), JSON.stringify({ key: key.items, rows }, null, 2) + "\n");
 
-  const md = ["## Blind rating of Japanese pages", "", `${raters.length} rater(s): ${raters.map((r) => r.rater).join(", ")}. Threshold (criterion 3): B preferred in at least 60% of pairs.`, ""];
+  const md = ["## Blind rating of Japanese pages", "", `${raters.length} rater(s): ${raters.map((r) => r.rater).join(", ")}. Threshold (criterion 3): AE preferred over A in at least 60% of JA pairs.`, ""];
   for (const r of rounds) {
     const rr = rows.filter((x) => x.round === r.round);
     const n = rr.length;
@@ -197,6 +199,9 @@ function reveal(files: string[]) {
     }
     md.push("");
   }
+  const aeRows = rows.filter((x) => rounds.some((r) => r.round === x.round));
+  const aePref = aeRows.filter((x) => rounds.some((r) => r.round === x.round && x.preferred === r.b)).length;
+  md.push(`### Overall`, "", `AE preferred in ${aePref} of ${aeRows.length} ratings (${aeRows.length ? ((aePref / aeRows.length) * 100).toFixed(0) : "0"}%). Criterion 3 ${aeRows.length && aePref / aeRows.length >= 0.6 ? "met" : "not met"} overall.`, "");
   const notes = rows.filter((x) => x.note.trim());
   if (notes.length) {
     md.push("### Rater notes", "");

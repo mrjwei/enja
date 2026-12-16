@@ -1,19 +1,31 @@
 // Stage 5: compare English screenshots between two conditions (default pairs: A/A-repeat, the screenshot noise
 // floor; A/A2, two agent builds without enja, the agent-to-agent baseline; A/B and A2/B2). Reads screens/<cond>/<viewport>/en/*.png from screens.ts, writes diff images to
 // screens/diff/ and a JSON + Markdown summary to results/.
-// Usage: npx tsx compare-en.ts [X:Y ...]
+// With --change-log AE1=path/ENJA-CHANGES.md (repeatable), each differing English page of a pair whose second condition has a log is marked
+// explained (a change-log row names the page, or "*", and a finding) or unexplained; see change-log.ts.
+// Usage: npx tsx compare-en.ts [--locale ja] [--change-log COND=file ...] [X:Y ...]
 import { chromium } from "playwright";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { attribute, parseChangeLog, type ChangeRow } from "./change-log.js";
+import { unslug } from "./page-names.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const screens = join(here, "screens");
 const args = process.argv.slice(2);
-// --locale ja compares the Japanese screenshots instead (writes JA-SCREENS.md / ja-screens.json).
+// --locale ja compares the Japanese screenshots instead (writes JA-SCREENS.md / ja-screens.json): the positive control, JA should differ.
 const locale = args.includes("--locale") ? args[args.indexOf("--locale") + 1] : "en";
-const posArgs = args.filter((a, i) => a !== "--locale" && args[i - 1] !== "--locale");
-const pairs = (posArgs.length ? posArgs : ["A:A-repeat", "A:A2", "A:B", "A2:B2", "B2-layer:B2-layer-repeat", "B2-layer:B2-nolayer"]).map((s) => {
+const logs = new Map<string, ChangeRow[]>();
+for (let i = 0; i < args.length; i++) {
+  if (args[i] !== "--change-log") continue;
+  const [cond, file] = (args[i + 1] ?? "").split("=");
+  if (!cond || !file) throw new Error("--change-log needs COND=file");
+  logs.set(cond, parseChangeLog(readFileSync(file, "utf8")));
+}
+const posArgs = args.filter((a, i) => a !== "--locale" && args[i - 1] !== "--locale" && a !== "--change-log" && args[i - 1] !== "--change-log");
+// Default: each A*i* against its AE*i*, plus A1 against a second capture of A1 as the screenshot noise floor.
+const pairs = (posArgs.length ? posArgs : ["A1:AE1", "A2:AE2", "A3:AE3", "A1:A1-repeat"]).map((s) => {
   const [x, y] = s.split(":");
   return { x, y };
 });
@@ -143,5 +155,14 @@ for (const { x, y } of pairs) {
   const share = (r: Row) => (r.diffPixels > 0 && r.diffPct < 0.01 ? "<0.01%" : `${r.diffPct}%`);
   for (const r of pr) md.push(`| \`${r.page}\` | ${r.viewport} | ${r.heightX} | ${r.heightY} | ${r.diffPixels} | ${share(r)} |`);
   md.push("");
+  const log = logs.get(y);
+  if (log) {
+    const differing = [...new Set(pr.filter((r) => r.diffPixels > 0).map((r) => unslug(r.page)))];
+    const marks = attribute(differing, log);
+    const un = marks.filter((m) => !m.explained);
+    md.push(`English change attribution (${y}'s change log, ${log.length} row${log.length === 1 ? "" : "s"}): ${marks.length - un.length} of ${marks.length} differing pages explained.`, "");
+    for (const m of marks) md.push(`- \`${m.page}\`: ${m.explained ? "explained" : "**unexplained**"}`);
+    md.push("");
+  }
 }
 writeFileSync(join(here, "results", `${locale.toUpperCase()}-SCREENS.md`), md.join("\n"));
