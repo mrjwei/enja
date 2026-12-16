@@ -39,6 +39,28 @@ Open [`/try`](./web/src/app/try/page.tsx) in the local gallery (`cd web && npm i
 
 **Nothing leaves your browser.** Everything runs client-side through `core/`, with no server.
 
+### Which journey are you on?
+
+Pick by what your site looks like today, then follow that path. All commands work on an existing site; enja does not have to be part of the build.
+
+1. **Build with enja from the start.** New or redesigned site, EN and JA together. Read the layer and guardrails before writing CSS, and run `check` in your loop.
+   ```bash
+   npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech
+   npx @jessewei/enja check <url> --lang-param lang --manifest project-guardrails.yaml   # repeat while you build
+   ```
+2. **Existing EN site, adding JA.** Run `init` on the EN tokens, then `layer`; write the JA routes and content with `check` in your loop. Until JA pages exist, `check` and `doctor` S4–S6 have nothing to check: run `doctor` first, then add the first JA page, then `check`.
+   ```bash
+   npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech
+   npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer
+   npx @jessewei/enja check <url> --ja-url <ja-url> --manifest project-guardrails.yaml    # once the first JA page exists
+   ```
+3. **EN and JA both exist; tune the JA on its own.** No rebuild. Import the layer after your own tokens; English must not change, except where a `check` finding (for example axe) asks for it, and you list those changes.
+   ```bash
+   npx @jessewei/enja doctor
+   npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech   # or `layer` if a manifest exists
+   npx @jessewei/enja check --pages pages.txt --a11y --manifest project-guardrails.yaml   # fix, then re-run
+   ```
+
 ### Quick start
 
 ```bash

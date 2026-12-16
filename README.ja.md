@@ -37,6 +37,28 @@
 
 **データはブラウザ外に送信されません。** 解析・補正・見本描画・ZIP 生成はすべて `core/` を通じてクライアント側で完結し、サーバーは不要です。
 
+### どのジャーニーですか？
+
+サイトの現状で選び、その道筋に沿って進めます。どのコマンドも既存サイトで動くため、enja をビルドの一部にする必要はありません。
+
+1. **最初から enja で作る。** 新規または刷新するサイトで、EN と JA を同時に作ります。CSS を書く前にレイヤーとガードレールを読み、ループの中で `check` を実行します。
+   ```bash
+   npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech
+   npx @jessewei/enja check <url> --lang-param lang --manifest project-guardrails.yaml   # 作りながら繰り返す
+   ```
+2. **既存の EN サイトに JA を追加する。** EN のトークンに `init` を実行して `layer` を作り、`check` を回しながら JA のルートと内容を書きます。JA ページができるまでは `check` と `doctor` の S4〜S6 は検査対象がありません。先に `doctor` を実行し、最初の JA ページを追加してから `check` を実行します。
+   ```bash
+   npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech
+   npx @jessewei/enja layer --manifest project-guardrails.yaml --out enja-layer
+   npx @jessewei/enja check <url> --ja-url <ja-url> --manifest project-guardrails.yaml    # 最初の JA ページができてから
+   ```
+3. **EN と JA が両方あり、JA だけ整える。** 作り直しは不要です。レイヤーは自分のトークンの後に読み込みます。英語は変えません。`check` の指摘（axe など）が求める変更だけは例外で、その変更は一覧にします。
+   ```bash
+   npx @jessewei/enja doctor
+   npx @jessewei/enja init --yes --locales bilingual --surface web-app --sector tech   # マニフェストがあれば `layer`
+   npx @jessewei/enja check --pages pages.txt --a11y --manifest project-guardrails.yaml   # 直して再実行
+   ```
+
 ### クイックスタート
 
 ```bash
