@@ -5,8 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLabels, type LabelGroup } from "../evals/case-studies/nextjs-hp/check-labels.js";
 import { attribute, isExplained, parseChangeLog } from "../evals/case-studies/nextjs-hp/change-log.js";
-import { keyRounds, PILOT_ROUNDS, RERUN_ROUNDS } from "../evals/case-studies/nextjs-hp/rating-key.js";
-import { pairedSection, summarise } from "../evals/case-studies/nextjs-hp/summarise.js";
+import { BUILD_TIME_ROUNDS, keyRounds, PILOT_ROUNDS, RERUN_ROUNDS } from "../evals/case-studies/nextjs-hp/rating-key.js";
+import { diffMarkdown, diffStyles } from "../evals/case-studies/nextjs-hp/design-diff.js";
+import { buildTimeSection, pairedSection, summarise } from "../evals/case-studies/nextjs-hp/summarise.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const labels = JSON.parse(fs.readFileSync(path.join(ROOT, "evals", "case-studies", "nextjs-hp", "pilot-2026-12", "pilot-B0", "labels.json"), "utf8")) as { groups: LabelGroup[] };
@@ -93,4 +94,17 @@ assert.deepEqual(attribute(["/posts", "/about"], pageOnly), [{ page: "/posts", e
 assert.deepEqual(parseChangeLog("# English changes\n\nNone\n"), [], "None means no changes");
 assert.equal(isExplained("/posts", [{ ...log[0], finding: "" }]), false, "a row without a finding explains nothing");
 assert.throws(() => parseChangeLog("| selector | finding |\n|---|---|\n| a | b |"), /missing column/, "a table without the page column is rejected");
+// build-time vs retrofit (#200)
+const bt = (ae: number[], b: number[]) => buildTimeSection({ AE1: [must(ae[0])], B1: [must(b[0])], AE2: [must(ae[1])], B2: [must(b[1])], AE3: [must(ae[2])], B3: [must(b[2])] }).join("\n");
+assert.ok(bt([4, 3, 5], [4, 2, 5]).includes("Findings part of the rule: met"), "B no worse than AE in every pair and pooled");
+assert.ok(bt([4, 3, 5], [4, 2, 6]).includes("Findings part of the rule: not met"), "one pair where B is worse fails the rule, even when the pool is better");
+assert.ok(bt([4, 3, 5], [4, 2, 5]).includes("- B1–B3: 2.00 to 5.00 (range 3.00)"), "agent variance among the B builds");
+assert.deepEqual(buildTimeSection({ AE1: [must(1)] }), [], "no section without both sides");
+assert.equal(keyRounds({ rounds: BUILD_TIME_ROUNDS, items: [{ id: "p01", round: "1", page: "home", viewport: "1280x800", left: "B1", right: "AE1" }] }).length, 3, "build-time rounds are AE vs B");
+const snapA = { styles: { body: { "font-size": "16px", "line-height": "1.8" }, h1: null }, tokens: { "--c": "#111" } } as never;
+const snapB = { styles: { body: { "font-size": "16px", "line-height": "1.6" }, h1: null }, tokens: { "--c": "#222", "--d": "1" } } as never;
+const dd = diffStyles(snapA, snapB);
+assert.deepEqual(dd.styles.map((x) => `${x.selector}.${x.property}`), ["body.line-height"], "only differing computed values");
+assert.equal(dd.tokens.length, 2, "token differences, including a token only one build has");
+assert.ok(diffMarkdown("EN /", dd).includes("1 of 11 compared style values differ (9.1%)"), "markdown summary");
 console.log("PASS case study: pilot labels, label check, run pooling, paired verdicts and change-log attribution");

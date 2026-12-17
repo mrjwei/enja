@@ -11,7 +11,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Display order; any other condition name follows alphabetically.
-const ORDER = ["B0", "A", "B", "A1", "AE1", "A2", "AE2", "B2", "A3", "AE3"];
+const ORDER = ["B0", "A", "B", "A1", "AE1", "B1", "A2", "AE2", "B2", "A3", "AE3", "B3"];
+/** Build-time vs retrofit (#200): AE*i* (enja after the build) against B*i* (enja from the start). */
+export const BUILD_PAIRS = [["AE1", "B1"], ["AE2", "B2"], ["AE3", "B3"]] as const;
 export const PAIRS = [["A1", "AE1"], ["A2", "AE2"], ["A3", "AE3"]] as const;
 /** Pre-registered thresholds (README, 2026-12-16): AE at least 60% below A on JA must per 100 JA elements, in at least 2 of 3 pairs. */
 export const MUST_REDUCTION = 0.6;
@@ -96,6 +98,40 @@ export function pairedSection(runs: Runs, pairs: ReadonlyArray<readonly [string,
   return out;
 }
 
+/**
+ * Build-time vs retrofit (#200). Pre-registered rule: build-time beats retrofit if B is preferred in at least 60% of JA pairs
+ * (the rating, judged by rating.ts) and has no more JA must findings than AE (here: in the pooled rate and in every pair).
+ * Also reports how much the three B builds differ among themselves and the three A builds among themselves.
+ */
+export function buildTimeSection(runs: Runs, pairs: ReadonlyArray<readonly [string, string]> = BUILD_PAIRS): string[] {
+  const present = pairs.filter(([ae, b]) => runs[ae]?.length && runs[b]?.length);
+  if (!present.length) return [];
+  const per100 = (n: number, d: number) => (d ? Math.round((n / d) * 10000) / 100 : 0);
+  const fmt = (x: number) => x.toFixed(2);
+  const mean = (n: number, r: number) => String(Math.round((n / r) * 10) / 10);
+  const out = ["## Build-time vs retrofit (AE → B)", ""];
+  const head = ["Pair", "JA must /100 AE", "JA must /100 B", "Typography /100 AE → B", "Parity AE → B", "EN AE → B", "Axe AE → B", "B has no more JA must"];
+  out.push(`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`);
+  let tAE = { d: 0, m: 0 }, tB = { d: 0, m: 0 };
+  let ok = true;
+  for (const [ae, b] of present) {
+    const E = stats(runs[ae]), B = stats(runs[b]);
+    const good = per100(B.jaMust, B.jaElements) <= per100(E.jaMust, E.jaElements);
+    ok &&= good;
+    tAE = { d: tAE.d + E.jaElements, m: tAE.m + E.jaMust }; tB = { d: tB.d + B.jaElements, m: tB.m + B.jaMust };
+    out.push(`| ${ae} → ${b} | ${fmt(per100(E.jaMust, E.jaElements))} | ${fmt(per100(B.jaMust, B.jaElements))} | ${fmt(per100(E.typography, E.jaElements))} → ${fmt(per100(B.typography, B.jaElements))} | ${mean(E.parity, E.runs)} → ${mean(B.parity, B.runs)} | ${mean(E.en, E.runs)} → ${mean(B.en, B.runs)} | ${mean(E.axe, E.runs)} → ${mean(B.axe, B.runs)} | ${good ? "yes" : "no"} |`);
+  }
+  const pooledOk = per100(tB.m, tB.d) <= per100(tAE.m, tAE.d);
+  out.push("", `Pooled JA must per 100 JA elements: AE ${fmt(per100(tAE.m, tAE.d))}, B ${fmt(per100(tB.m, tB.d))}. **Findings part of the rule: ${ok && pooledOk ? "met" : "not met"}** (B no worse in every pair and pooled). The preference part (B preferred in at least 60% of JA pairs) is \`rating.ts build --build-time\`.`, "");
+  // Agent variance: spread of JA must per 100 among builds of one family.
+  const spread = (names: string[]) => {
+    const v = names.filter((n) => runs[n]?.length).map((n) => { const s = stats(runs[n]); return per100(s.jaMust, s.jaElements); });
+    return v.length > 1 ? `${fmt(Math.min(...v))} to ${fmt(Math.max(...v))} (range ${fmt(Math.max(...v) - Math.min(...v))})` : "n/a";
+  };
+  out.push("Agent variance, JA must per 100 JA elements across the three builds of a family:", "", `- A1–A3: ${spread(["A1", "A2", "A3"])}`, `- AE1–AE3: ${spread(["AE1", "AE2", "AE3"])}`, `- B1–B3: ${spread(["B1", "B2", "B3"])}`, "");
+  return out;
+}
+
 export function summarise(runs: Runs): string {
   const present = Object.keys(runs).sort((x, y) => orderKey(x) - orderKey(y) || x.localeCompare(y));
   // Findings are counted as the CLI counts them: waived ones excluded. Parity pairs span both locales, so they are not filtered by lang.
@@ -113,6 +149,7 @@ export function summarise(runs: Runs): string {
     return [c, String(s.runs), mean(s.jaElements, s.runs), mean(s.typography, s.runs), rate(s.typography, s.jaElements), rate(s.jaMust, s.jaElements), mean(s.parity, s.runs), mean(s.en, s.runs), mean(s.axe, s.runs)];
   }));
   out.push(...pairedSection(runs));
+  out.push(...buildTimeSection(runs));
 
   const section = (title: string, k: string, per100: boolean) => {
     out.push(`## ${title}`, "");
