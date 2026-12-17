@@ -15,10 +15,9 @@ web/next-env.d.ts
 enja-report.json
 enja-report.html
 
-# Local planning notes
-PLAN_V3.md
 dist/
 *.tgz
 
 # Local planning notes
 PLAN_V3.md
+P4_REVIEW_DECISIONS.md

@@ -1,0 +1,33 @@
+name: Feature or language request
+description: Suggest a rule, an importer, an integration, or support for another script (Chinese, Korean).
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request?
+      options:
+        - New or changed rule in enja check
+        - Token importer (a format enja cannot read yet)
+        - Integration (Tailwind, Style Dictionary, Figma, Stylelint, CI, agents)
+        - Another script (Simplified Chinese, Traditional Chinese, Korean)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What goes wrong on your site or in your workflow today? A screenshot or a URL helps.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+  - type: textarea
+    id: references
+    attributes:
+      label: Standards or references (optional)
+      description: For typography rules, links to open standards such as W3C JLREQ, CLREQ or KLREQ are the most useful.

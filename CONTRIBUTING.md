@@ -1,4 +1,4 @@
-# Contributing to Design System Benchmarks
+# Contributing to enja
 
 Thank you for helping keep this bilingual EN/JA design system knowledge base accurate, original, and agent-ready.
 

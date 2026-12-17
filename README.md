@@ -2,11 +2,15 @@
 
 # enja
 
-> Formerly "Design System Benchmarks". The npm package, CLI command and GitHub repo are all named `enja`.
+[![npm](https://img.shields.io/npm/v/@jessewei/enja)](https://www.npmjs.com/package/@jessewei/enja) [![CI](https://github.com/mrjwei/enja/actions/workflows/validate.yml/badge.svg)](https://github.com/mrjwei/enja/actions/workflows/validate.yml) [![License: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY%204.0-blue)](#licensing--disclaimers)
 
 **Make your design system read right in Japanese, and keep it one system in both languages.**
 
-`enja` takes the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Your own tokens stay as they are: colour, radius and spacing pass through unchanged, and only script-dependent values get a `:lang(ja)` override: the Japanese font stack, plus line height, tracking and heading size calibrated from your values. Choices that touch the brand, such as font weights, are listed as `review` proposals and never applied. Then it checks the rendered page in English and Japanese and tells you what drifted.
+Latin-first design systems, and the coding agents that apply them, get Japanese wrong in the same few ways: negative heading tracking, tight leading, Latin-only font stacks and no 禁則処理 (Japanese line-breaking rules). `enja` adds a `:lang(ja)` layer to the tokens you already have and checks the rendered page in both languages. Your colours, radius and spacing stay as they are.
+
+**[Try it in your browser](https://mrjwei.github.io/enja/try/?sample)** (your tokens never leave the page), or run `npx @jessewei/enja init` in your project.
+
+> **Measured on a real site.** In two rounds, a coding agent restyled a bilingual Next.js site once without enja and once with it. With enja, Japanese must-fix findings (typography and axe) per 100 Japanese elements fell by 89% and 98%, and a rebuild with and without the layer left the English pages unchanged within screenshot noise. A blind rating by readers is still in progress. [Method and data](./evals/RESULTS.md).
 
 ### Before / after
 
@@ -24,13 +28,17 @@ Same brand, same tokens. The Japanese layer is a `:lang(ja)` block that override
 | Everything else (colour, radius, spacing, the rest) | yours | unchanged | One system, two scripts |
 <!-- before-after:end -->
 
+`enja` reads the tokens you already have (Tailwind v4 `@theme`, DTCG JSON, CSS variables or `DESIGN.md`) and adds a Japanese layer. The layer changes only what depends on the script: type, line height, tracking, line breaking. Your own tokens stay as they are: colour, radius and spacing pass through unchanged, and only script-dependent values get a `:lang(ja)` override: the Japanese font stack, plus line height, tracking and heading size calibrated from your values. Choices that touch the brand, such as font weights, are listed as `review` proposals and never applied. Then it checks the rendered page in English and Japanese and tells you what drifted.
+
 `npx @jessewei/enja layer --binding-report` lists the literal `line-height`, `letter-spacing` and `font-size` values in your component CSS that the layer cannot reach, and how to expose them as custom properties.
 
 Every override carries its evidence; run `npx @jessewei/enja explain <token-path>` to see it.
 
 ### Try it in the browser
 
-Open [`/try`](./web/src/app/try/page.tsx) in the local gallery (`cd web && npm install && npm run dev`, then open `http://localhost:3000/try/` or `http://localhost:3000/try/?sample`):
+![The /try playground: sample tokens load, the specimen toggles between Before and After the :lang(ja) layer, and the overrides table lists each change with its evidence](./docs/images/try-demo.gif)
+
+Open the hosted playground at **[mrjwei.github.io/enja/try](https://mrjwei.github.io/enja/try/?sample)**, or run the gallery locally (`cd web && npm install && npm run dev`, then open `http://localhost:3000/try/?sample`):
 
 - Paste or upload your tokens (DTCG JSON / Figma per-mode files, Tailwind v4 `@theme`, CSS `:root` vars, or `DESIGN.md`), or load the sample tokens in one click.
 - Preview the live EN and JA specimen side by side with a Before / After toggle for the `:lang(ja)` layer.
@@ -229,7 +237,7 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) before submitting PRs—never hand-ed
 
 ## Attribution
 
-Created and maintained by [Jesse Wei](https://github.com/mrjwei). The initial benchmark seed list was adapted from an earlier curated reference list before bilingual enrichment, empirical EN↔JA CSS calibration, clean-room guardrail authoring, and link verification.
+Created and maintained by [Jesse Wei](https://github.com/mrjwei). The project was first published as "Design System Benchmarks"; the npm package, CLI command and repository are now all named `enja`. The initial benchmark seed list was adapted from an earlier curated reference list before bilingual enrichment, empirical EN↔JA CSS calibration, clean-room guardrail authoring, and link verification.
 
 ---
 

@@ -1,0 +1,35 @@
+{
+  "$description": "Sample brand 'Harbor': a Latin-first token set with tight display type, as many English design systems have. Original values for the /try playground.",
+  "color": {
+    "$type": "color",
+    "brand": { "primary": { "$value": "#1f5fbf" }, "primary-hover": { "$value": "#174a96" } },
+    "text": { "primary": { "$value": "#16202e" }, "secondary": { "$value": "#4a5568" } },
+    "surface": { "canvas": { "$value": "#ffffff" } },
+    "border": { "subtle": { "$value": "#d9dee5" } }
+  },
+  "font": {
+    "family": { "sans": { "$type": "fontFamily", "$value": ["Inter", "system-ui", "sans-serif"] } },
+    "weight": { "regular": { "$type": "fontWeight", "$value": 400 }, "heading": { "$type": "fontWeight", "$value": 700 } },
+    "size": {
+      "$type": "dimension",
+      "display": { "$value": "48px" },
+      "heading": { "$value": "32px" },
+      "body": { "$value": "16px" },
+      "caption": { "$value": "14px" }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "display": { "$value": 1.1 },
+      "heading": { "$value": 1.2 },
+      "body": { "$value": 1.5 }
+    },
+    "letterSpacing": {
+      "$type": "dimension",
+      "display": { "$value": "-0.03em" },
+      "heading": { "$value": "-0.02em" },
+      "body": { "$value": "0em" }
+    }
+  },
+  "space": { "$type": "dimension", "2": { "$value": "8px" }, "4": { "$value": "16px" }, "6": { "$value": "24px" } },
+  "radius": { "$type": "dimension", "control": { "$value": "8px" }, "card": { "$value": "12px" } }
+}
