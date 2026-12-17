@@ -280,9 +280,9 @@ export const UI_COPY: Record<
   }
 > = {
   en: {
-    siteTitle: "Design System Benchmarks",
+    siteTitle: "enja",
     siteSubtitle:
-      "Bilingual EN/JA knowledge base of 92 vetted design systems and 26 clean-room guardrails with empirical EN↔JA CSS token calibration for human designers and AI agents.",
+      "Make your design system read right in Japanese, and keep it one system in both languages: a calibrated :lang(ja) token layer and an EN/JA page check, backed by 92 design system benchmarks and 26 clean-room guardrails.",
     navRegistry: "Registry",
     navGuardrails: "Guardrails",
     navCalibration: "EN↔JA Calibration",
@@ -293,7 +293,7 @@ export const UI_COPY: Record<
     tryCtaBody:
       "Paste or upload DTCG JSON, Tailwind v4 @theme, CSS variables, or DESIGN.md to preview the calibrated :lang(ja) layer and download ready-to-use files. Nothing leaves your browser.",
     tryCtaButton: "Open /try playground",
-    heroBadge: "Open-Source EN↔JA Design Harness · 92 Benchmarks · 26 Guardrails",
+    heroBadge: "Open source · :lang(ja) layer · EN/JA check · 92 benchmarks · 26 guardrails",
     metricBenchmarks: "Benchmarks",
     metricActiveSub: (active, figma, restricted, archived) =>
       `${active} active · ${figma} Figma · ${restricted} restricted · ${archived} archived`,
@@ -403,9 +403,9 @@ export const UI_COPY: Record<
       "All design system names, organization names, and trademarks belong to their respective owners. This repository provides structured indexing and original analytical commentary only—no third-party paid kits or verbatim documentation mirroring.",
   },
   ja: {
-    siteTitle: "デザインシステム・ベンチマーク知識ベース",
+    siteTitle: "enja",
     siteSubtitle:
-      "日英バイリンガル対応・実証トークン補正＆実行可能ガードレール付き — 人間のデザイナーとAIエージェントのための92件参照レジストリ",
+      "デザインシステムを日本語でも読みやすくし、日英でひとつのシステムのまま保ちます。:lang(ja) のトークンレイヤーと日英ページチェックを、92件のデザインシステムと26件のガードレールが裏付けます。",
     navRegistry: "レジストリ",
     navGuardrails: "ガードレール",
     navCalibration: "日英トークン補正",
@@ -416,7 +416,7 @@ export const UI_COPY: Record<
     tryCtaBody:
       "DTCG JSON・Tailwind v4 @theme・CSS変数・DESIGN.md を貼り付けまたはアップロードして、:lang(ja) レイヤーの見本と書き出しファイルを確認できます。データはブラウザ外に送信されません。",
     tryCtaButton: "/try を開く",
-    heroBadge: "オープンソースEN↔JA設計ハーネス · 92ベンチマーク · 26ガードレール",
+    heroBadge: "オープンソース · :lang(ja) レイヤー · 日英チェック · 92ベンチマーク · 26ガードレール",
     metricBenchmarks: "収録ベンチマーク",
     metricActiveSub: (active, figma, restricted, archived) =>
       `公開中${active} · Figma${figma} · 制限${restricted} · アーカイブ${archived}`,

@@ -18,7 +18,7 @@ export async function generateMetadata({
   if (!detail) return { title: "Not Found" };
 
   return {
-    title: `${detail.entry.name} (${detail.entry.name_ja}) | Design System Benchmarks`,
+    title: `${detail.entry.name} (${detail.entry.name_ja}) | enja`,
     description: detail.entry.summary_en,
   };
 }

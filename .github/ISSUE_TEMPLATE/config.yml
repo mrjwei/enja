@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Questions and ideas (Discussions)
+    url: https://github.com/mrjwei/enja/discussions
+    about: Ask how to use enja on your project, or share what you built with it.
   - name: Contribution Guidelines (CONTRIBUTING.md)
     url: https://github.com/mrjwei/enja/blob/main/CONTRIBUTING.md
     about: Read frontmatter rules, originality requirements, and local CI checks before submitting a PR.

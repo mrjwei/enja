@@ -5,9 +5,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Design System Benchmarks | デザインシステム・ベンチマーク知識ベース",
+  title: "enja: make your design system read right in Japanese | 日英デザインシステムレイヤー",
   description:
-    "Bilingual EN/JA knowledge base of 92 design system benchmarks with empirical EN↔JA CSS token calibration for human designers and AI agents.",
+    "Add a calibrated :lang(ja) layer to the tokens you already have, then check the rendered page in English and Japanese. Try it in the browser; nothing leaves your machine.",
 };
 
 export default function RootLayout({

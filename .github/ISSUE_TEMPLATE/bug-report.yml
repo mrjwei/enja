@@ -1,0 +1,52 @@
+name: Bug report
+description: enja init, layer, check, doctor, explain or /try did something wrong.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: command
+    attributes:
+      label: Where did it happen?
+      options:
+        - enja init
+        - enja layer
+        - enja check
+        - enja doctor
+        - enja explain
+        - /try playground
+        - GitHub Action
+        - Agent skill (SKILL.md)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: enja version
+      description: Output of `npx @jessewei/enja --version`.
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: textarea
+    id: command_line
+    attributes:
+      label: Command you ran
+      render: shell
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Paste the output, or the part of `enja-report.json` or the generated `tokens.css` that is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: tokens
+    attributes:
+      label: Token source (optional)
+      description: The smallest token file that shows the problem (Tailwind v4 `@theme`, DTCG JSON, CSS variables or DESIGN.md). Remove anything private.

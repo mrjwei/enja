@@ -17,7 +17,7 @@ export async function generateMetadata({
   if (!playbook) return { title: "Not Found" };
 
   return {
-    title: `${playbook.title} | Design System Benchmarks`,
+    title: `${playbook.title} | enja`,
     description: playbook.summary_en,
   };
 }

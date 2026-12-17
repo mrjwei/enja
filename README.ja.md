@@ -2,11 +2,15 @@
 
 # enja
 
-> 旧称「デザインシステム・ベンチマーク知識ベース」。npmパッケージ・CLIコマンド・GitHubリポジトリはすべて `enja` で統一しています。
+[![npm](https://img.shields.io/npm/v/@jessewei/enja)](https://www.npmjs.com/package/@jessewei/enja) [![CI](https://github.com/mrjwei/enja/actions/workflows/validate.yml/badge.svg)](https://github.com/mrjwei/enja/actions/workflows/validate.yml) [![License: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT%20%2B%20CC%20BY%204.0-blue)](#licensing--disclaimers)
 
 **あなたのデザインシステムを日本語でも読みやすくし、日英で「ひとつのシステム」のまま保つ。**
 
-`enja` は、いま使っているトークン（Tailwind v4 の `@theme`、DTCG の JSON、CSS 変数、`DESIGN.md`）に日本語レイヤーを足します。変えるのは文字体系に依存する部分だけです。書体、行間、字間、禁則処理がそれにあたります。手元のトークンはそのまま使います。色、角丸、余白は変えず、文字体系に依存する値だけに `:lang(ja)` の上書きを足します。対象は日本語のフォントスタックと、あなたの値から補正した行間、字間、見出しサイズです。フォントウェイトのようにブランドに関わる選択は `review` の提案として一覧にするだけで、適用しません。そのうえで、描画したページを日英で検査し、ずれた箇所を知らせます。
+欧文を前提にしたデザインシステムや、それを適用するコーディングエージェントは、日本語で決まった失敗を繰り返します。見出しの負の字間、詰まった行間、欧文だけのフォントスタック、禁則処理の欠落です。`enja` は手元のトークンに `:lang(ja)` レイヤーを足し、描画したページを日英の両方で検査します。色、角丸、余白は変えません。
+
+**[ブラウザで試す](https://mrjwei.github.io/enja/try/?sample)**（トークンはページの外に送信されません）。プロジェクトでは `npx @jessewei/enja init` から始められます。
+
+> **実際のサイトで測りました。** 日英対応の Next.js サイトを、コーディングエージェントが enja なしと enja ありで1回ずつ作り直す試験を2ラウンド行いました。enja ありでは、日本語要素100個あたりの must 指摘（タイポグラフィと axe）が89%と98%減りました。レイヤーの有無だけを変えて再ビルドした比較では、英語ページはスクリーンショットの誤差の範囲で変わりませんでした。読み手によるブラインド評価はまだ進行中です。[方法とデータ](./evals/RESULTS.md)
 
 ### Before / After
 
@@ -24,11 +28,15 @@
 | それ以外すべて（色・角丸・余白など） | あなたの値 | 変更なし | 2つの文字体系、ひとつのシステム |
 <!-- before-after:end -->
 
+`enja` は、いま使っているトークン（Tailwind v4 の `@theme`、DTCG の JSON、CSS 変数、`DESIGN.md`）に日本語レイヤーを足します。変えるのは文字体系に依存する部分だけです。書体、行間、字間、禁則処理がそれにあたります。手元のトークンはそのまま使います。色、角丸、余白は変えず、文字体系に依存する値だけに `:lang(ja)` の上書きを足します。対象は日本語のフォントスタックと、あなたの値から補正した行間、字間、見出しサイズです。フォントウェイトのようにブランドに関わる選択は `review` の提案として一覧にするだけで、適用しません。そのうえで、描画したページを日英で検査し、ずれた箇所を知らせます。
+
 上書きにはすべて根拠が付いています。`npx @jessewei/enja explain <トークンパス>` で確認できます。
 
 ### ブラウザで試す
 
-ローカルギャラリーの [`/try`](./web/src/app/try/page.tsx) を開いて試せます（`cd web && npm install && npm run dev` のあと `http://localhost:3000/try/` または `http://localhost:3000/try/?sample` にアクセス）。
+![/try プレイグラウンド：サンプルトークンを読み込み、見本で :lang(ja) レイヤーの適用前と適用後を切り替え、上書きの一覧で各変更と根拠を確認する様子](./docs/images/try-demo.gif)
+
+公開中のプレイグラウンド **[mrjwei.github.io/enja/try](https://mrjwei.github.io/enja/try/?sample)** で試せます。ローカルで動かす場合は `cd web && npm install && npm run dev` のあと `http://localhost:3000/try/?sample` を開きます。
 
 - 手持ちのトークン（DTCG JSON／Figma モード別ファイル、Tailwind v4 `@theme`、CSS `:root` 変数、`DESIGN.md`）を貼り付け・アップロードするか、サンプルトークンをワンクリックで読み込みます。
 - 英語と日本語の見本を並べて表示し、`:lang(ja)` レイヤーの適用前／適用後（Before / After）を切り替えられます。
@@ -224,7 +232,7 @@ A11Y_BASE_URL=http://127.0.0.1:4173/guardrails/ npx playwright test templates/pl
 
 ## 謝辞・クレジット（Attribution）
 
-本リポジトリは [Jesse Wei](https://github.com/mrjwei) が作成・メンテナンスしています。初期のベンチマーク一覧は、日英バイリンガル拡充・実証CSSトークン補正・クリーンルームガードレール整備・リンク検証に先立ち、既存の厳選リファレンスリストをベースに構築しました。
+本リポジトリは [Jesse Wei](https://github.com/mrjwei) が作成・メンテナンスしています。当初は「デザインシステム・ベンチマーク知識ベース」として公開し、現在は npm パッケージ、CLI コマンド、リポジトリのすべてを `enja` に統一しています。初期のベンチマーク一覧は、日英バイリンガル拡充・実証CSSトークン補正・クリーンルームガードレール整備・リンク検証に先立ち、既存の厳選リファレンスリストをベースに構築しました。
 
 ---
 
